@@ -2290,250 +2290,25 @@
         return await response.json();
       }
 
-      // Direct Browser-to-Asaas payment creation bypass
-      async function executeAsaasClientSide(path, options) {
-        const asaasApiKey = restaurantProfile.asaasApiKey;
-        if (!asaasApiKey) {
-          throw new Error(
-            "Chave de API do Asaas não configurada no perfil deste restaurante.",
-          );
+      // Backend-only Asaas payment calls via Cloudflare Worker (zero API key or Referer exposure in browser)
+      const ASAAS_BACKEND_WORKER_URL = "https://popfood.iranildo-jobs.workers.dev";
+
+      async function callAsaasBackendWorker(path, options = {}) {
+        const cleanPath = path.startsWith("/") ? path : `/${path}`;
+        const url = `${ASAAS_BACKEND_WORKER_URL}${cleanPath}`;
+        const res = await fetch(url, {
+          method: options.method || "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: options.body || undefined,
+        });
+
+        if (res.status >= 500 || res.status === 404) {
+          throw new Error(`Worker backend HTTP ${res.status}`);
         }
-        const asaasEnv = restaurantProfile.asaasEnv || "production";
-        const WORKER_URL = "https://popfood.iranildo-jobs.workers.dev";
-        const baseUrl =
-          asaasEnv === "sandbox"
-            ? `${WORKER_URL}/sandbox`
-            : `${WORKER_URL}/production`;
-
-        async function callAsaas(endpoint, method = "GET", bodyData = null) {
-          const res = await fetch(`${baseUrl}${endpoint}`, {
-            method: method,
-            headers: {
-              "Content-Type": "application/json",
-              access_token: asaasApiKey,
-              Accept: "application/json",
-            },
-            body: bodyData ? JSON.stringify(bodyData) : undefined,
-          });
-          const data = await res.json();
-          if (!res.ok || data.errors) {
-            const msg =
-              data.errors && data.errors[0]
-                ? data.errors[0].description
-                : JSON.stringify(data);
-            throw new Error(`Erro Asaas (${endpoint}): ${msg}`);
-          }
-          return data;
-        }
-
-        if (path.includes("/api/create-payment")) {
-          const payload = JSON.parse(options.body || "{}");
-          const amount = Number(payload.amount);
-          const paymentMethodType = payload.paymentMethodType || "pix";
-          const description = payload.description || "Pedido PopFood";
-          const orderId = payload.orderId || "";
-
-          let customerId = null;
-          const custPhone = (payload.customerPhone || "").replace(/\D/g, "");
-          const custName = payload.customerName || "Cliente PopFood";
-          const custEmail = payload.customerEmail || "cliente@popfood.com";
-          const cpfCnpj = payload.cpfCnpj || (payload.asaasCardData ? payload.asaasCardData.cpfCnpj : "");
-
-          if (custPhone) {
-            try {
-              const searchRes = await callAsaas(`/customers?mobilePhone=${custPhone}`);
-              if (searchRes.data && searchRes.data.length > 0) {
-                customerId = searchRes.data[0].id;
-              }
-            } catch (e) {}
-          }
-
-          if (!customerId) {
-            const newCust = await callAsaas("/customers", "POST", {
-              name: custName,
-              email: custEmail,
-              mobilePhone: custPhone || "81999999999",
-              cpfCnpj: cpfCnpj || undefined,
-              notificationDisabled: true,
-            });
-            customerId = newCust.id;
-          } else if (cpfCnpj) {
-            try {
-              await callAsaas(`/customers/${customerId}`, "POST", {
-                cpfCnpj: cpfCnpj,
-              });
-            } catch (e) {}
-          }
-
-          const dueDateIso = new Date().toISOString().split("T")[0];
-
-          if (paymentMethodType === "pix") {
-            const payRes = await callAsaas("/payments", "POST", {
-              customer: customerId,
-              billingType: "PIX",
-              value: amount,
-              dueDate: dueDateIso,
-              description: description,
-              externalReference: orderId || `ord_${Date.now()}`,
-            });
-
-            const pixQr = await callAsaas(`/payments/${payRes.id}/pixQrCode`);
-            let qrImg = pixQr.encodedImage || "";
-            if (qrImg && !qrImg.startsWith("data:")) {
-              qrImg = "data:image/png;base64," + qrImg;
-            }
-
-            const resultObj = {
-              provider: "asaas",
-              method: "pix",
-              qrCode: pixQr.payload,
-              qrCodeBase64: qrImg,
-              paymentId: payRes.id,
-              status: payRes.status || "PENDING",
-            };
-
-            return {
-              ok: true,
-              status: 200,
-              headers: {
-                get: (n) =>
-                  n.toLowerCase() === "content-type"
-                    ? "application/json"
-                    : null,
-              },
-              json: async () => resultObj,
-              text: async () => JSON.stringify(resultObj),
-            };
-          } else {
-            if (payload.asaasCardData) {
-              const payRes = await callAsaas("/payments", "POST", {
-                customer: customerId,
-                billingType: "CREDIT_CARD",
-                value: amount,
-                dueDate: dueDateIso,
-                description: description,
-                externalReference: orderId || `ord_${Date.now()}`,
-                creditCard: {
-                  holderName: payload.asaasCardData.holderName,
-                  number: payload.asaasCardData.number,
-                  expiryMonth: payload.asaasCardData.expiryMonth,
-                  expiryYear: payload.asaasCardData.expiryYear,
-                  ccv: payload.asaasCardData.ccv,
-                },
-                creditCardHolderInfo: {
-                  name: payload.asaasCardData.holderName,
-                  email: payload.asaasCardData.email,
-                  cpfCnpj: payload.asaasCardData.cpfCnpj,
-                  postalCode: payload.asaasCardData.postalCode,
-                  addressNumber: payload.asaasCardData.addressNumber,
-                  phone: custPhone || "81999999999",
-                  mobilePhone: custPhone || "81999999999",
-                },
-              });
-
-              const resultObj = {
-                provider: "asaas",
-                method: "card",
-                status: payRes.status || "CONFIRMED",
-                paymentId: payRes.id,
-              };
-
-              return {
-                ok: true,
-                status: 200,
-                headers: {
-                  get: (n) =>
-                    n.toLowerCase() === "content-type"
-                      ? "application/json"
-                      : null,
-                },
-                json: async () => resultObj,
-                text: async () => JSON.stringify(resultObj),
-              };
-            } else {
-              const payRes = await callAsaas("/payments", "POST", {
-                customer: customerId,
-                billingType: "CREDIT_CARD",
-                value: amount,
-                dueDate: dueDateIso,
-                description: description,
-                externalReference: orderId || `ord_${Date.now()}`,
-              });
-
-              const checkoutUrl = payRes.invoiceUrl || payRes.bankSlipUrl;
-              localStorage.setItem("popfood_pending_payment_id", payRes.id);
-
-              const resultObj = {
-                provider: "asaas",
-                method: "checkout",
-                url: checkoutUrl,
-                paymentId: payRes.id,
-              };
-
-              return {
-                ok: true,
-                status: 200,
-                headers: {
-                  get: (n) =>
-                    n.toLowerCase() === "content-type"
-                      ? "application/json"
-                      : null,
-                },
-                json: async () => resultObj,
-                text: async () => JSON.stringify(resultObj),
-              };
-            }
-          }
-        }
-
-        if (path.includes("/api/check-payment")) {
-          const urlParams = new URLSearchParams(path.split("?")[1] || "");
-          const paymentId = urlParams.get("paymentId");
-          const orderIdParam = urlParams.get("orderId");
-
-          if (!paymentId) throw new Error("Parâmetro paymentId ausente.");
-
-          const payStatusData = await callAsaas(`/payments/${paymentId}`);
-          const rawStatus = payStatusData.status || "PENDING";
-          const isPaid = ["RECEIVED", "CONFIRMED", "DUNNING_RECEIVED"].includes(rawStatus);
-
-          if (isPaid && orderIdParam) {
-            try {
-              await setDoc(
-                doc(db, "orders", orderIdParam),
-                {
-                  paymentApproved: true,
-                  isPaid: true,
-                  paymentStatus: "Aprovado",
-                },
-                { merge: true },
-              );
-            } catch (dbErr) {
-              console.error("Erro atualizando pedido Asaas no Firestore:", dbErr);
-            }
-          }
-
-          const resultObj = {
-            status: isPaid ? "PAID" : rawStatus,
-            provider: "asaas",
-            isPaid: isPaid,
-          };
-
-          return {
-            ok: true,
-            status: 200,
-            headers: {
-              get: (n) =>
-                n.toLowerCase() === "content-type"
-                  ? "application/json"
-                  : null,
-            },
-            json: async () => resultObj,
-            text: async () => JSON.stringify(resultObj),
-          };
-        }
-
-        throw new Error(`Endpoint não suportado pelo Asaas bypass: ${path}`);
+        return res;
       }
 
       // Direct Browser-to-AbacatePay payment creation bypass
@@ -2760,27 +2535,33 @@
         throw new Error(`Endpoint não suportado pelo cliente bypass: ${path}`);
       }
 
-      // Resilient API calling helper with automatic client-side AbacatePay / Asaas bypass + server failovers
+      // Resilient API calling helper with backend Asaas Worker + server failovers
       window.resilientFetch = async function (path, options = {}) {
-        // If the restaurant profile has online payment token loaded, bypass backend completely
-        // to avoid Google Ingress / Cloud Run CORS blocks for github.io domains!
         if (
-          restaurantProfile &&
-          (path.includes("/api/create-payment") ||
-            path.includes("/api/check-payment"))
+          path.includes("/api/create-payment") ||
+          path.includes("/api/check-payment")
         ) {
-          const activeGw = restaurantProfile.onlineGateway || (restaurantProfile.asaasApiKey ? "asaas" : "abacatepay");
-          if (activeGw === "asaas" && restaurantProfile.asaasApiKey) {
+          const isAsaasPaymentId = path.includes("paymentId=pay_");
+          const activeGw = restaurantProfile
+            ? restaurantProfile.onlineGateway ||
+              (restaurantProfile.asaasApiKey || restaurantProfile.asaasConfigured
+                ? "asaas"
+                : "abacatepay")
+            : isAsaasPaymentId
+              ? "asaas"
+              : "abacatepay";
+
+          if (activeGw === "asaas" || isAsaasPaymentId) {
             try {
-              return await executeAsaasClientSide(path, options);
-            } catch (bypassErr) {
+              return await callAsaasBackendWorker(path, options);
+            } catch (workerErr) {
               console.warn(
-                "[Payment Bridge] Falha no Bypass Asaas. Tentando requisição via servidor...",
-                bypassErr,
+                "[Payment Bridge] Falha no Worker Backend Asaas. Tentando requisição via servidor...",
+                workerErr,
               );
-              options._originalBypassErr = bypassErr;
+              options._originalBypassErr = workerErr;
             }
-          } else if (restaurantProfile.abacatePayToken) {
+          } else if (restaurantProfile && restaurantProfile.abacatePayToken) {
             try {
               return await executeAbacatePayClientSide(path, options);
             } catch (bypassErr) {
@@ -3338,10 +3119,12 @@
               };
 
         const hasOffline = pm.offlinePix || pm.offlineCard || pm.offlineMoney;
-        // AbacatePayToken determines if online works at all via our logic, but let's blindly support checking it on backend or trust the profile for now
         const hasOnlineConfigured = !!(
           restaurantProfile &&
-          (restaurantProfile.abacatePayToken || restaurantProfile.asaasApiKey)
+          (restaurantProfile.abacatePayToken ||
+            restaurantProfile.asaasApiKey ||
+            restaurantProfile.asaasConfigured ||
+            restaurantProfile.onlineGateway === "asaas")
         );
         const hasOnline = hasOnlineConfigured ? (pm.onlinePix || pm.onlineCard) : false;
 
@@ -3497,7 +3280,9 @@
             // Determine if active gateway is Asaas
             const isAsaas = !!(
               restaurantProfile &&
-              (restaurantProfile.onlineGateway === "asaas" || restaurantProfile.asaasApiKey)
+              (restaurantProfile.onlineGateway === "asaas" ||
+                restaurantProfile.asaasConfigured ||
+                restaurantProfile.asaasApiKey)
             );
 
             // If Dinheiro, show change option box
@@ -8984,7 +8769,12 @@
             let paymentResponse = null;
 
             // Collect custom inputs for Asaas transparent flow
-            const activeGw = restaurantProfile && (restaurantProfile.onlineGateway || (restaurantProfile.asaasApiKey ? "asaas" : "abacatepay"));
+            const activeGw =
+              restaurantProfile &&
+              (restaurantProfile.onlineGateway ||
+                (restaurantProfile.asaasApiKey || restaurantProfile.asaasConfigured
+                  ? "asaas"
+                  : "abacatepay"));
             let asaasPixCpf = "";
             let asaasCardData = null;
 
