@@ -413,7 +413,7 @@ window.openMesaQrCodeModal = function() {
 
               <!-- Sound Selector for Pedidos -->
               <div class="space-y-1">
-                <label class="block text-[10px] uppercase font-bold text-gray-400">📢 Som de Novos Pedidos</label>
+                <label class="block text-[10px] uppercase font-bold text-gray-400">📢 Som de Novos Pedidos (Delivery)</label>
                 <div class="relative">
                   <select
                     id="sound-selector"
@@ -424,6 +424,28 @@ window.openMesaQrCodeModal = function() {
                     <option value="modern">🎵 Pedidos: Digital Sip</option>
                     <option value="urgent">📢 Pedidos: Alerta Urgente</option>
                     <option value="old_phone">☎️ Pedidos: Telefone Antigo</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-[8px] text-gray-400">
+                    ▼
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sound Selector for Mesa -->
+              <div class="space-y-1">
+                <label class="block text-[10px] uppercase font-bold text-gray-400">🍽️ Som de Pedidos de Mesa</label>
+                <div class="relative">
+                  <select
+                    id="mesa-sound-selector"
+                    onchange="changeMesaNotificationSound(this.value)"
+                    class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer outline-none border-none appearance-none pr-8"
+                  >
+                    <option value="msg_bell">🛎️ Mesa: Sino Suave (Padrão)</option>
+                    <option value="msg_chime">🎶 Mesa: Acorde Discreto</option>
+                    <option value="msg_bubble">🫧 Mesa: Bolha Pop</option>
+                    <option value="msg_digital">📲 Mesa: Bip Curto</option>
+                    <option value="same_delivery">🔔 Mesa: Mesmo Som do Delivery</option>
+                    <option value="silent">🔇 Mesa: Silencioso (Sem Som)</option>
                   </select>
                   <div class="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-[8px] text-gray-400">
                     ▼
@@ -1448,30 +1470,30 @@ window.openMesaQrCodeModal = function() {
       id="mesa-add-items-modal"
       class="fixed inset-0 bg-black/65 z-[110] flex items-center justify-center p-2 sm:p-4 hidden backdrop-blur-xs transition-all"
     >
-      <div class="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden relative">
+      <div class="bg-white rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden relative min-w-0">
         <!-- Header -->
-        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-slate-900 text-white shrink-0">
-          <div>
-            <h3 id="mesa-launcher-title" class="font-display font-extrabold text-base flex items-center gap-2">
+        <div class="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-gray-100 flex items-center justify-between bg-slate-900 text-white shrink-0">
+          <div class="min-w-0 pr-2">
+            <h3 id="mesa-launcher-title" class="font-display font-extrabold text-sm sm:text-base flex items-center gap-2 truncate">
               <span>🍽️</span>
-              <span>Abrir Mesa / Lançar Itens</span>
+              <span class="truncate">Abrir Mesa / Lançar Itens</span>
             </h3>
-            <p id="mesa-launcher-subtitle" class="text-[11px] text-slate-300 mt-0.5">
+            <p id="mesa-launcher-subtitle" class="text-[11px] text-slate-300 mt-0.5 truncate">
               Selecione a mesa e adicione os produtos diretamente na comanda.
             </p>
           </div>
           <button
             type="button"
             onclick="window.closeMesaLauncherModal()"
-            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer transition-colors"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer transition-colors shrink-0"
           >
             ✕
           </button>
         </div>
 
         <!-- Mesa / Cliente identification bar -->
-        <div class="px-5 py-3 bg-indigo-50/70 border-b border-indigo-100 space-y-2.5 shrink-0">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="px-4 py-2.5 sm:px-5 bg-indigo-50/70 border-b border-indigo-100 space-y-2 shrink-0 min-w-0">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label class="block text-[10px] font-bold uppercase text-indigo-900 mb-1">Mesa</label>
               <input
@@ -1479,7 +1501,7 @@ window.openMesaQrCodeModal = function() {
                 id="mesa-launcher-table-input"
                 oninput="window.onMesaLauncherTableChanged()"
                 placeholder="Ex: Mesa 01"
-                class="w-full px-3 py-2 text-xs font-bold bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
+                class="w-full px-3 py-1.5 text-xs font-bold bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
               />
             </div>
             <div>
@@ -1488,14 +1510,14 @@ window.openMesaQrCodeModal = function() {
                 type="text"
                 id="mesa-launcher-client-input"
                 placeholder="Cliente"
-                class="w-full px-3 py-2 text-xs font-semibold bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
+                class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
               />
             </div>
             <div>
               <label class="block text-[10px] font-bold uppercase text-indigo-900 mb-1">Forma de Pagamento</label>
               <select
                 id="mesa-launcher-payment-select"
-                class="w-full px-3 py-2 text-xs font-bold bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
+                class="w-full px-3 py-1.5 text-xs font-bold bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
               >
                 <option value="Dinheiro">💵 Dinheiro</option>
                 <option value="Pix">⚡ Pix</option>
@@ -1505,7 +1527,7 @@ window.openMesaQrCodeModal = function() {
           </div>
 
           <!-- Quick Mesa Pills -->
-          <div id="mesa-launcher-quick-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide"></div>
+          <div id="mesa-launcher-quick-pills" class="w-full max-w-full min-w-0 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide"></div>
 
           <!-- Match notice when typing/selecting an already-open table -->
           <div id="mesa-launcher-existing-banner" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-xl flex items-center justify-between gap-2">
@@ -1514,10 +1536,10 @@ window.openMesaQrCodeModal = function() {
         </div>
 
         <!-- Catalog + Cart 2-Column Body -->
-        <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+        <div class="flex-1 min-h-0 min-w-0 flex flex-col md:flex-row overflow-hidden">
           <!-- Left: Catalog -->
-          <div class="flex-1 flex flex-col min-h-0 border-b md:border-b-0 md:border-r border-gray-100 bg-gray-50/40">
-            <div class="p-3 bg-white border-b border-gray-100 space-y-2 shrink-0">
+          <div class="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden border-b md:border-b-0 md:border-r border-gray-100 bg-gray-50/40">
+            <div class="p-3 bg-white border-b border-gray-100 space-y-2 shrink-0 min-w-0">
               <input
                 type="text"
                 id="mesa-launcher-search"
@@ -1525,27 +1547,27 @@ window.openMesaQrCodeModal = function() {
                 placeholder="🔍 Buscar produto disponível para mesas..."
                 class="w-full px-3.5 py-2 text-xs bg-gray-100 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
-              <div id="mesa-launcher-categories" class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide"></div>
+              <div id="mesa-launcher-categories" class="w-full max-w-full min-w-0 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide"></div>
             </div>
-            <div id="mesa-launcher-products" class="flex-1 overflow-y-auto p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start">
+            <div id="mesa-launcher-products" class="flex-1 min-h-0 min-w-0 overflow-y-auto p-3 grid grid-cols-1 lg:grid-cols-2 gap-2.5 content-start">
               <div class="col-span-full text-center py-8 text-xs text-gray-400">Carregando cardápio...</div>
             </div>
           </div>
 
           <!-- Right: Cart Summary -->
-          <div class="w-full md:w-80 lg:w-96 flex flex-col bg-white shrink-0 max-h-[42vh] md:max-h-none">
+          <div class="w-full md:w-80 lg:w-96 flex flex-col min-h-0 bg-white shrink-0 max-h-[44vh] md:max-h-full">
             <div class="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between bg-gray-50 shrink-0">
               <span class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">Itens a Lançar</span>
               <span id="mesa-launcher-cart-count" class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">0 itens</span>
             </div>
 
-            <div id="mesa-launcher-cart" class="flex-1 overflow-y-auto p-3 space-y-2">
+            <div id="mesa-launcher-cart" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
               <div class="text-center py-8 text-xs text-gray-400">
                 Clique nos produtos ao lado para lançar na mesa.
               </div>
             </div>
 
-            <div class="p-3.5 border-t border-gray-100 bg-gray-50 space-y-2 shrink-0">
+            <div class="p-3 border-t border-gray-100 bg-gray-50 space-y-2 shrink-0">
               <div class="flex justify-between text-xs text-gray-600 font-semibold">
                 <span>Subtotal dos Novos Itens:</span>
                 <span id="mesa-launcher-subtotal" class="font-bold text-gray-800">R$ 0,00</span>
@@ -1780,6 +1802,8 @@ window.openMesaQrCodeModal = function() {
         localStorage.getItem("popfood_orders_layout") || "list";
       let selectedSound =
         localStorage.getItem("popfood_notification_sound") || "default";
+      let selectedMesaSound =
+        localStorage.getItem("popfood_mesa_sound") || "msg_bell";
       let selectedMessageSound =
         localStorage.getItem("popfood_message_sound") || "msg_digital";
       let loadedRestaurantProfile = null;
@@ -1893,6 +1917,10 @@ window.openMesaQrCodeModal = function() {
           (document.getElementById("lbl-auto-accept") || {}).textContent =
             autoAcceptSetting ? "⚡ Auto-Aceitar: ON" : "⚡ Auto-Aceitar: OFF";
           (document.getElementById("sound-selector") || {}).value = selectedSound;
+          const mesaSoundSel = document.getElementById("mesa-sound-selector");
+          if (mesaSoundSel) {
+            mesaSoundSel.value = selectedMesaSound;
+          }
           const msgSoundSel = document.getElementById("message-sound-selector");
           if (msgSoundSel) {
             msgSoundSel.value = selectedMessageSound;
@@ -2631,7 +2659,16 @@ window.openMesaQrCodeModal = function() {
         selectedSound = sound;
         localStorage.setItem("popfood_notification_sound", sound);
         // Play a preview
-        triggerNewOrderAlert(true);
+        triggerNewOrderAlert(true, "delivery");
+      };
+
+      window.changeMesaNotificationSound = function (sound) {
+        selectedMesaSound = sound;
+        localStorage.setItem("popfood_mesa_sound", sound);
+        // Play a preview
+        if (sound !== "silent") {
+          triggerNewOrderAlert(true, "mesa");
+        }
       };
 
       window.changeMessageSound = function (sound) {
@@ -2894,7 +2931,16 @@ window.openMesaQrCodeModal = function() {
         }
 
         if (hasNewPendente) {
-          triggerNewOrderAlert();
+          const hasNewDeliveryOrder = newlyPendenteOrders.some((o) => {
+            const c = o.customer || o.client || {};
+            const isM =
+              c.type === "Mesa" ||
+              (c.address && c.address.toLowerCase().includes("mesa")) ||
+              (o.origin && o.origin.includes("Mesa"));
+            return !isM;
+          });
+
+          triggerNewOrderAlert(false, hasNewDeliveryOrder ? "delivery" : "mesa");
 
           if (autoPrintSetting && newlyPendenteOrders.length > 0) {
             const printedOrders = JSON.parse(
@@ -2902,6 +2948,9 @@ window.openMesaQrCodeModal = function() {
             );
 
             newlyPendenteOrders.forEach((newPendente) => {
+              if (newPendente.skipAutoPrint === true) {
+                return;
+              }
               const customerObj = newPendente.customer || newPendente.client || {};
               const isMesa =
                 customerObj.type === "Mesa" ||
@@ -4434,6 +4483,7 @@ window.openMesaQrCodeModal = function() {
               serviceFee: fin.serviceFee,
               serviceFeePercent: fin.serviceFeePercent,
               total: fin.total,
+              skipAutoPrint: !shouldPrint,
               updatedAt: nowIso,
             };
 
@@ -4487,6 +4537,7 @@ window.openMesaQrCodeModal = function() {
               desconto: 0,
               total: fin.total,
               status: "Pendente",
+              skipAutoPrint: !shouldPrint,
               origin: "Painel do Lojista - Mesa",
               storeId: window.currentStoreId,
             };
@@ -4688,13 +4739,20 @@ window.openMesaQrCodeModal = function() {
 
       // Continuous Buzzer 10-second loop checker
       let buzzerIntervalId = null;
+
       function checkAndPlayBuzzerLoop() {
         if (!continuousBuzzerSetting) return;
 
-        const hasPending = globalOrdersList.some(
-          (o) => o.status === "Pendente",
+        // Campainha contínua a cada 10s toca apenas para pedidos de Delivery/Retirada
+        // (ou para Mesa apenas se o lojista explicitamente escolher "Mesmo Som do Delivery")
+        const hasPendingDelivery = globalOrdersList.some(
+          (o) => o.status === "Pendente" && !isOrderMesa(o),
         );
-        if (hasPending) {
+        const hasPendingMesaSameSound =
+          selectedMesaSound === "same_delivery" &&
+          globalOrdersList.some((o) => o.status === "Pendente" && isOrderMesa(o));
+
+        if (hasPendingDelivery || hasPendingMesaSameSound) {
           console.log("Continuous bell ringer triggered for pending orders...");
           const audio = document.getElementById("bell-beep-player");
           if (audio) {
@@ -5338,28 +5396,31 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
         }
       }
 
-      function triggerNewOrderAlert(isPreview = false) {
-
+      function triggerNewOrderAlert(isPreview = false, alertSource = "delivery") {
         // Toggle banner display if not a preview
         if (!isPreview) {
           const banner = document.getElementById("new-order-banner");
           if (banner) banner.classList.remove("hidden");
         }
 
-        // play Audio beep synthesized or standard player in cascade fallback
-        const audio = document.getElementById("bell-beep-player");
+        const isMesaAlert = alertSource === "mesa";
+        const soundToPlay = isMesaAlert
+          ? (selectedMesaSound === "same_delivery" ? selectedSound : selectedMesaSound)
+          : selectedSound;
 
-        // If we have custom sounds or if it's the default, we can use synthesized versions to ensure diversity
-        if (selectedSound === "default") {
-          if (audio && !isPreview) {
-            audio.play().catch((err) => {
+        if (soundToPlay !== "silent") {
+          const audio = document.getElementById("bell-beep-player");
+          if (soundToPlay === "default") {
+            if (audio && !isPreview) {
+              audio.play().catch(() => {
+                synthesizeBellRingerBeep("default");
+              });
+            } else {
               synthesizeBellRingerBeep("default");
-            });
+            }
           } else {
-            synthesizeBellRingerBeep("default");
+            synthesizeBellRingerBeep(soundToPlay);
           }
-        } else {
-          synthesizeBellRingerBeep(selectedSound);
         }
 
         // Trigger Web Desktop Notification if allowed and not a preview
@@ -5371,11 +5432,13 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
           Notification.permission === "granted"
         ) {
           try {
-            new Notification("🚨 Novo Pedido Recebido!", {
-              body: "Um novo pedido pendente acaba de ser recebido pelo sistema PopFood!",
-              tag: "new-order",
+            new Notification(isMesaAlert ? "🍽️ Novo Item / Pedido de Mesa" : "🚨 Novo Pedido Recebido!", {
+              body: isMesaAlert
+                ? "Um pedido ou item de mesa foi lançado no salão."
+                : "Um novo pedido pendente acaba de ser recebido pelo sistema PopFood!",
+              tag: isMesaAlert ? "new-mesa-order" : "new-order",
               renotify: true,
-              requireInteraction: true,
+              requireInteraction: !isMesaAlert,
               icon: "favicon.png",
             });
           } catch (e) {

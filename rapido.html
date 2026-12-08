@@ -713,11 +713,30 @@
           <button
             type="button"
             id="btn-submit-order"
-            onclick="submitTotemOrder()"
+            onclick="submitTotemOrder(true)"
             class="w-full py-4 bg-green-600 hover:bg-green-500 text-white font-display font-black text-base sm:text-lg rounded-2xl shadow-xl shadow-green-950/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>🚀 CONFIRMAR E ENVIAR PEDIDO</span>
           </button>
+
+          <div id="attendant-submit-actions" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="btn-attendant-send-only"
+              onclick="submitTotemOrder(false)"
+              class="w-full py-3.5 px-3 bg-indigo-600 hover:bg-indigo-500 text-white font-display font-black text-sm rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>✅ Apenas Enviar</span>
+            </button>
+            <button
+              type="button"
+              id="btn-attendant-send-print"
+              onclick="submitTotemOrder(true)"
+              class="w-full py-3.5 px-3 bg-green-600 hover:bg-green-500 text-white font-display font-black text-sm rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>🖨️ Enviar e Imprimir</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -2256,6 +2275,16 @@
 
         selectTotemPayment(selectedPayment || "Pix");
 
+        const defaultSubmitBtn = document.getElementById("btn-submit-order");
+        const attendantActions = document.getElementById("attendant-submit-actions");
+        if (isAttendantMode) {
+          if (defaultSubmitBtn) defaultSubmitBtn.classList.add("hidden");
+          if (attendantActions) attendantActions.classList.remove("hidden");
+        } else {
+          if (defaultSubmitBtn) defaultSubmitBtn.classList.remove("hidden");
+          if (attendantActions) attendantActions.classList.add("hidden");
+        }
+
         modal.classList.remove("hidden");
       };
 
@@ -2301,12 +2330,25 @@
       };
 
       // SUBMIT ORDER TO FIRESTORE
-      window.submitTotemOrder = async function() {
+      window.submitTotemOrder = async function(shouldPrintParam = true) {
         if (totemCart.length === 0) return;
 
+        const shouldPrint = isAttendantMode ? shouldPrintParam === true : true;
         const btn = document.getElementById("btn-submit-order");
-        btn.disabled = true;
-        btn.innerHTML = `<span>⏳ Enviando Pedido...</span>`;
+        const btnAttSend = document.getElementById("btn-attendant-send-only");
+        const btnAttPrint = document.getElementById("btn-attendant-send-print");
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = `<span>⏳ Enviando Pedido...</span>`;
+        }
+        if (btnAttSend) {
+          btnAttSend.disabled = true;
+          if (!shouldPrint) btnAttSend.innerHTML = `<span>⏳ Enviando...</span>`;
+        }
+        if (btnAttPrint) {
+          btnAttPrint.disabled = true;
+          if (shouldPrint) btnAttPrint.innerHTML = `<span>⏳ Enviando...</span>`;
+        }
 
         try {
           let newCartTotal = 0;
@@ -2374,6 +2416,7 @@
               paymentMethod: fixedPayment,
               deviceSessionId: preservedDeviceSessionId,
               status: "Pendente", // Alerta cozinha para novos itens
+              skipAutoPrint: !shouldPrint,
               updatedAt: new Date().toISOString(),
               origin: isAttendantMode ? "Portal do Atendente - Adição de Mesa" : "Totem Touch - Adição de Mesa"
             };
@@ -2431,6 +2474,7 @@
               desconto: 0,
               total: totals.total,
               status: "Pendente",
+              skipAutoPrint: !shouldPrint,
               origin: selectedMethod === "Mesa"
                 ? (isAttendantMode ? "Portal do Atendente - Mesa" : "Totem Touch - Mesa")
                 : "Totem Pedido Rápido Touch",
@@ -2496,8 +2540,18 @@
           console.error("Error submitting totem order:", err);
           alert("Erro ao enviar pedido para o sistema: " + err.message);
         } finally {
-          btn.disabled = false;
-          btn.innerHTML = `<span>🚀 CONFIRMAR E ENVIAR PEDIDO</span>`;
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `<span>🚀 CONFIRMAR E ENVIAR PEDIDO</span>`;
+          }
+          if (btnAttSend) {
+            btnAttSend.disabled = false;
+            btnAttSend.innerHTML = `<span>✅ Apenas Enviar</span>`;
+          }
+          if (btnAttPrint) {
+            btnAttPrint.disabled = false;
+            btnAttPrint.innerHTML = `<span>🖨️ Enviar e Imprimir</span>`;
+          }
         }
       };
 
