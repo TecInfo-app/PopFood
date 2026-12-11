@@ -5871,6 +5871,26 @@
         updateIFoodPanels();
       }
 
+      window.formatCustomerAddress = function (street, num) {
+        const cleanStreet = String(street || "").trim();
+        const cleanNum = String(num || "").trim();
+        if (!cleanStreet) return cleanNum ? `Nº ${cleanNum}` : "";
+        if (!cleanNum) return cleanStreet;
+        if (/\bN[º°]\s*/i.test(cleanStreet)) return cleanStreet;
+        const commaIdx = cleanStreet.indexOf(",");
+        if (commaIdx !== -1) {
+          const road = cleanStreet.slice(0, commaIdx).trim();
+          const rest = cleanStreet.slice(commaIdx + 1).trim();
+          if (road && rest) {
+            return `${road}, Nº ${cleanNum}, ${rest}`;
+          }
+          if (!road && rest) {
+            return `${rest}, Nº ${cleanNum}`;
+          }
+        }
+        return `${cleanStreet}, Nº ${cleanNum}`;
+      };
+
       window.checkAndShowSavedDataBanner = function () {
         const banner = document.getElementById("saved-data-banner");
         if (!banner) return;
@@ -5894,7 +5914,7 @@
             const number = document.getElementById("cust-number").value.trim();
             const comp = document.getElementById("cust-comp").value.trim();
             if (street && number) {
-              let addrStr = `${street}, Nº ${number}`;
+              let addrStr = window.formatCustomerAddress(street, number);
               if (comp) addrStr += ` - ${comp}`;
               document
                 .getElementById("saved-banner-addr-row")
@@ -6228,7 +6248,7 @@
           
           const streetNumSpan = document.getElementById("sacola-address-street-num");
           if (streetNumSpan) {
-            streetNumSpan.textContent = num ? `${street}, ${num}` : street;
+            streetNumSpan.textContent = num ? window.formatCustomerAddress(street, num) : street;
           }
 
           let neigh = "Preencha seus dados de Envio";
@@ -8771,7 +8791,7 @@
 
           const finalAddress = isPickup
             ? "Retirada no Restaurante"
-            : `${street}, Nº ${num}`;
+            : window.formatCustomerAddress(street, num);
           const finalCep = isPickup ? "" : cep;
 
           // Calculate total for stripe

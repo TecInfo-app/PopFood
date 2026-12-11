@@ -34,6 +34,8 @@ window.copyStoreLink = function() {
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jsrsasign/10.9.0/jsrsasign-all-min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     tailwind.config = {
       theme: {
@@ -377,6 +379,23 @@ window.copyStoreLink = function() {
             <div class="space-y-1.5">
               <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Endereço Completo *</label>
               <input type="text" id="store-address" required placeholder="Rua, Número, Bairro, Cidade" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1.5 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-bold text-slate-700">Ponto exato da loja (Uber Direct e Frete)</span>
+                    <span id="cadastro-coords-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">Coordenadas pendentes</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500 mt-0.5">Preenchido automaticamente pelo CEP/endereço ou ajustado manualmente no mapa.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" id="btn-store-gps" onclick="useStoreBrowserGPS()" class="text-[11px] font-semibold text-slate-700 bg-white hover:bg-slate-100 px-2.5 py-1.5 border border-slate-200 rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
+                    <span>📍 Usar GPS atual</span>
+                  </button>
+                  <button type="button" onclick="openStoreMapPickerModal()" class="text-[11px] font-semibold text-[#b43d00] bg-white hover:bg-[#fff1ea] px-2.5 py-1.5 border border-[#b43d00]/30 rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
+                    <span>🗺️ Selecionar no Mapa</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -600,10 +619,18 @@ window.copyStoreLink = function() {
               <h3 class="font-display font-bold text-base text-slate-900">Coordenadas de Entrega (Geolocalização)</h3>
               <p class="text-xs text-slate-500 mt-0.5">Calcula distância real via algoritmo Haversine</p>
             </div>
-            <button type="button" onclick="lookupGeoCoordinates()" class="text-xs font-semibold text-[#b43d00] bg-white hover:bg-[#fff1ea] px-3.5 py-2 border border-[#b43d00]/25 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              <span>Buscar pelas Coordenadas</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="useStoreBrowserGPS()" class="text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 px-3 py-2 border border-slate-200 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+                <span>📍 Usar GPS atual</span>
+              </button>
+              <button type="button" onclick="openStoreMapPickerModal()" class="text-xs font-semibold text-[#b43d00] bg-white hover:bg-[#fff1ea] px-3 py-2 border border-[#b43d00]/25 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+                <span>🗺️ Selecionar no Mapa</span>
+              </button>
+              <button type="button" onclick="lookupGeoCoordinates()" class="text-xs font-semibold text-[#b43d00] bg-white hover:bg-[#fff1ea] px-3.5 py-2 border border-[#b43d00]/25 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Buscar pelas Coordenadas</span>
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1409,6 +1436,48 @@ window.copyStoreLink = function() {
     </div>
   </div>
 
+  <!-- MODAL: SELECIONAR LOCALIZAÇÃO DA LOJA NO MAPA -->
+  <div id="store-map-picker-modal" class="fixed inset-0 bg-slate-950/60 z-[80] flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-base text-slate-900 leading-tight">Selecionar Localização da Loja no Mapa</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Clique no mapa ou arraste o pino para cima do endereço exato da loja.</p>
+        </div>
+        <button type="button" onclick="closeStoreMapPickerModal()" class="text-slate-400 hover:text-slate-900 p-1.5 text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="map-picker-search-input" placeholder="Buscar rua, número, cidade..." class="flex-1 min-w-[200px] text-xs px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAddressOnMapPicker();}">
+          <button type="button" onclick="searchAddressOnMapPicker()" class="bg-slate-900 hover:bg-black text-white px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors">Buscar</button>
+          <button type="button" id="btn-map-picker-gps" onclick="centerMapPickerOnBrowserGPS()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors">📍 Meu GPS</button>
+        </div>
+
+        <div id="store-map-canvas" class="w-full h-72 sm:h-80 rounded-xl border border-slate-200 bg-slate-100 z-0"></div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold text-slate-700">Coordenadas selecionadas:</span>
+              <span id="map-picker-coords-text" class="text-[11px] font-mono font-semibold text-[#b43d00]">--</span>
+            </div>
+            <p id="map-picker-address-preview" class="text-[11px] text-slate-500 truncate mt-0.5">Clique no mapa ou arraste o marcador para escolher o ponto exato.</p>
+          </div>
+          <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 shrink-0 cursor-pointer select-none">
+            <input type="checkbox" id="map-picker-apply-address" class="w-3.5 h-3.5 accent-[#b43d00] rounded">
+            <span>Atualizar texto do endereço</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeStoreMapPickerModal()" class="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2 px-4 rounded-xl text-xs cursor-pointer">Cancelar</button>
+        <button type="button" onclick="confirmStoreMapPicker()" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2 px-4 rounded-xl text-xs shadow-xs cursor-pointer">Confirmar Posição da Loja</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { db, auth, Timestamp, COLLECTIONS, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, onAuthStateChanged, where, query, onSnapshot, signOut, app } from './firebase-config.js';
     import { getMessaging, getToken, onMessage } from './firebase-config.js';
@@ -1699,6 +1768,10 @@ window.copyStoreLink = function() {
     // Fallback coords
     let currentStoreLatitude = -23.55052;
     let currentStoreLongitude = -46.633308;
+    let hasStoreSavedCoords = false;
+    window._storeCoordsManuallyPinned = false;
+    window._lastGeocodedAddress = '';
+    window._lastAutoCep = '';
 
     // Switch tab handler
     window.switchTab = function(tabId) {
@@ -1899,6 +1972,32 @@ window.copyStoreLink = function() {
       document.getElementById('profile-payments-form').onsubmit = saveRestaurantProfileDetails;
       document.getElementById('coupon-modal-form').onsubmit = saveOrUpdateCouponDetails;
       document.getElementById('notification-modal-form').onsubmit = sendNotificationCampaign;
+
+      const storeCepInput = document.getElementById('store-cep');
+      const storeAddressInput = document.getElementById('store-address');
+      if (storeCepInput) {
+        storeCepInput.addEventListener('input', () => {
+          const cleanCep = storeCepInput.value.replace(/\D/g, '');
+          if (cleanCep.length === 8 && cleanCep !== window._lastAutoCep) {
+            window._lastAutoCep = cleanCep;
+            window.autoFillFromStoreCep(cleanCep);
+          }
+        });
+      }
+      if (storeAddressInput) {
+        storeAddressInput.addEventListener('input', () => {
+          window._storeCoordsManuallyPinned = false;
+        });
+        storeAddressInput.addEventListener('blur', () => {
+          const val = storeAddressInput.value.trim();
+          if (val.length >= 8 && val !== window._lastGeocodedAddress && !window._storeCoordsManuallyPinned) {
+            clearTimeout(window._autoGeocodeTimer);
+            window._autoGeocodeTimer = setTimeout(() => {
+              window.lookupGeoCoordinates({ silent: true });
+            }, 250);
+          }
+        });
+      }
 
       // Event listeners for push campaigns scheduling
       document.querySelectorAll('input[name="send_time_type"]').forEach(radio => {
@@ -2286,6 +2385,8 @@ window.copyStoreLink = function() {
           (document.getElementById('store-phone') || {}).value = profileData.phone || '';
           (document.getElementById('store-cep') || {}).value = profileData.cep || '';
           (document.getElementById('store-address') || {}).value = profileData.address || '';
+          window._lastAutoCep = String(profileData.cep || '').replace(/\D/g, '');
+          window._lastGeocodedAddress = (profileData.address || '').trim();
           (document.getElementById('store-min-order-value') || {}).value = profileData.minOrderValue || '';
           (document.getElementById('store-open') || {}).value = profileData.openTime || '';
           (document.getElementById('store-close') || {}).value = profileData.closeTime || '';
@@ -2629,10 +2730,18 @@ window.copyStoreLink = function() {
           (document.getElementById('stripe-secret-key') || {}).value = '';
 
           if (profileData.latitude && profileData.longitude) {
-            currentStoreLatitude = profileData.latitude;
-            currentStoreLongitude = profileData.longitude;
-            (document.getElementById('lbl-lat') || {}).textContent = parseFloat(profileData.latitude).toFixed(6);
-            (document.getElementById('lbl-lon') || {}).textContent = parseFloat(profileData.longitude).toFixed(6);
+            currentStoreLatitude = parseFloat(profileData.latitude);
+            currentStoreLongitude = parseFloat(profileData.longitude);
+            hasStoreSavedCoords = true;
+            window._storeCoordsManuallyPinned = true;
+            if (typeof window.updateStoreCoordsDisplay === 'function') {
+              window.updateStoreCoordsDisplay(currentStoreLatitude, currentStoreLongitude);
+            }
+          } else {
+            hasStoreSavedCoords = false;
+            if (typeof window.updateStoreCoordsDisplay === 'function') {
+              window.updateStoreCoordsDisplay(null, null);
+            }
           }
           
           // Populate Loyalty Coupon Config
@@ -2972,12 +3081,280 @@ window.copyStoreLink = function() {
       }
     }
 
+    window.updateStoreCoordsDisplay = function(lat, lng, statusText) {
+      const latNum = parseFloat(lat);
+      const lngNum = parseFloat(lng);
+      const hasValid = !isNaN(latNum) && !isNaN(lngNum);
+      if (hasValid) {
+        (document.getElementById('lbl-lat') || {}).textContent = latNum.toFixed(6);
+        (document.getElementById('lbl-lon') || {}).textContent = lngNum.toFixed(6);
+      }
+      const badge = document.getElementById('cadastro-coords-badge');
+      if (!badge) return;
+      if (statusText) {
+        badge.textContent = statusText;
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+      } else if (hasValid) {
+        badge.textContent = `📍 ${latNum.toFixed(6)}, ${lngNum.toFixed(6)}`;
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80';
+      } else {
+        badge.textContent = 'Coordenadas pendentes';
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200/80';
+      }
+    };
+
+    window.autoFillFromStoreCep = async function(cleanCep) {
+      if (!cleanCep || cleanCep.length !== 8) return;
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+        const data = await res.json();
+        if (data && !data.erro) {
+          const addrInput = document.getElementById('store-address');
+          if (addrInput) {
+            const currentVal = addrInput.value.trim();
+            const suggested = [
+              data.logradouro,
+              data.bairro,
+              data.localidade && data.uf ? `${data.localidade} - ${data.uf}` : (data.localidade || data.uf)
+            ].filter(Boolean).join(', ');
+            if (!currentVal || addrInput.dataset.autoFilledByCep === 'true') {
+              addrInput.value = suggested;
+              addrInput.dataset.autoFilledByCep = 'true';
+              window._storeCoordsManuallyPinned = false;
+            }
+          }
+          if (!window._storeCoordsManuallyPinned) {
+            await window.lookupGeoCoordinates({ silent: true });
+          }
+        }
+      } catch (err) {
+        console.warn("Erro ao consultar ViaCEP da loja:", err);
+      }
+    };
+
+    window.useStoreBrowserGPS = function() {
+      if (!navigator.geolocation) {
+        alert("Geolocalização não é suportada por este navegador.");
+        return;
+      }
+      const btn = document.getElementById('btn-store-gps');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ Obtendo GPS...</span>';
+      }
+      window.updateStoreCoordsDisplay(null, null, 'Obtendo GPS...');
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          currentStoreLatitude = pos.coords.latitude;
+          currentStoreLongitude = pos.coords.longitude;
+          hasStoreSavedCoords = true;
+          window._storeCoordsManuallyPinned = true;
+          window.updateStoreCoordsDisplay(currentStoreLatitude, currentStoreLongitude);
+
+          const addrInput = document.getElementById('store-address');
+          if (addrInput && !addrInput.value.trim()) {
+            try {
+              const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${currentStoreLatitude}&lon=${currentStoreLongitude}&format=json&addressdetails=1`, {
+                headers: { 'Accept-Language': 'pt-BR,pt;q=0.9' }
+              });
+              const revData = await rev.json();
+              if (revData && revData.address) {
+                const a = revData.address;
+                const city = a.city || a.town || a.village || '';
+                const parts = [a.road, a.house_number, a.suburb || a.neighbourhood, city, a.state].filter(Boolean);
+                if (parts.length) addrInput.value = parts.join(', ');
+                if (a.postcode) {
+                  const cepEl = document.getElementById('store-cep');
+                  if (cepEl && !cepEl.value.trim()) cepEl.value = a.postcode.replace(/\D/g, '');
+                }
+              }
+            } catch (e) {}
+          }
+
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+          alert("📍 Localização GPS capturada! Clique em 'Salvar Perfil' para gravar no sistema.");
+        },
+        (err) => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+          window.updateStoreCoordsDisplay(hasStoreSavedCoords ? currentStoreLatitude : null, hasStoreSavedCoords ? currentStoreLongitude : null);
+          alert("Não foi possível obter a localização pelo GPS. Tente selecionar no mapa.");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    };
+
+    let storeLeafletMap = null;
+    let storeLeafletMarker = null;
+    let mapPickerSelectedLat = null;
+    let mapPickerSelectedLng = null;
+    let mapPickerSuggestedAddress = '';
+
+    async function updateMapPickerSelection(lat, lng, shouldCenter = false) {
+      mapPickerSelectedLat = parseFloat(lat);
+      mapPickerSelectedLng = parseFloat(lng);
+      const coordsEl = document.getElementById('map-picker-coords-text');
+      const prevEl = document.getElementById('map-picker-address-preview');
+      if (coordsEl) {
+        coordsEl.textContent = `${mapPickerSelectedLat.toFixed(6)}, ${mapPickerSelectedLng.toFixed(6)}`;
+      }
+      if (storeLeafletMarker) {
+        storeLeafletMarker.setLatLng([mapPickerSelectedLat, mapPickerSelectedLng]);
+      }
+      if (shouldCenter && storeLeafletMap) {
+        storeLeafletMap.setView([mapPickerSelectedLat, mapPickerSelectedLng], 17);
+      }
+      if (prevEl) prevEl.textContent = 'Buscando nome da rua neste ponto...';
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${mapPickerSelectedLat}&lon=${mapPickerSelectedLng}&format=json&addressdetails=1`, {
+          headers: { 'Accept-Language': 'pt-BR,pt;q=0.9' }
+        });
+        const data = await res.json();
+        if (data && data.address) {
+          const a = data.address;
+          const city = a.city || a.town || a.village || '';
+          const formatted = [a.road, a.house_number, a.suburb || a.neighbourhood, city, a.state].filter(Boolean).join(', ');
+          mapPickerSuggestedAddress = formatted || data.display_name || '';
+          if (prevEl) prevEl.textContent = mapPickerSuggestedAddress || 'Ponto selecionado no mapa';
+        } else if (prevEl) {
+          prevEl.textContent = 'Ponto selecionado no mapa';
+        }
+      } catch (e) {
+        if (prevEl) prevEl.textContent = 'Ponto selecionado no mapa';
+      }
+    }
+
+    window.openStoreMapPickerModal = async function() {
+      const modal = document.getElementById('store-map-picker-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+
+      const addrInput = document.getElementById('store-address');
+      const searchInput = document.getElementById('map-picker-search-input');
+      const applyAddrCheck = document.getElementById('map-picker-apply-address');
+      if (searchInput && addrInput) {
+        searchInput.value = addrInput.value.trim();
+      }
+      if (applyAddrCheck) {
+        applyAddrCheck.checked = !(addrInput && addrInput.value.trim());
+      }
+
+      if (!hasStoreSavedCoords && addrInput && addrInput.value.trim().length >= 6 && !window._storeCoordsManuallyPinned) {
+        await window.lookupGeoCoordinates({ silent: true });
+      }
+
+      const startLat = hasStoreSavedCoords && !isNaN(parseFloat(currentStoreLatitude)) ? parseFloat(currentStoreLatitude) : -8.047562;
+      const startLng = hasStoreSavedCoords && !isNaN(parseFloat(currentStoreLongitude)) ? parseFloat(currentStoreLongitude) : -34.876964;
+
+      setTimeout(() => {
+        if (typeof window.L === 'undefined') {
+          alert("O componente do mapa ainda está carregando. Tente novamente em instantes.");
+          return;
+        }
+        if (!storeLeafletMap) {
+          storeLeafletMap = window.L.map('store-map-canvas').setView([startLat, startLng], hasStoreSavedCoords ? 17 : 13);
+          window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+          }).addTo(storeLeafletMap);
+
+          storeLeafletMarker = window.L.marker([startLat, startLng], { draggable: true }).addTo(storeLeafletMap);
+          storeLeafletMarker.on('dragend', () => {
+            const pos = storeLeafletMarker.getLatLng();
+            updateMapPickerSelection(pos.lat, pos.lng, false);
+          });
+          storeLeafletMap.on('click', (ev) => {
+            updateMapPickerSelection(ev.latlng.lat, ev.latlng.lng, false);
+          });
+        } else {
+          storeLeafletMap.invalidateSize();
+          storeLeafletMap.setView([startLat, startLng], hasStoreSavedCoords ? 17 : 13);
+        }
+        updateMapPickerSelection(startLat, startLng, true);
+      }, 80);
+    };
+
+    window.closeStoreMapPickerModal = function() {
+      const modal = document.getElementById('store-map-picker-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.searchAddressOnMapPicker = async function() {
+      const q = (document.getElementById('map-picker-search-input')?.value || '').trim();
+      if (!q) return;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`, {
+          headers: { 'Accept-Language': 'pt-BR,pt;q=0.9' }
+        });
+        const data = await res.json();
+        if (data && data.length > 0) {
+          await updateMapPickerSelection(parseFloat(data[0].lat), parseFloat(data[0].lon), true);
+        } else {
+          alert("Endereço não encontrado na busca do mapa. Tente digitar 'Rua, Número, Cidade' ou arrastar o pino manualmente.");
+        }
+      } catch (e) {
+        alert("Erro ao buscar endereço no mapa.");
+      }
+    };
+
+    window.centerMapPickerOnBrowserGPS = function() {
+      if (!navigator.geolocation) {
+        alert("Geolocalização não é suportada neste navegador.");
+        return;
+      }
+      const btn = document.getElementById('btn-map-picker-gps');
+      if (btn) btn.textContent = '⏳ GPS...';
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          if (btn) btn.textContent = '📍 Meu GPS';
+          await updateMapPickerSelection(pos.coords.latitude, pos.coords.longitude, true);
+        },
+        () => {
+          if (btn) btn.textContent = '📍 Meu GPS';
+          alert("Não foi possível obter sua posição via GPS.");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    };
+
+    window.confirmStoreMapPicker = function() {
+      if (mapPickerSelectedLat === null || mapPickerSelectedLng === null || isNaN(mapPickerSelectedLat) || isNaN(mapPickerSelectedLng)) {
+        window.closeStoreMapPickerModal();
+        return;
+      }
+      currentStoreLatitude = mapPickerSelectedLat;
+      currentStoreLongitude = mapPickerSelectedLng;
+      hasStoreSavedCoords = true;
+      window._storeCoordsManuallyPinned = true;
+      window.updateStoreCoordsDisplay(currentStoreLatitude, currentStoreLongitude);
+
+      const applyCheck = document.getElementById('map-picker-apply-address');
+      const addrInput = document.getElementById('store-address');
+      if (applyCheck && applyCheck.checked && addrInput && mapPickerSuggestedAddress) {
+        addrInput.value = mapPickerSuggestedAddress;
+        addrInput.dataset.autoFilledByCep = 'false';
+      }
+      window.closeStoreMapPickerModal();
+    };
+
     // Search coordinates using open Nominatim API from OpenStreetMap with robust Brazilian fallbacks
-    window.lookupGeoCoordinates = async function() {
+    window.lookupGeoCoordinates = async function(options = {}) {
+      const silent = !!(options && options.silent);
       const originalAddress = document.getElementById('store-address').value.trim();
       if (!originalAddress) {
-        alert("🔒 Digite o endereço completo da loja primeiro!");
-        return;
+        if (!silent) alert("🔒 Digite o endereço completo da loja primeiro!");
+        return false;
+      }
+
+      if (silent) {
+        window.updateStoreCoordsDisplay(null, null, 'Buscando coordenadas...');
       }
 
       // Generate a list of search query candidates to maximize success on OpenStreetMap/Nominatim
@@ -2985,6 +3362,9 @@ window.copyStoreLink = function() {
 
       // 1. Original input
       searchQueries.push(originalAddress);
+      if (!/brasil/i.test(originalAddress)) {
+        searchQueries.push(`${originalAddress}, Brasil`);
+      }
 
       // 2. Replace hyphens with commas (Nominatim parses comma-separated lists much better than dashes)
       const noDashes = originalAddress.replace(/\s*-\s*/g, ", ");
@@ -3085,10 +3465,10 @@ window.copyStoreLink = function() {
           if (data && data.length > 0) {
             currentStoreLatitude = parseFloat(data[0].lat);
             currentStoreLongitude = parseFloat(data[0].lon);
+            hasStoreSavedCoords = true;
+            window._lastGeocodedAddress = originalAddress;
+            window.updateStoreCoordsDisplay(currentStoreLatitude, currentStoreLongitude);
 
-            (document.getElementById('lbl-lat') || {}).textContent = currentStoreLatitude.toFixed(6);
-            (document.getElementById('lbl-lon') || {}).textContent = currentStoreLongitude.toFixed(6);
-            
             console.log(`Successfully geocoded with query: "${query}"`);
             success = true;
             break;
@@ -3100,13 +3480,18 @@ window.copyStoreLink = function() {
       }
 
       if (success) {
-        alert("📍 Coordenadas obtidas com sucesso!");
+        if (!silent) alert("📍 Coordenadas obtidas com sucesso!");
+        return true;
       } else {
-        if (lastError) {
-          alert("Falha ao geolocalizar endereço: " + lastError.message);
-        } else {
-          alert("❌ Coordenadas não localizadas! Sugestão: remova o nome do bairro (Alberto Maia) e certifique-se que o número da casa está separado por vírgula.");
+        window.updateStoreCoordsDisplay(hasStoreSavedCoords ? currentStoreLatitude : null, hasStoreSavedCoords ? currentStoreLongitude : null);
+        if (!silent) {
+          if (lastError) {
+            alert("Falha ao geolocalizar endereço: " + lastError.message);
+          } else {
+            alert("❌ Coordenadas não localizadas automaticamente! Dica: clique em 'Selecionar no Mapa' ou 'Usar GPS atual' para marcar o ponto exato.");
+          }
         }
+        return false;
       }
     };
 
@@ -3119,6 +3504,10 @@ window.copyStoreLink = function() {
       const phone = document.getElementById('store-phone').value.trim();
       const cep = document.getElementById('store-cep').value.trim().replace(/\D/g, '');
       const address = document.getElementById('store-address').value.trim();
+
+      if (address && (!hasStoreSavedCoords || (!window._storeCoordsManuallyPinned && address !== window._lastGeocodedAddress))) {
+        await window.lookupGeoCoordinates({ silent: true });
+      }
       const minOrderValue = parseFloat(document.getElementById('store-min-order-value').value) || 0;
       const open = document.getElementById('store-open').value;
       const close = document.getElementById('store-close').value;
