@@ -85,7 +85,7 @@ window.openMesaQrCodeModal = function() {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -94,16 +94,18 @@ window.openMesaQrCodeModal = function() {
         theme: {
           extend: {
             fontFamily: {
-              sans: ["Inter", "sans-serif"],
-              display: ["Outfit", "sans-serif"],
-              mono: ["JetBrains Mono", "monospace"],
+              sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+              display: ['"Outfit"', "system-ui", "sans-serif"],
+              mono: ['"JetBrains Mono"', "monospace"],
             },
             colors: {
               brand: {
-                primary: "#f97316",
-                secondary: "#22c55e",
-                danger: "#ef4444",
-                light: "#f3f4f6",
+                primary: "#b43d00",
+                hover: "#9a3412",
+                peach: "#fff1ea",
+                secondary: "#15803d",
+                danger: "#dc2626",
+                light: "#f8fafc",
               },
             },
           },
@@ -111,9 +113,18 @@ window.openMesaQrCodeModal = function() {
       };
     </script>
     <style>
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        background-color: #f8fafc;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+      }
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
       /* Collapsable Sidebar Styles */
       #main-sidebar {
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       }
       #main-sidebar.collapsed {
         width: 0 !important;
@@ -130,82 +141,70 @@ window.openMesaQrCodeModal = function() {
           transform: translateX(0) !important;
         }
       }
-      /* Side navigation active state indicators */
       .menu-active {
-        background-color: #1e293b !important; /* bg-slate-800 */
-        color: #f97316 !important; /* text-brand-primary */
-        border-left: 4px solid #f97316 !important;
+        background-color: rgba(30, 41, 59, 0.92) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(180, 61, 0, 0.55) !important;
+        box-shadow: 0 0 0 1px rgba(180, 61, 0, 0.18), 0 8px 18px -6px rgba(0, 0, 0, 0.35);
+      }
+      .menu-active svg {
+        color: #fb923c !important;
       }
     </style>
   </head>
-  <body
-    class="bg-brand-light font-sans text-gray-800 min-h-screen flex flex-col"
-  >
+  <body class="bg-[#f8fafc] font-sans text-slate-900 min-h-screen flex flex-col">
     <!-- Authenticated Layout container -->
-    <div
-      class="flex-grow flex flex-col lg:flex-row min-h-screen relative bg-slate-50"
-    >
+    <div class="flex-grow flex flex-col lg:flex-row min-h-screen relative bg-[#f8fafc]">
       <!-- Mobile Sidebar overlay backdrop -->
       <div
         id="sidebar-overlay"
         onclick="window.toggleSidebar(false)"
-        class="hidden fixed inset-0 bg-slate-900/40 z-40"
+        class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40"
       ></div>
 
       <!-- MAIN SIDEBAR MENU -->
       <aside
         id="main-sidebar"
-        class="bg-slate-900 text-white w-64 flex-shrink-0 fixed lg:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between transition-all duration-300"
+        class="bg-[#0f172a] text-slate-300 w-64 flex-shrink-0 fixed lg:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between border-r border-slate-800/80 transition-all duration-300"
       >
         <!-- Top Branding Section -->
-        <div class="p-5 border-b border-slate-800">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="text-3xl">🍔</span>
-              <div>
-                <h2
-                  class="font-display font-black text-sm tracking-wide text-orange-500 uppercase"
-                >
-                  PopFood
+        <div class="px-5 py-5 border-b border-slate-800/80">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#c2410c] to-[#9a3412] flex items-center justify-center text-white shadow-sm shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 10v8a2 2 0 002 2h10a2 2 0 002-2v-8M7 10V7a5 5 0 0110 0v3" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-display font-extrabold text-sm tracking-wide text-white uppercase leading-tight">
+                  POPFOOD
                 </h2>
-                <p class="text-[9px] text-slate-400">Painel Administrativo</p>
+                <p id="sidebar-store-subtitle" class="text-[11px] text-slate-400 truncate mt-0.5">Painel Administrativo</p>
               </div>
             </div>
-            <!-- Close button for mobile -->
             <button
               onclick="window.toggleSidebar(false)"
               class="lg:hidden p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
             >
-              <svg
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                ></path>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
               </svg>
             </button>
           </div>
         </div>
 
         <!-- Scrollable Menu Items -->
-        <div
-          class="flex-grow overflow-y-auto px-3.5 py-5 space-y-1.5 font-sans"
-        >
+        <div class="flex-grow overflow-y-auto px-3.5 py-5 space-y-1.5">
           <!-- Link: Cardápio / Painel -->
           <a
             href="index.html"
             id="menu-link-cardapio"
-            class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white border border-transparent group"
           >
-            <span class="text-base group-hover:scale-110 transition-transform"
-              >🍔</span
-            >
+            <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
             <span>Cardápio / Painel</span>
           </a>
 
@@ -213,12 +212,12 @@ window.openMesaQrCodeModal = function() {
           <a
             href="pedidos.html"
             id="menu-link-pedidos"
-            class="flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group menu-active"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group menu-active"
           >
             <div class="flex items-center gap-3">
-              <span class="text-base group-hover:scale-110 transition-transform"
-                >🛵</span
-              >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
               <span>Meus Pedidos</span>
             </div>
           </a>
@@ -227,11 +226,12 @@ window.openMesaQrCodeModal = function() {
           <a
             href="perfil.html"
             id="menu-link-perfil"
-            class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white border border-transparent group"
           >
-            <span class="text-base group-hover:scale-110 transition-transform"
-              >⚙️</span
-            >
+            <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
             <span>Editar Perfil</span>
           </a>
 
@@ -239,11 +239,11 @@ window.openMesaQrCodeModal = function() {
           <a
             href="clientes.html"
             id="menu-link-clientes"
-            class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white border border-transparent group"
           >
-            <span class="text-base group-hover:scale-110 transition-transform"
-              >👥</span
-            >
+            <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
             <span>Clientes</span>
           </a>
 
@@ -251,23 +251,25 @@ window.openMesaQrCodeModal = function() {
           <a
             href="relatorios.html"
             id="menu-link-relatorios"
-            class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white border border-transparent group"
           >
-            <span class="text-base group-hover:scale-110 transition-transform"
-              >📊</span
-            >
+            <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
             <span>Relatórios</span>
           </a>
 
           <!-- Divider -->
-          <div class="border-t border-slate-800 my-4"></div>
+          <div class="border-t border-slate-800/90 my-4"></div>
 
           <!-- Copiar Link Cliente Button -->
           <button
             onclick="window.copyStoreLink()"
-            class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-slate-355 hover:bg-slate-800 hover:text-white text-left cursor-pointer"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white text-left cursor-pointer"
           >
-            <span class="text-base">🔗</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
             <span>Copiar Link Cliente</span>
           </button>
 
@@ -276,21 +278,26 @@ window.openMesaQrCodeModal = function() {
             id="btn-view-cardapio-sidebar"
             href="cliente.html"
             target="_blank"
-            class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-slate-355 hover:bg-slate-800 hover:text-white"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white"
           >
-            <span class="text-base">👁️</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
             <span>Ver Cardápio Live</span>
           </a>
         </div>
 
         <!-- Sair e logout bar at bottom -->
-        <div class="p-4 border-t border-slate-800">
+        <div class="p-3.5 border-t border-slate-800/80">
           <button
             onclick="window.logoutAdmin()"
-            class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all bg-red-950/30 text-red-400 hover:bg-red-900/40 hover:text-white cursor-pointer"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all text-red-400 hover:bg-red-950/50 hover:text-red-300 cursor-pointer"
             id="btn-logout-sidebar"
           >
-            <span class="text-base">🚪</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
             <span>Sair e Deslogar</span>
           </button>
         </div>
@@ -300,461 +307,496 @@ window.openMesaQrCodeModal = function() {
       <div class="flex-grow flex flex-col min-w-0">
         <!-- Admin Top Header Bar -->
         <header
-          class="bg-white border-b border-gray-200 sticky top-0 z-30 px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-4"
+          class="bg-white border-b border-slate-200/80 sticky top-0 z-30 px-4 sm:px-6 py-3.5 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3.5"
         >
           <!-- Left details and menu toggle -->
-          <div class="flex items-center justify-between w-full lg:w-auto">
-            <div class="flex items-center gap-2.5">
-              <!-- Toggle Menu Button -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
               <button
                 onclick="window.toggleSidebar()"
-                class="p-2 -ml-2 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-all cursor-pointer"
+                class="p-2 -ml-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer shrink-0"
                 title="Mostrar/Ocultar Menu Lateral"
               >
-                <svg
-                  class="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  ></path>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
               </button>
-              <div class="flex items-center gap-3">
-                <span class="text-2xl hidden sm:inline">📋</span>
-                <div>
-                  <h1
-                    class="font-display font-bold text-base text-gray-800 leading-none"
-                  >
-                    Painel de Pedidos
-                  </h1>
-                  <div class="flex items-center gap-1.5 mt-1 leading-none">
-                    <span
-                      class="inline-block w-2 h-2 bg-green-500 rounded-full animate-ping"
-                    ></span>
-                    <span
-                      class="text-[9px] font-bold text-gray-400 uppercase tracking-wider"
-                      >Tempo Real 🔴</span
-                    >
-                  </div>
-                </div>
+              <div class="flex items-center gap-3 flex-wrap min-w-0">
+                <h1 class="font-display font-bold text-xl text-slate-900 tracking-tight leading-none">
+                  Painel de Pedidos
+                </h1>
+                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                  Tempo Real
+                </span>
               </div>
             </div>
           </div>
 
-          <!-- Settings Dropdown Menu -->
-          <div class="relative inline-block text-left" id="panel-settings-container">
+          <!-- Right Tools: Search + Abrir Mesa + Settings Dropdown -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Search Pill -->
+            <div class="relative flex-grow sm:flex-grow-0 sm:w-64 lg:w-72">
+              <input
+                type="text"
+                id="order-search-input"
+                oninput="handleOrderSearch(this.value)"
+                placeholder="Cliente, ID, mesa ou item..."
+                class="w-full pl-4 pr-9 py-2 bg-slate-50/70 border border-slate-200 focus:bg-white focus:border-[#b43d00] rounded-full text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none transition-all"
+              />
+              <span class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </span>
+              <button
+                onclick="clearOrderSearch()"
+                id="btn-clear-search"
+                class="absolute inset-y-0 right-8 flex items-center text-slate-400 hover:text-slate-700 hidden text-xs transition-colors cursor-pointer"
+                title="Limpar busca"
+              >
+                ✕
+              </button>
+            </div>
+
+            <!-- Abrir / Lançar Mesa Primary Blue Action -->
             <button
-              id="panel-settings-toggle-btn"
-              onclick="toggleSettingsDropdown(event)"
-              class="bg-orange-500 hover:bg-orange-600 text-white text-[11px] sm:text-[11.5px] font-bold py-2 px-3.5 sm:py-2.5 sm:px-4 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 hover:shadow-orange-500/10"
-              title="Configurações e Alertas do Painel"
+              type="button"
+              onclick="window.openMesaLauncherModal(null)"
+              class="bg-[#026aa7] hover:bg-[#015688] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-2 active:scale-[0.98]"
             >
-              <span>⚙️ Configurações do Painel</span>
-              <svg class="w-3.5 h-3.5 transition-transform duration-200" id="settings-caret-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 10v8m14-8v8M8 18v-4h8v4M4 6h16" />
               </svg>
+              <span>Abrir / Lançar Mesa</span>
             </button>
 
-            <!-- Dropdown list -->
-            <div
-              id="panel-settings-dropdown"
-              class="hidden absolute right-0 mt-2.5 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 z-50 text-left space-y-4"
-            >
-              <!-- Impressão Auto Toggle Button -->
-              <div class="flex items-center justify-between border-b border-gray-50 pb-3">
-                <span class="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                  🖨️ Impressão Auto
-                </span>
-                <button
-                  onclick="toggleAutoPrint()"
-                  id="btn-autoprint"
-                  class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors cursor-pointer"
+            <!-- Chat Notifications Bell -->
+            <div class="relative inline-block text-left" id="chat-notif-container">
+              <button
+                type="button"
+                id="chat-notif-toggle-btn"
+                onclick="window.toggleChatNotifDropdown(event)"
+                class="relative bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 p-2.5 rounded-xl shadow-xs transition-all flex items-center justify-center cursor-pointer active:scale-[0.98]"
+                title="Mensagens do Chat com Clientes"
+                aria-label="Notificações do Chat"
+              >
+                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <span
+                  id="chat-notif-badge"
+                  class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm ring-2 ring-white tabular-nums"
                 >
-                  <span id="lbl-auto-indicator">🖨️ Impressão Auto: OFF</span>
-                </button>
-              </div>
-
-              <!-- Desktop Notifications Toggle Button -->
-              <div class="flex items-center justify-between border-b border-gray-50 pb-3">
-                <span class="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                  🔔 Notificações
+                  0
                 </span>
-                <button
-                  onclick="requestDesktopNotificationPermission()"
-                  id="btn-desktop-notifications"
-                  class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors cursor-pointer"
-                  title="Ativar Alertas no Computador"
-                >
-                  <span id="lbl-notification-indicator">🔔 Notificações: Inativo</span>
-                </button>
-              </div>
+              </button>
 
-              <!-- Install PWA Button (Hidden by default) -->
-              <div id="pwa-install-container" class="hidden flex items-center justify-between border-b border-gray-50 pb-3">
-                <span class="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                  📱 Instalar App
-                </span>
-                <button
-                  onclick="installPWA()"
-                  id="btn-pwa-install"
-                  class="bg-brand-primary hover:bg-orange-600 text-white text-[11px] font-bold py-1.5 px-3 rounded-lg shadow-sm transition-colors cursor-pointer"
-                  title="Instalar na Tela Inicial"
-                >
-                  Instalar PopFood
-                </button>
-              </div>
-
-              <!-- Sound Selector for Pedidos -->
-              <div class="space-y-1">
-                <label class="block text-[10px] uppercase font-bold text-gray-400">📢 Som de Novos Pedidos (Delivery)</label>
-                <div class="relative">
-                  <select
-                    id="sound-selector"
-                    onchange="changeNotificationSound(this.value)"
-                    class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer outline-none border-none appearance-none pr-8"
+              <!-- Chat Notifications Popover -->
+              <div
+                id="chat-notif-dropdown"
+                class="hidden absolute right-0 mt-2.5 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden text-left"
+              >
+                <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-900">Mensagens do Chat</span>
+                    <span
+                      id="chat-notif-summary"
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/70 text-slate-600"
+                    >
+                      0 novas
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    id="chat-notif-mark-all"
+                    onclick="window.markAllChatNotificationsRead(event)"
+                    class="hidden text-[11px] font-semibold text-[#b43d00] hover:text-[#9a3412] cursor-pointer transition-colors"
                   >
-                    <option value="default">🔔 Pedidos: Bell Padrão</option>
-                    <option value="modern">🎵 Pedidos: Digital Sip</option>
-                    <option value="urgent">📢 Pedidos: Alerta Urgente</option>
-                    <option value="old_phone">☎️ Pedidos: Telefone Antigo</option>
-                  </select>
-                  <div class="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-[8px] text-gray-400">
-                    ▼
+                    Marcar lidas
+                  </button>
+                </div>
+                <div id="chat-notif-list" class="max-h-96 overflow-y-auto divide-y divide-slate-100">
+                  <div class="p-6 text-center text-xs text-slate-400">
+                    Nenhuma mensagem de cliente no momento.
                   </div>
                 </div>
               </div>
+            </div>
 
-              <!-- Sound Selector for Mesa -->
-              <div class="space-y-1">
-                <label class="block text-[10px] uppercase font-bold text-gray-400">🍽️ Som de Pedidos de Mesa</label>
-                <div class="relative">
-                  <select
-                    id="mesa-sound-selector"
-                    onchange="changeMesaNotificationSound(this.value)"
-                    class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer outline-none border-none appearance-none pr-8"
+            <!-- Settings Dropdown Menu -->
+            <div class="relative inline-block text-left" id="panel-settings-container">
+              <button
+                id="panel-settings-toggle-btn"
+                onclick="toggleSettingsDropdown(event)"
+                class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold py-2.5 px-3.5 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-[0.98]"
+                title="Configurações e Alertas do Painel"
+              >
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                <span class="hidden sm:inline">Configurações</span>
+                <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" id="settings-caret-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <!-- Dropdown list -->
+              <div
+                id="panel-settings-dropdown"
+                class="hidden absolute right-0 mt-2.5 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-50 text-left space-y-3.5"
+              >
+                <!-- Impressão Auto Toggle Button -->
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    🖨️ Impressão Auto
+                  </span>
+                  <button
+                    onclick="toggleAutoPrint()"
+                    id="btn-autoprint"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors cursor-pointer"
                   >
-                    <option value="msg_bell">🛎️ Mesa: Sino Suave (Padrão)</option>
-                    <option value="msg_chime">🎶 Mesa: Acorde Discreto</option>
-                    <option value="msg_bubble">🫧 Mesa: Bolha Pop</option>
-                    <option value="msg_digital">📲 Mesa: Bip Curto</option>
-                    <option value="same_delivery">🔔 Mesa: Mesmo Som do Delivery</option>
-                    <option value="silent">🔇 Mesa: Silencioso (Sem Som)</option>
-                  </select>
-                  <div class="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-[8px] text-gray-400">
-                    ▼
+                    <span id="lbl-auto-indicator">🖨️ Impressão Auto: OFF</span>
+                  </button>
+                </div>
+
+                <!-- Desktop Notifications Toggle Button -->
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    🔔 Notificações
+                  </span>
+                  <button
+                    onclick="requestDesktopNotificationPermission()"
+                    id="btn-desktop-notifications"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors cursor-pointer"
+                    title="Ativar Alertas no Computador"
+                  >
+                    <span id="lbl-notification-indicator">🔔 Notificações: Inativo</span>
+                  </button>
+                </div>
+
+                <!-- Install PWA Button (Hidden by default) -->
+                <div id="pwa-install-container" class="hidden flex items-center justify-between border-b border-slate-100 pb-3">
+                  <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    📱 Instalar App
+                  </span>
+                  <button
+                    onclick="installPWA()"
+                    id="btn-pwa-install"
+                    class="bg-[#b43d00] hover:bg-[#9a3412] text-white text-[11px] font-bold py-1.5 px-3 rounded-lg shadow-xs transition-colors cursor-pointer"
+                    title="Instalar na Tela Inicial"
+                  >
+                    Instalar PopFood
+                  </button>
+                </div>
+
+                <!-- Sound Selector for Pedidos -->
+                <div class="space-y-1">
+                  <label class="block text-[10px] uppercase font-bold text-slate-400">📢 Som de Novos Pedidos (Delivery)</label>
+                  <div class="relative">
+                    <select
+                      id="sound-selector"
+                      onchange="changeNotificationSound(this.value)"
+                      class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer outline-none border-none appearance-none pr-8"
+                    >
+                      <option value="default">🔔 Pedidos: Bell Padrão</option>
+                      <option value="modern">🎵 Pedidos: Digital Sip</option>
+                      <option value="urgent">📢 Pedidos: Alerta Urgente</option>
+                      <option value="old_phone">☎️ Pedidos: Telefone Antigo</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-[8px] text-slate-400">
+                      ▼
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Sound Selector for Messages -->
-              <div class="space-y-1 pb-1">
-                <label class="block text-[10px] uppercase font-bold text-gray-400">💬 Som de Novas Mensagens</label>
-                <div class="relative">
-                  <select
-                    id="message-sound-selector"
-                    onchange="changeMessageSound(this.value)"
-                    class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer outline-none border-none appearance-none pr-8"
-                  >
-                    <option value="msg_digital">💬 Msg: Digital Beep</option>
-                    <option value="msg_bell">💬 Msg: Sino Suave</option>
-                    <option value="msg_bubble">💬 Msg: Bolha Pop</option>
-                    <option value="msg_chime">💬 Msg: Chime Chord</option>
-                  </select>
-                  <div class="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-[8px] text-gray-400">
-                    ▼
+                <!-- Sound Selector for Mesa -->
+                <div class="space-y-1">
+                  <label class="block text-[10px] uppercase font-bold text-slate-400">🍽️ Som de Pedidos de Mesa</label>
+                  <div class="relative">
+                    <select
+                      id="mesa-sound-selector"
+                      onchange="changeMesaNotificationSound(this.value)"
+                      class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer outline-none border-none appearance-none pr-8"
+                    >
+                      <option value="msg_bell">🛎️ Mesa: Sino Suave (Padrão)</option>
+                      <option value="msg_chime">🎶 Mesa: Acorde Discreto</option>
+                      <option value="msg_bubble">🫧 Mesa: Bolha Pop</option>
+                      <option value="msg_digital">📲 Mesa: Bip Curto</option>
+                      <option value="same_delivery">🔔 Mesa: Mesmo Som do Delivery</option>
+                      <option value="silent">🔇 Mesa: Silencioso (Sem Som)</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-[8px] text-slate-400">
+                      ▼
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Continuous Buzzer Toggle Button -->
-              <div class="flex items-center justify-between border-t border-b border-gray-50 py-3">
-                <span class="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                  🚨 Alerta Contínuo
-                </span>
-                <button
-                  onclick="toggleContinuousBuzzer()"
-                  id="btn-continuous-buzzer"
-                  class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
-                  title="Repetir som a cada 10 segundos para novos pedidos pendentes"
-                >
-                  <span id="lbl-continuous-buzzer">🚨 Campainha: ON</span>
-                </button>
-              </div>
+                <!-- Sound Selector for Messages -->
+                <div class="space-y-1 pb-1">
+                  <label class="block text-[10px] uppercase font-bold text-slate-400">💬 Som de Novas Mensagens</label>
+                  <div class="relative">
+                    <select
+                      id="message-sound-selector"
+                      onchange="changeMessageSound(this.value)"
+                      class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold py-2 px-3 rounded-lg transition-colors cursor-pointer outline-none border-none appearance-none pr-8"
+                    >
+                      <option value="msg_digital">💬 Msg: Digital Beep</option>
+                      <option value="msg_bell">💬 Msg: Sino Suave</option>
+                      <option value="msg_bubble">💬 Msg: Bolha Pop</option>
+                      <option value="msg_chime">💬 Msg: Chime Chord</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-2.5 flex items-center pointer-events-none text-[8px] text-slate-400">
+                      ▼
+                    </div>
+                  </div>
+                </div>
 
-              <!-- Auto Accept Toggle Button -->
-              <div class="flex items-center justify-between border-b border-gray-50 pb-3">
-                <span class="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                  ⚡ Auto-Aceitar
-                </span>
-                <button
-                  onclick="toggleAutoAccept()"
-                  id="btn-auto-accept"
-                  class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
-                  title="Aceitar novos pedidos de forma automática"
-                >
-                  <span id="lbl-auto-accept">⚡ Auto-Aceitar: OFF</span>
-                </button>
-              </div>
+                <!-- Continuous Buzzer Toggle Button -->
+                <div class="flex items-center justify-between border-t border-b border-slate-100 py-3">
+                  <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    🚨 Alerta Contínuo
+                  </span>
+                  <button
+                    onclick="toggleContinuousBuzzer()"
+                    id="btn-continuous-buzzer"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                    title="Repetir som a cada 10 segundos para novos pedidos pendentes"
+                  >
+                    <span id="lbl-continuous-buzzer">🚨 Campainha: ON</span>
+                  </button>
+                </div>
 
-              <!-- Uber Direct Config Button -->
-              <div class="flex items-center justify-between pt-1">
-                <span class="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                  🚗 Uber Direct
-                </span>
-                <button
-                  onclick="openUberDirectModal()"
-                  class="bg-black hover:bg-slate-800 text-white text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
-                  title="Configurar credenciais da Uber Direct API"
-                >
-                  <span>Configurar</span>
-                </button>
-              </div>
+                <!-- Auto Accept Toggle Button -->
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    ⚡ Auto-Aceitar
+                  </span>
+                  <button
+                    onclick="toggleAutoAccept()"
+                    id="btn-auto-accept"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                    title="Aceitar novos pedidos de forma automática"
+                  >
+                    <span id="lbl-auto-accept">⚡ Auto-Aceitar: OFF</span>
+                  </button>
+                </div>
 
-              <!-- Printer Config -->
-              <div class="flex items-center justify-between pt-1">
-                <span class="text-xs font-semibold text-gray-700">🖨️ Configuração Térmica</span>
-                <button
-                  onclick="togglePrinterSettingsModal(true); toggleSettingsDropdown(event)"
-                  class="bg-orange-50 hover:bg-orange-100 text-orange-600 text-[11px] font-bold py-1.5 px-3.5 rounded-lg transition-colors cursor-pointer"
-                  title="Configurar Impressora Local"
-                >
-                  Configurar ⚙️
-                </button>
+                <!-- Uber Direct Config Button -->
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    🚗 Uber Direct
+                  </span>
+                  <button
+                    onclick="openUberDirectModal()"
+                    class="bg-slate-900 hover:bg-black text-white text-[11px] font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                    title="Configurar credenciais da Uber Direct API"
+                  >
+                    <span>Configurar</span>
+                  </button>
+                </div>
+
+                <!-- Printer Config -->
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs font-semibold text-slate-700">🖨️ Configuração Térmica</span>
+                  <button
+                    onclick="togglePrinterSettingsModal(true); toggleSettingsDropdown(event)"
+                    class="bg-[#fff1ea] hover:bg-[#ffe4d6] text-[#b43d00] text-[11px] font-bold py-1.5 px-3.5 rounded-lg transition-colors cursor-pointer"
+                    title="Configurar Impressora Local"
+                  >
+                    Configurar ⚙️
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </header>
 
-        <main
-          class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 flex flex-col gap-6"
-        >
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
           <!-- Visual Sound Indicator Banner -->
           <div
             id="new-order-banner"
-            class="bg-orange-500 text-white rounded-2xl p-4 shadow-lg flex items-center justify-between hidden transition-all animate-bounce"
+            class="bg-[#b43d00] text-white rounded-2xl p-4 shadow-md flex items-center justify-between hidden transition-all"
           >
             <div class="flex items-center gap-3">
-              <span class="text-2xl animate-pulse">🔔</span>
+              <span class="text-2xl">🔔</span>
               <div>
                 <h4 class="font-bold text-sm">NOVO PEDIDO RECEBIDO!</h4>
-                <p class="text-xs opacity-90">
-                  Um novo pedido acaba de ser enviado à cozinha. Verifique a aba
-                  Pendentes.
+                <p class="text-xs text-white/90">
+                  Um novo pedido acaba de ser enviado à cozinha. Verifique a aba Pendentes.
                 </p>
               </div>
             </div>
             <button
               onclick="dismissNewOrderBanner()"
-              class="bg-white/10 hover:bg-white/20 text-white p-2.5 rounded-full outline-none font-bold text-xs"
+              class="bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-xl outline-none font-bold text-xs cursor-pointer"
             >
               OK
             </button>
           </div>
 
           <!-- Filter selectors row -->
-          <section
-            class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-gray-200 pb-4"
-          >
+          <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <button
                 onclick="selectStateFilter('Todos')"
-                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border transition-all cursor-pointer bg-orange-500 border-orange-500 text-white"
+                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border transition-all cursor-pointer bg-[#b43d00] border-[#b43d00] text-white shadow-xs"
                 data-status="Todos"
               >
-                Todos
+                Todos <span class="filter-count tabular-nums">(0)</span>
               </button>
               <button
                 onclick="selectStateFilter('Pendente')"
-                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-all cursor-pointer"
+                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
                 data-status="Pendente"
               >
-                Pendentes
+                Pendentes <span class="filter-count tabular-nums">(0)</span>
               </button>
               <button
                 onclick="selectStateFilter('Preparando')"
-                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-all cursor-pointer"
+                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
                 data-status="Preparando"
               >
-                Preparando
+                Preparando <span class="filter-count tabular-nums">(0)</span>
               </button>
               <button
                 onclick="selectStateFilter('Saiu para entrega')"
-                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-all cursor-pointer"
+                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
                 data-status="Saiu para entrega"
               >
-                Rota de Entrega
+                Rota de Entrega <span class="filter-count tabular-nums">(0)</span>
               </button>
               <button
                 onclick="selectStateFilter('Entregue')"
-                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-all cursor-pointer"
+                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
                 data-status="Entregue"
               >
-                Entregues
+                Entregues <span class="filter-count tabular-nums">(0)</span>
               </button>
               <button
                 onclick="selectStateFilter('Cancelado')"
-                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-all cursor-pointer"
+                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
                 data-status="Cancelado"
               >
-                Cancelados
+                Cancelados <span class="filter-count tabular-nums">(0)</span>
               </button>
               <button
                 onclick="selectStateFilter('Mesas')"
-                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-all cursor-pointer"
+                class="filter-btn text-xs font-bold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer"
                 data-status="Mesas"
               >
-                Mesas
+                Mesas <span class="filter-count tabular-nums">(0)</span>
               </button>
-              <button
-                type="button"
-                onclick="window.openMesaLauncherModal(null)"
-                class="text-xs font-bold py-2 px-4 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <span>🍽️</span>
-                <span>Abrir / Lançar Mesa</span>
-              </button>
-
-              <div class="h-6 w-[1px] bg-gray-200 mx-1 hidden sm:block"></div>
-
-              <!-- Layout Toggle -->
-              <div
-                class="flex items-center bg-gray-100 rounded-full p-1 border border-gray-200"
-              >
-                <button
-                  onclick="setLayout('list')"
-                  id="btn-layout-list"
-                  class="p-1.5 rounded-full transition-all cursor-pointer"
-                  title="Visualização em Lista"
-                >
-                  <svg
-                    class="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M4 6h16M4 12h16M4 18h16"
-                    ></path>
-                  </svg>
-                </button>
-                <button
-                  onclick="setLayout('grid')"
-                  id="btn-layout-grid"
-                  class="p-1.5 rounded-full transition-all cursor-pointer"
-                  title="Visualização em Mosaico"
-                >
-                  <svg
-                    class="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"
-                    ></path>
-                  </svg>
-                </button>
-              </div>
             </div>
 
-            <!-- Search Box input element -->
-            <div class="relative w-full md:w-72">
-              <span
-                class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400 text-xs"
-                >🔍</span
-              >
-              <input
-                type="text"
-                id="order-search-input"
-                oninput="handleOrderSearch(this.value)"
-                placeholder="Pesquisar por cliente, ID, itens, fone..."
-                class="w-full pl-9 pr-8 py-2.5 border border-gray-200 focus:border-orange-550 focus:border-orange-500 rounded-xl text-xs focus:outline-none transition-all shadow-xs"
-              />
+            <!-- Layout Toggle -->
+            <div class="flex items-center self-start sm:self-auto bg-slate-100 rounded-full p-1 border border-slate-200/80 shrink-0">
               <button
-                onclick="clearOrderSearch()"
-                id="btn-clear-search"
-                class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 hidden text-xs transition-colors"
+                onclick="setLayout('list')"
+                id="btn-layout-list"
+                class="p-1.5 rounded-full transition-all cursor-pointer"
+                title="Visualização em Lista"
               >
-                ✕
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+              </button>
+              <button
+                onclick="setLayout('grid')"
+                id="btn-layout-grid"
+                class="p-1.5 rounded-full transition-all cursor-pointer"
+                title="Visualização em Mosaico"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path>
+                </svg>
               </button>
             </div>
           </section>
 
-          <!-- Content Columns splits: Em Andamento vs Finalizados -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- SUBSECTION: ACTIVE PIPELINE orders (Pendente, Preparando, Em Rota) -->
-            <div class="space-y-4">
-              <h3
-                class="font-display font-semibold text-sm text-gray-500 flex items-center gap-2"
-              >
-                <span>🛠️ Em Andamento</span>
-                <span
-                  id="active-pipes-count"
-                  class="bg-orange-100 text-brand-primary px-2 py-0.5 rounded-md text-[10px] font-bold"
-                  >0</span
-                >
-              </h3>
+          <!-- Main Split Workspace: Fila de Pedidos (Left) + Detalhes da Comanda (Right) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- LEFT: Queue & History -->
+            <div class="lg:col-span-7 space-y-6">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-display font-bold text-sm text-slate-900">
+                  Fila de Pedidos
+                </h2>
+                <span class="text-[11px] text-slate-400 font-medium hidden sm:inline">
+                  Clique em um pedido para inspecionar
+                </span>
+              </div>
 
-              <div id="active-orders-grid" class="space-y-4">
-                <!-- Populated dynamically -->
-                <div
-                  class="text-center py-12 bg-white rounded-xl border border-gray-100 text-gray-400"
-                >
-                  <p class="text-sm">
-                    Buscando transações do banco de dados...
-                  </p>
+              <!-- SUBSECTION: ACTIVE PIPELINE orders (Pendente, Preparando, Em Rota) -->
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-display font-semibold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <span>Em Andamento</span>
+                    <span
+                      id="active-pipes-count"
+                      class="bg-[#fff1ea] text-[#b43d00] px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums"
+                      >0</span
+                    >
+                  </h3>
+                </div>
+
+                <div id="active-orders-grid" class="space-y-3">
+                  <div class="text-center py-12 bg-white rounded-2xl border border-slate-200/80 text-slate-400">
+                    <p class="text-sm font-medium">
+                      Buscando transações do banco de dados...
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- SUBSECTION: FINALIZED orders (Entregue, Cancelado) -->
-            <div class="space-y-4">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <h3
-                  class="font-display font-semibold text-sm text-gray-500 flex items-center gap-2"
-                >
-                  <span>✅ Histórico Finalizados</span>
-                  <span
-                    id="finish-pipes-count"
-                    class="bg-gray-100 text-gray-500 px-2 py-0.5 rounded-md text-[10px] font-bold"
-                    >0</span
+              <!-- SUBSECTION: FINALIZED orders (Entregue, Cancelado) -->
+              <div class="space-y-3 pt-2 border-t border-slate-200/70">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 class="font-display font-semibold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <span>Histórico Finalizados</span>
+                    <span
+                      id="finish-pipes-count"
+                      class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums"
+                      >0</span
+                    >
+                  </h3>
+                  <button
+                    type="button"
+                    id="btn-sync-finished"
+                    onclick="syncFinishedOrdersFromServer()"
+                    class="text-[11px] font-semibold text-slate-600 hover:text-[#b43d00] bg-white hover:bg-[#fff1ea]/50 border border-slate-200 px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
+                    title="Buscar pedidos finalizados nas últimas 6 horas em outros aparelhos"
                   >
-                </h3>
-                <button
-                  type="button"
-                  id="btn-sync-finished"
-                  onclick="syncFinishedOrdersFromServer()"
-                  class="text-[11px] font-semibold text-gray-500 hover:text-orange-600 bg-white hover:bg-orange-50 border border-gray-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                  title="Buscar pedidos finalizados nas últimas 6 horas em outros aparelhos"
-                >
-                  🔄 Sincronizar Finalizados
-                </button>
-              </div>
+                    🔄 Sincronizar Finalizados
+                  </button>
+                </div>
 
-              <div id="archived-orders-grid" class="space-y-4">
-                <!-- Populated dynamically -->
-                <div
-                  class="text-center py-12 bg-white rounded-xl border border-gray-100 text-gray-400"
-                >
-                  <p class="text-sm border-gray-50">
-                    Sem registros finalizados
-                  </p>
+                <div id="archived-orders-grid" class="space-y-3">
+                  <div class="text-center py-10 bg-white rounded-2xl border border-slate-200/80 text-slate-400">
+                    <p class="text-sm font-medium">
+                      Sem registros finalizados
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
+
+            <!-- RIGHT: Inline Order Details Inspector Card (Desktop) -->
+            <aside class="lg:col-span-5 hidden lg:block sticky top-20">
+              <div
+                id="inline-order-inspector"
+                class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4"
+              >
+                <div class="text-center py-14 text-slate-400 space-y-2">
+                  <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200/70 mx-auto flex items-center justify-center text-slate-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2" />
+                    </svg>
+                  </div>
+                  <p class="text-xs font-semibold text-slate-500">Selecione um pedido na fila</p>
+                  <p class="text-[11px] text-slate-400">Os detalhes completos da comanda aparecerão aqui.</p>
+                </div>
+              </div>
+            </aside>
           </div>
         </main>
       </div>
@@ -1976,6 +2018,10 @@ window.openMesaQrCodeModal = function() {
 
               if (docSnap.exists()) {
                 loadedRestaurantProfile = docSnap.data();
+                const subEl = document.getElementById("sidebar-store-subtitle");
+                if (subEl && loadedRestaurantProfile.name) {
+                  subEl.textContent = loadedRestaurantProfile.name;
+                }
 
                 // Apply Lock Screen
                 if (
@@ -2086,9 +2132,12 @@ window.openMesaQrCodeModal = function() {
         }
       };
 
-      // Settings dropdown toggle & click outside logic
+      // Settings & Chat Notifications dropdown toggle & click outside logic
       window.toggleSettingsDropdown = function (event) {
         if (event) event.stopPropagation();
+        const chatMenu = document.getElementById("chat-notif-dropdown");
+        if (chatMenu) chatMenu.classList.add("hidden");
+
         const menu = document.getElementById("panel-settings-dropdown");
         const caret = document.getElementById("settings-caret-icon");
         if (menu) {
@@ -2103,6 +2152,203 @@ window.openMesaQrCodeModal = function() {
         }
       };
 
+      function escapeChatHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      window.toggleChatNotifDropdown = function (event) {
+        if (event) event.stopPropagation();
+        const settingsMenu = document.getElementById("panel-settings-dropdown");
+        const caret = document.getElementById("settings-caret-icon");
+        if (settingsMenu) settingsMenu.classList.add("hidden");
+        if (caret) caret.classList.remove("rotate-180");
+
+        const menu = document.getElementById("chat-notif-dropdown");
+        if (menu) {
+          const isHidden = menu.classList.contains("hidden");
+          if (isHidden) {
+            if (typeof window.updateChatNotificationBell === "function") {
+              window.updateChatNotificationBell();
+            }
+            menu.classList.remove("hidden");
+          } else {
+            menu.classList.add("hidden");
+          }
+        }
+      };
+
+      window.openOrderChatFromNotification = function (orderId) {
+        const menu = document.getElementById("chat-notif-dropdown");
+        if (menu) menu.classList.add("hidden");
+        if (typeof window.showOrderDetailsDrawer === "function") {
+          window.showOrderDetailsDrawer(orderId, "chat");
+        }
+      };
+
+      window.markAllChatNotificationsRead = async function (event) {
+        if (event) event.stopPropagation();
+        const unreadOrders = (globalOrdersList || []).filter((o) => o.hasUnreadCustomerMessage);
+        if (unreadOrders.length === 0) return;
+
+        for (const order of unreadOrders) {
+          order.hasUnreadCustomerMessage = false;
+          try {
+            const docRef = doc(db, COLLECTIONS.orders, order.id);
+            updateDoc(docRef, { hasUnreadCustomerMessage: false }).catch((err) =>
+              console.error("Erro ao marcar mensagem como lida:", err)
+            );
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        window.updateChatNotificationBell();
+        if (typeof renderVisualOrdersGrid === "function") {
+          renderVisualOrdersGrid();
+        }
+      };
+
+      window.updateChatNotificationBell = function () {
+        const badge = document.getElementById("chat-notif-badge");
+        const toggleBtn = document.getElementById("chat-notif-toggle-btn");
+        const summary = document.getElementById("chat-notif-summary");
+        const markAllBtn = document.getElementById("chat-notif-mark-all");
+        const listEl = document.getElementById("chat-notif-list");
+        if (!badge || !listEl) return;
+
+        const orders = Array.isArray(globalOrdersList) ? globalOrdersList : [];
+
+        const getLastCustomerMessage = (order) => {
+          const msgs = Array.isArray(order.chatMessages) ? order.chatMessages : [];
+          for (let i = msgs.length - 1; i >= 0; i--) {
+            if (msgs[i] && msgs[i].sender === "customer") return msgs[i];
+          }
+          return msgs.length > 0 ? msgs[msgs.length - 1] : null;
+        };
+
+        const getMsgTimestampMs = (msg, order) => {
+          if (msg && msg.timestamp) {
+            const t = new Date(msg.timestamp).getTime();
+            if (!isNaN(t)) return t;
+          }
+          if (order && order.createdAt) {
+            if (typeof order.createdAt === "object" && typeof order.createdAt.seconds === "number") {
+              return order.createdAt.seconds * 1000;
+            }
+            const t = new Date(order.createdAt).getTime();
+            if (!isNaN(t)) return t;
+          }
+          return 0;
+        };
+
+        const unreadOrders = orders
+          .filter((o) => Boolean(o.hasUnreadCustomerMessage))
+          .sort((a, b) => getMsgTimestampMs(getLastCustomerMessage(b), b) - getMsgTimestampMs(getLastCustomerMessage(a), a));
+
+        const recentReadOrders = orders
+          .filter((o) => {
+            if (o.hasUnreadCustomerMessage) return false;
+            const msgs = Array.isArray(o.chatMessages) ? o.chatMessages : [];
+            return msgs.some((m) => m && m.sender === "customer");
+          })
+          .sort((a, b) => getMsgTimestampMs(getLastCustomerMessage(b), b) - getMsgTimestampMs(getLastCustomerMessage(a), a))
+          .slice(0, 6);
+
+        const unreadCount = unreadOrders.length;
+
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+          badge.classList.remove("hidden");
+          if (toggleBtn) {
+            toggleBtn.classList.add("border-red-300", "bg-red-50/60", "text-red-700");
+            toggleBtn.classList.remove("border-slate-200", "bg-white", "text-slate-700");
+          }
+          if (summary) {
+            summary.textContent = unreadCount === 1 ? "1 nova" : `${unreadCount} novas`;
+            summary.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700";
+          }
+          if (markAllBtn) markAllBtn.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+          if (toggleBtn) {
+            toggleBtn.classList.remove("border-red-300", "bg-red-50/60", "text-red-700");
+            toggleBtn.classList.add("border-slate-200", "bg-white", "text-slate-700");
+          }
+          if (summary) {
+            summary.textContent = "Tudo lido";
+            summary.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/70 text-slate-600";
+          }
+          if (markAllBtn) markAllBtn.classList.add("hidden");
+        }
+
+        if (unreadOrders.length === 0 && recentReadOrders.length === 0) {
+          listEl.innerHTML = `
+            <div class="p-6 text-center space-y-1.5">
+              <div class="text-2xl">💬</div>
+              <p class="text-xs font-semibold text-slate-600">Nenhuma mensagem de cliente</p>
+              <p class="text-[11px] text-slate-400">Quando um cliente enviar mensagem no chat do pedido, ela aparecerá aqui.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const renderNotifRow = (order, isUnread) => {
+          const cust = order.customer || order.client || {};
+          const custName = escapeChatHtml(cust.name || "Cliente");
+          const orderNum = escapeChatHtml(order.shortId || order.id);
+          const lastMsg = getLastCustomerMessage(order);
+          const msgText = lastMsg && lastMsg.text ? escapeChatHtml(lastMsg.text) : "Nova mensagem no chat";
+          const timeStr = lastMsg && lastMsg.timestamp
+            ? new Date(lastMsg.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+            : (order.date || "");
+
+          return `
+            <button
+              type="button"
+              onclick="window.openOrderChatFromNotification('${escapeChatHtml(order.id)}')"
+              class="w-full text-left px-4 py-3 transition-colors flex items-start gap-3 cursor-pointer ${
+                isUnread ? "bg-orange-50/60 hover:bg-orange-50" : "bg-white hover:bg-slate-50"
+              }"
+            >
+              <div class="mt-1 shrink-0">
+                <span class="block w-2.5 h-2.5 rounded-full ${isUnread ? "bg-red-500 animate-pulse" : "bg-slate-300"}"></span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-900 truncate">
+                    Pedido #${orderNum} · ${custName}
+                  </span>
+                  <span class="text-[10px] font-medium text-slate-400 shrink-0 tabular-nums">${escapeChatHtml(timeStr)}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5 line-clamp-2 break-words">${msgText}</p>
+                <div class="flex items-center gap-2 mt-1.5">
+                  ${
+                    isUnread
+                      ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-100 text-red-700">Nova mensagem</span>`
+                      : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500">Lida</span>`
+                  }
+                  <span class="text-[10px] font-semibold text-slate-400">${escapeChatHtml(order.status || "")}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        };
+
+        let html = "";
+        if (unreadOrders.length > 0) {
+          html += unreadOrders.map((o) => renderNotifRow(o, true)).join("");
+        }
+        if (recentReadOrders.length > 0) {
+          html += `<div class="px-4 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">Conversas recentes</div>`;
+          html += recentReadOrders.map((o) => renderNotifRow(o, false)).join("");
+        }
+        listEl.innerHTML = html;
+      };
+
       document.addEventListener("click", function (event) {
         const container = document.getElementById("panel-settings-container");
         const menu = document.getElementById("panel-settings-dropdown");
@@ -2110,6 +2356,12 @@ window.openMesaQrCodeModal = function() {
         if (container && menu && !container.contains(event.target)) {
           menu.classList.add("hidden");
           if (caret) caret.classList.remove("rotate-180");
+        }
+
+        const notifContainer = document.getElementById("chat-notif-container");
+        const notifMenu = document.getElementById("chat-notif-dropdown");
+        if (notifContainer && notifMenu && !notifContainer.contains(event.target)) {
+          notifMenu.classList.add("hidden");
         }
       });
 
@@ -2609,49 +2861,25 @@ window.openMesaQrCodeModal = function() {
         const archivedGrid = document.getElementById("archived-orders-grid");
 
         if (currentLayout === "list") {
-          btnList.classList.add("bg-white", "text-orange-500", "shadow-sm");
-          btnList.classList.remove("text-gray-400");
-          btnGrid.classList.remove("bg-white", "text-orange-500", "shadow-sm");
-          btnGrid.classList.add("text-gray-400");
+          btnList.classList.add("bg-white", "text-[#b43d00]", "shadow-xs");
+          btnList.classList.remove("text-slate-400");
+          btnGrid.classList.remove("bg-white", "text-[#b43d00]", "shadow-xs");
+          btnGrid.classList.add("text-slate-400");
 
-          activeGrid.classList.remove(
-            "grid",
-            "grid-cols-1",
-            "md:grid-cols-2",
-            "xl:grid-cols-3",
-            "gap-4",
-          );
-          activeGrid.classList.add("space-y-4");
-          archivedGrid.classList.remove(
-            "grid",
-            "grid-cols-1",
-            "md:grid-cols-2",
-            "xl:grid-cols-3",
-            "gap-4",
-          );
-          archivedGrid.classList.add("space-y-4");
+          activeGrid.classList.remove("grid", "grid-cols-1", "md:grid-cols-2", "gap-3");
+          activeGrid.classList.add("space-y-3");
+          archivedGrid.classList.remove("grid", "grid-cols-1", "md:grid-cols-2", "gap-3");
+          archivedGrid.classList.add("space-y-3");
         } else {
-          btnGrid.classList.add("bg-white", "text-orange-500", "shadow-sm");
-          btnGrid.classList.remove("text-gray-400");
-          btnList.classList.remove("bg-white", "text-orange-500", "shadow-sm");
-          btnList.classList.add("text-gray-400");
+          btnGrid.classList.add("bg-white", "text-[#b43d00]", "shadow-xs");
+          btnGrid.classList.remove("text-slate-400");
+          btnList.classList.remove("bg-white", "text-[#b43d00]", "shadow-xs");
+          btnList.classList.add("text-slate-400");
 
-          activeGrid.classList.remove("space-y-4");
-          activeGrid.classList.add(
-            "grid",
-            "grid-cols-1",
-            "md:grid-cols-2",
-            "xl:grid-cols-2",
-            "gap-4",
-          );
-          archivedGrid.classList.remove("space-y-4");
-          archivedGrid.classList.add(
-            "grid",
-            "grid-cols-1",
-            "md:grid-cols-2",
-            "xl:grid-cols-2",
-            "gap-4",
-          );
+          activeGrid.classList.remove("space-y-3");
+          activeGrid.classList.add("grid", "grid-cols-1", "md:grid-cols-2", "gap-3");
+          archivedGrid.classList.remove("space-y-3");
+          archivedGrid.classList.add("grid", "grid-cols-1", "md:grid-cols-2", "gap-3");
         }
       }
 
@@ -3110,10 +3338,10 @@ window.openMesaQrCodeModal = function() {
           const btnStat = btn.getAttribute("data-status");
           if (btnStat === statusStr) {
             btn.className =
-              "filter-btn text-xs font-bold py-2 px-4 rounded-full border transition-all cursor-pointer bg-orange-500 border-orange-500 text-white";
+              "filter-btn text-xs font-bold py-2 px-4 rounded-full border transition-all cursor-pointer bg-[#b43d00] border-[#b43d00] text-white shadow-xs";
           } else {
             btn.className =
-              "filter-btn text-xs font-bold py-2 px-4 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-all cursor-pointer";
+              "filter-btn text-xs font-bold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all cursor-pointer";
           }
         });
 
@@ -3180,10 +3408,262 @@ window.openMesaQrCodeModal = function() {
         return slaMins;
       }
 
+      let currentInlineInspectedId = null;
+
+      window.inspectOrderFromCard = function (orderId) {
+        currentInlineInspectedId = orderId;
+        if (window.innerWidth < 1024) {
+          showOrderDetailsDrawer(orderId);
+          return;
+        }
+        renderVisualOrdersGrid();
+      };
+
+      function updateFilterButtonCounts() {
+        const sixHoursAgo = Date.now() - 6 * 60 * 60 * 1000;
+        const visibleUniverse = globalOrdersList.filter((o) => {
+          if (o.status !== "Entregue" && o.status !== "Cancelado") return true;
+          return getOrderTimestampMs(o) >= sixHoursAgo;
+        });
+
+        const counts = {
+          Todos: visibleUniverse.length,
+          Pendente: 0,
+          Preparando: 0,
+          "Saiu para entrega": 0,
+          Entregue: 0,
+          Cancelado: 0,
+          Mesas: 0,
+        };
+
+        visibleUniverse.forEach((o) => {
+          if (counts[o.status] !== undefined) counts[o.status] += 1;
+          if (isOrderMesa(o)) counts.Mesas += 1;
+        });
+
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          const st = btn.getAttribute("data-status");
+          const span = btn.querySelector(".filter-count");
+          if (span && counts[st] !== undefined) {
+            span.textContent = `(${counts[st]})`;
+          }
+        });
+      }
+
+      function renderInlineOrderInspector() {
+        const panel = document.getElementById("inline-order-inspector");
+        if (!panel) return;
+
+        const order = globalOrdersList.find((o) => o.id === currentInlineInspectedId);
+        if (!order) {
+          panel.innerHTML = `
+            <div class="text-center py-14 text-slate-400 space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200/70 mx-auto flex items-center justify-center text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2" />
+                </svg>
+              </div>
+              <p class="text-xs font-semibold text-slate-500">Selecione um pedido na fila</p>
+              <p class="text-[11px] text-slate-400">Os detalhes completos da comanda aparecerão aqui.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const customerObj = order.customer || order.client || {};
+        const isMesa = isOrderMesa(order);
+        const isPickup = customerObj.type === "pickup" || customerObj.type === "Retirada" || isMesa || order.isPickup;
+        const canEditMesaItem = isMesa && order.status !== "Entregue" && order.status !== "Cancelado";
+        const mesaIdent = customerObj.number || customerObj.address || "Mesa";
+
+        let displayStatus = order.status;
+        if (isPickup && order.status === "Saiu para entrega") {
+          displayStatus = isMesa ? "Mesa Ativa" : "Pronto p/ Retirada";
+        }
+
+        let statusBadgeClass = "bg-slate-100 text-slate-600";
+        if (order.status === "Pendente") statusBadgeClass = "bg-amber-50 text-amber-800 border border-amber-200/70";
+        else if (order.status === "Preparando") statusBadgeClass = "bg-blue-50 text-blue-700 border border-blue-200/70";
+        else if (order.status === "Saiu para entrega") statusBadgeClass = "bg-purple-50 text-purple-700 border border-purple-200/70";
+        else if (order.status === "Entregue") statusBadgeClass = "bg-emerald-50 text-emerald-700 border border-emerald-200/70";
+        else if (order.status === "Cancelado") statusBadgeClass = "bg-red-50 text-red-700 border border-red-200/70";
+
+        let payLabel = order.paymentMethod || "Não informado";
+        const isOnlinePaidVal = ["abacatepay", "asaas", "mercadopago", "stripe"].includes(order.paymentProvider) || order.isPaid || false;
+        if (isOnlinePaidVal || order.paymentMethod === "Pago Online" || order.paymentMethod === "PixOnline" || order.paymentMethod === "Online") {
+          const isPix = order.paymentMethod === "PixOnline" || order.paymentMethod === "Pix Imediato" || order.paymentMethod === "Pix" || order.paymentMethodType === "pix" || (order.paymentMethod && order.paymentMethod.toUpperCase().includes("PIX"));
+          payLabel = isPix ? "Pix Pago Online ✅" : "Cartão Pago Online ✅";
+        }
+
+        const locationText = isMesa
+          ? `${mesaIdent}${customerObj.name && customerObj.name !== "Cliente" ? " • " + customerObj.name : ""}`
+          : isPickup
+            ? `Retirada no Balcão • ${customerObj.phone || "Sem fone"}`
+            : `${customerObj.address || "Endereço não informado"}${customerObj.complement ? " (" + customerObj.complement + ")" : ""}`;
+
+        const itemsListHtml = (order.items || []).map((item, idx) => {
+          const unitPrice = item.totalItemPrice !== undefined ? Number(item.totalItemPrice) : Number(item.price || 0);
+          const qty = Number(item.quantity || 1);
+          const totalFmt = (unitPrice * qty).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const compsTxt = (item.complements || []).map((c) => c.optionName || c.option || c.opcao || c.name).filter(Boolean).join(", ");
+          return `
+            <div class="flex items-start justify-between gap-2.5 text-xs py-1.5 border-b border-slate-100 last:border-b-0">
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold text-slate-800">${qty}x ${item.name}</p>
+                ${compsTxt ? `<p class="text-[11px] text-slate-400 mt-0.5">+ ${compsTxt}</p>` : ""}
+                ${item.notes ? `<p class="text-[11px] text-[#b43d00] italic mt-0.5">Obs: ${item.notes}</p>` : ""}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${canEditMesaItem ? `
+                  <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5">
+                    <button type="button" onclick="window.updateMesaItemQty('${order.id}', ${idx}, -1)" class="w-5 h-5 rounded hover:bg-white text-slate-700 font-bold text-xs cursor-pointer">-</button>
+                    <span class="px-1.5 text-[11px] font-bold text-slate-800 tabular-nums">${qty}</span>
+                    <button type="button" onclick="window.updateMesaItemQty('${order.id}', ${idx}, 1)" class="w-5 h-5 rounded hover:bg-[#b43d00] hover:text-white text-slate-700 font-bold text-xs cursor-pointer">+</button>
+                  </div>
+                  <button type="button" onclick="window.removeMesaOrderItem('${order.id}', ${idx})" class="p-1 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer text-xs" title="Remover item">🗑️</button>
+                ` : ""}
+                <span class="font-mono font-semibold text-slate-700 tabular-nums">R$ ${totalFmt}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const subtotalFmt = Number(order.subtotal || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const deliveryFeeFmt = Number(order.deliveryFee || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const serviceFeeVal = Number(order.serviceFee || 0);
+        const serviceFeeFmt = serviceFeeVal.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const discountVal = Number(order.desconto || 0);
+        const discountFmt = discountVal.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const totalFmt = Number(order.total || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        panel.innerHTML = `
+          <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="min-w-0">
+              <p class="text-[11px] font-medium text-slate-400">Detalhes da Comanda</p>
+              <h3 class="font-display font-bold text-lg text-slate-900 tracking-tight tabular-nums mt-0.5">Pedido #${order.id}</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${customerObj.name || "Cliente"} • ${order.date || "Hoje"}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${statusBadgeClass}">${displayStatus}</span>
+          </div>
+
+          <div class="text-[11px] text-slate-600 bg-slate-50/80 border border-slate-200/60 rounded-xl px-3.5 py-2.5 space-y-1">
+            <p class="font-semibold text-slate-800 truncate">${isMesa ? "🍽️" : "📍"} ${locationText}</p>
+            ${!isMesa && customerObj.phone ? `<p class="text-slate-500">WhatsApp: <span class="font-mono">${customerObj.phone}</span></p>` : ""}
+            ${order.uberTrackingUrl ? `<p><a href="${order.uberTrackingUrl}" target="_blank" class="text-blue-600 font-bold underline">Acompanhar Uber Direct ↗</a> ${order.deliveryPin ? `• PIN: <span class="font-mono font-bold text-red-600">${order.deliveryPin}</span>` : ""}</p>` : ""}
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-900 mb-2">Itens do Pedido</h4>
+            <div class="max-h-60 overflow-y-auto pr-1">
+              ${itemsListHtml || '<p class="text-xs text-slate-400">Nenhum item registrado.</p>'}
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200/60 rounded-xl p-3.5 space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-500">
+              <span>Subtotal</span>
+              <span class="font-mono font-semibold text-slate-700 tabular-nums">R$ ${subtotalFmt}</span>
+            </div>
+            ${!isMesa && Number(order.deliveryFee || 0) > 0 ? `
+              <div class="flex justify-between text-slate-500">
+                <span>Taxa de Entrega</span>
+                <span class="font-mono font-semibold text-slate-700 tabular-nums">R$ ${deliveryFeeFmt}</span>
+              </div>
+            ` : ""}
+            ${isMesa && serviceFeeVal > 0 ? `
+              <div class="flex justify-between text-blue-700">
+                <span>Taxa de Serviço (${Number(order.serviceFeePercent || 10)}%)</span>
+                <span class="font-mono font-semibold tabular-nums">R$ ${serviceFeeFmt}</span>
+              </div>
+            ` : ""}
+            ${discountVal > 0 ? `
+              <div class="flex justify-between text-emerald-700">
+                <span>Desconto</span>
+                <span class="font-mono font-semibold tabular-nums">- R$ ${discountFmt}</span>
+              </div>
+            ` : ""}
+            <div class="flex justify-between text-slate-500">
+              <span>Pagamento</span>
+              <span class="font-semibold text-slate-800">${payLabel}${order.troco ? " (Troco: " + order.troco + ")" : ""}</span>
+            </div>
+            <div class="flex justify-between items-center pt-2 mt-1 border-t border-slate-200/80">
+              <span class="font-bold text-slate-900 text-sm">Total</span>
+              <span class="font-mono font-extrabold text-lg text-[#b43d00] tabular-nums">R$ ${totalFmt}</span>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button
+              type="button"
+              onclick="triggerThermalComandaPrintById('${order.id}')"
+              class="w-full py-2.5 px-4 bg-[#b43d00] hover:bg-[#9a3412] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>Imprimir Comanda Térmica</span>
+            </button>
+
+            ${canEditMesaItem ? `
+              <button
+                type="button"
+                onclick="window.openMesaLauncherModal('${order.id}')"
+                class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>➕ Lançar Itens na ${mesaIdent}</span>
+              </button>
+            ` : `
+              <button
+                type="button"
+                onclick="showOrderDetailsDrawer('${order.id}')"
+                class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>💬 Chat e Detalhes Completos${order.hasUnreadCustomerMessage ? " (Nova Mensagem)" : ""}</span>
+              </button>
+            `}
+
+            <div class="flex flex-wrap gap-2">
+              ${order.status === "Pendente" ? `
+                <button type="button" onclick="changeOrderStatus('${order.id}', 'Preparando')" class="flex-1 py-2 px-3 bg-slate-900 hover:bg-black text-white font-bold text-xs rounded-xl cursor-pointer transition-all">
+                  🚀 Preparar
+                </button>
+              ` : ""}
+              ${canEditMesaItem ? `
+                <button type="button" onclick="receberMesaOrder('${order.id}')" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer transition-all">
+                  💵 Receber Mesa
+                </button>
+              ` : ""}
+              ${!isMesa && order.status === "Preparando" ? `
+                <button type="button" onclick="changeOrderStatus('${order.id}', 'Saiu para entrega')" class="flex-1 py-2 px-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl cursor-pointer transition-all">
+                  ${isPickup ? "🛍️ Pronto p/ Retirada" : "🏍️ Despachar"}
+                </button>
+              ` : ""}
+              ${!isMesa && order.status === "Saiu para entrega" && isPickup ? `
+                <button type="button" onclick="changeOrderStatus('${order.id}', 'Entregue')" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer transition-all">
+                  ✅ Entregue
+                </button>
+              ` : ""}
+              ${!isMesa && order.status !== "Entregue" && order.status !== "Cancelado" && !order.uberTrackingUrl ? `
+                <button type="button" onclick="solicitarUberDirect('${order.id}')" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl cursor-pointer transition-all" title="Solicitar entrega Uber Direct">
+                  🚗 Uber
+                </button>
+              ` : ""}
+              ${canEditMesaItem ? `
+                <button type="button" onclick="showOrderDetailsDrawer('${order.id}')" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer transition-all">
+                  ⚙️ Ações / Chat
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
       // Sort, aggregate and render orders separation (active-andamento vs finished-concluido)
       function renderVisualOrdersGrid() {
         const activeParent = document.getElementById("active-orders-grid");
         const archivedParent = document.getElementById("archived-orders-grid");
+
+        updateFilterButtonCounts();
 
         activeParent.innerHTML = "";
         archivedParent.innerHTML = "";
@@ -3191,74 +3671,37 @@ window.openMesaQrCodeModal = function() {
         // Filters & Search
         let drawingList = globalOrdersList;
         if (activeFilter === "Mesas") {
-          drawingList = globalOrdersList.filter(
-            (o) => {
-              const cust = o.customer || o.client || {};
-              return cust.type === "Mesa" || (cust.address && cust.address.toLowerCase().includes("mesa")) || (o.origin && o.origin.includes("Mesa"));
-            }
-          );
+          drawingList = globalOrdersList.filter((o) => {
+            const cust = o.customer || o.client || {};
+            return cust.type === "Mesa" || (cust.address && cust.address.toLowerCase().includes("mesa")) || (o.origin && o.origin.includes("Mesa"));
+          });
         } else if (activeFilter !== "Todos") {
-          drawingList = globalOrdersList.filter(
-            (o) => o.status === activeFilter,
-          );
+          drawingList = globalOrdersList.filter((o) => o.status === activeFilter);
         }
 
         if (orderSearchKeyword) {
           drawingList = drawingList.filter((o) => {
-            const idMatch =
-              o.id && o.id.toLowerCase().includes(orderSearchKeyword);
-            const nameMatch =
-              o.customer &&
-              o.customer.name &&
-              o.customer.name.toLowerCase().includes(orderSearchKeyword);
-            const phoneMatch =
-              o.customer &&
-              o.customer.phone &&
-              o.customer.phone.toLowerCase().includes(orderSearchKeyword);
-            const addressMatch =
-              o.customer &&
-              o.customer.address &&
-              o.customer.address.toLowerCase().includes(orderSearchKeyword);
-            const cepMatch =
-              o.customer &&
-              o.customer.cep &&
-              o.customer.cep.toLowerCase().includes(orderSearchKeyword);
-            const payMatch =
-              o.paymentMethod &&
-              o.paymentMethod.toLowerCase().includes(orderSearchKeyword);
+            const idMatch = o.id && o.id.toLowerCase().includes(orderSearchKeyword);
+            const nameMatch = o.customer && o.customer.name && o.customer.name.toLowerCase().includes(orderSearchKeyword);
+            const phoneMatch = o.customer && o.customer.phone && o.customer.phone.toLowerCase().includes(orderSearchKeyword);
+            const addressMatch = o.customer && o.customer.address && o.customer.address.toLowerCase().includes(orderSearchKeyword);
+            const cepMatch = o.customer && o.customer.cep && o.customer.cep.toLowerCase().includes(orderSearchKeyword);
+            const payMatch = o.paymentMethod && o.paymentMethod.toLowerCase().includes(orderSearchKeyword);
 
             let itemsMatch = false;
             if (o.items && o.items.length > 0) {
-              itemsMatch = o.items.some(
-                (item) =>
-                  item.name &&
-                  item.name.toLowerCase().includes(orderSearchKeyword),
-              );
+              itemsMatch = o.items.some((item) => item.name && item.name.toLowerCase().includes(orderSearchKeyword));
             }
 
-            return (
-              idMatch ||
-              nameMatch ||
-              phoneMatch ||
-              addressMatch ||
-              cepMatch ||
-              payMatch ||
-              itemsMatch
-            );
+            return idMatch || nameMatch || phoneMatch || addressMatch || cepMatch || payMatch || itemsMatch;
           });
         }
 
-  
-
-
-      // Separate arrays
+        // Separate arrays
         const andamentoList = drawingList.filter(
-          (o) =>
-            o.status === "Pendente" ||
-            o.status === "Preparando" ||
-            o.status === "Saiu para entrega",
+          (o) => o.status === "Pendente" || o.status === "Preparando" || o.status === "Saiu para entrega",
         );
-        const sixHoursAgo = Date.now() - (6 * 60 * 60 * 1000);
+        const sixHoursAgo = Date.now() - 6 * 60 * 60 * 1000;
         const finalizadosList = drawingList.filter((o) => {
           if (o.status !== "Entregue" && o.status !== "Cancelado") return false;
           let orderTime = 0;
@@ -3274,13 +3717,25 @@ window.openMesaQrCodeModal = function() {
           return orderTime >= sixHoursAgo;
         });
 
-        const apc = document.getElementById("active-pipes-count"); if (apc) apc.textContent = andamentoList.length;
-        const fpc = document.getElementById("finish-pipes-count"); if (fpc) fpc.textContent = finalizadosList.length;
+        const apc = document.getElementById("active-pipes-count");
+        if (apc) apc.textContent = andamentoList.length;
+        const fpc = document.getElementById("finish-pipes-count");
+        if (fpc) fpc.textContent = finalizadosList.length;
+
+        const visibleCombined = [...andamentoList, ...finalizadosList];
+        if (visibleCombined.length > 0) {
+          const stillExists = visibleCombined.some((o) => o.id === currentInlineInspectedId);
+          if (!stillExists) {
+            currentInlineInspectedId = visibleCombined[0].id;
+          }
+        } else {
+          currentInlineInspectedId = null;
+        }
 
         if (andamentoList.length === 0) {
           activeParent.innerHTML = `
-          <div class="text-center py-10 bg-white border border-gray-100 rounded-xl text-gray-400">
-            <p class="text-sm">Não há pedidos ativos nesta categoria de filtro.</p>
+          <div class="text-center py-10 bg-white border border-slate-200/80 rounded-2xl text-slate-400">
+            <p class="text-xs font-medium">Não há pedidos ativos nesta categoria de filtro.</p>
           </div>`;
         } else {
           andamentoList.forEach((order) => {
@@ -3290,207 +3745,187 @@ window.openMesaQrCodeModal = function() {
 
         if (finalizadosList.length === 0) {
           archivedParent.innerHTML = `
-          <div class="text-center py-10 bg-white border border-gray-100 rounded-xl text-gray-400">
-            <p class="text-sm">Não há pedidos finalizados nesta categoria de filtro.</p>
+          <div class="text-center py-10 bg-white border border-slate-200/80 rounded-2xl text-slate-400">
+            <p class="text-xs font-medium">Não há pedidos finalizados nesta categoria de filtro.</p>
           </div>`;
         } else {
           finalizadosList.forEach((order) => {
             archivedParent.appendChild(createOrderVisualCard(order, false));
           });
         }
+
+        renderInlineOrderInspector();
         window.updateTimers();
+        if (typeof window.updateChatNotificationBell === "function") {
+          window.updateChatNotificationBell();
+        }
       }
 
-
-            window.updateTimers = function() {
-        const timers = document.querySelectorAll('.order-live-timer');
+      window.updateTimers = function () {
+        const timers = document.querySelectorAll(".order-live-timer");
         const now = Date.now();
-        timers.forEach(el => {
-          const createdAt = parseInt(el.getAttribute('data-created'));
-          const sla = parseInt(el.getAttribute('data-sla'));
-          const status = el.getAttribute('data-status');
-          
+        timers.forEach((el) => {
+          const createdAt = parseInt(el.getAttribute("data-created"));
+          const sla = parseInt(el.getAttribute("data-sla"));
+
           if (!createdAt || isNaN(createdAt)) return;
-          
+
           const elapsedMins = Math.floor((now - createdAt) / 60000);
-          
+
           if (elapsedMins >= sla) {
-             el.textContent = `⏳ Atrasado (${elapsedMins} min)`;
-             el.className = 'order-live-timer px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm bg-red-100 text-red-650 animate-pulse';
+            el.textContent = `Atrasado (${elapsedMins} min)`;
+            el.className = "order-live-timer px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200/70 tabular-nums";
           } else {
-             el.textContent = `Há ${elapsedMins} min`;
-             el.className = 'order-live-timer px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm bg-slate-100 text-slate-600';
+            el.textContent = `Há ${elapsedMins} min`;
+            el.className = "order-live-timer px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums";
           }
         });
       };
-      setInterval(window.updateTimers, 15000); // Check every 15s
+      setInterval(window.updateTimers, 15000);
 
       // Build responsive order element structure
       function createOrderVisualCard(order, isActivePipeline) {
         const card = document.createElement("div");
+        const isSelected = order.id === currentInlineInspectedId;
 
-        // If Pendente, highlight with a glowing soft light orange background
-        const pendenteBg =
-          order.status === "Pendente"
-            ? "bg-orange-50 border-orange-200 shadow-orange-500/5"
-            : "bg-white border-gray-100 shadow-sm";
+        const cardBorderBg = isSelected
+          ? "bg-white border-[#b43d00] ring-1 ring-[#b43d00]/20 shadow-sm"
+          : order.status === "Pendente"
+            ? "bg-[#fff9f6] border-[#b43d00]/30 shadow-xs"
+            : "bg-white border-slate-200/80 hover:border-slate-300 shadow-xs";
 
         if (currentLayout === "list") {
-          card.className = `${pendenteBg} rounded-2xl p-4.5 border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:shadow-md transition-all relative overflow-hidden group`;
+          card.className = `${cardBorderBg} rounded-2xl p-4 border flex flex-col gap-3 transition-all relative overflow-hidden group cursor-pointer`;
         } else {
-          card.className = `${pendenteBg} rounded-2xl p-4.5 border flex flex-col justify-between items-stretch gap-4 hover:shadow-md transition-all relative overflow-hidden group h-full`;
+          card.className = `${cardBorderBg} rounded-2xl p-4 border flex flex-col justify-between items-stretch gap-3 transition-all relative overflow-hidden group h-full cursor-pointer`;
         }
 
-        // Draw status color maps
-        let statusColor = "bg-gray-100 text-gray-500";
-        if (order.status === "Pendente")
-          statusColor = "bg-orange-200 text-orange-700 font-bold animate-pulse";
-        if (order.status === "Preparando")
-          statusColor = "bg-blue-100 text-blue-600";
-        if (order.status === "Saiu para entrega")
-          statusColor = "bg-purple-100 text-purple-600";
-        if (order.status === "Entregue")
-          statusColor = "bg-green-100 text-green-700";
-        if (order.status === "Cancelado")
-          statusColor = "bg-red-100 text-red-650";
+        card.onclick = () => window.inspectOrderFromCard(order.id);
 
-        // Consolidar simple visual descriptor of items
-        const itemsOverview = order.items
+        // Draw status color maps
+        let statusColor = "bg-slate-100 text-slate-600";
+        if (order.status === "Pendente")
+          statusColor = "bg-amber-50 text-amber-800 border border-amber-200/70 font-bold";
+        if (order.status === "Preparando")
+          statusColor = "bg-blue-50 text-blue-700 border border-blue-200/70";
+        if (order.status === "Saiu para entrega")
+          statusColor = "bg-purple-50 text-purple-700 border border-purple-200/70";
+        if (order.status === "Entregue")
+          statusColor = "bg-emerald-50 text-emerald-700 border border-emerald-200/70";
+        if (order.status === "Cancelado")
+          statusColor = "bg-red-50 text-red-700 border border-red-200/70";
+
+        const itemsOverview = (order.items || [])
           .map((i) => `${i.quantity}x ${i.name}`)
           .join(", ");
         const customerObj = order.customer || order.client || {};
         const isMesa =
           customerObj.type === "Mesa" ||
-          (customerObj.address &&
-            customerObj.address.toLowerCase().includes("mesa")) ||
+          (customerObj.address && customerObj.address.toLowerCase().includes("mesa")) ||
           (order.origin && order.origin.includes("Mesa"));
-        const hasNewItems = order.lastAddedItems && order.lastAddedItems.length > 0;
-        const isPickup =
-          customerObj.type === "pickup" ||
-          customerObj.type === "Retirada" ||
-          isMesa ||
-          order.isPickup;
+        const isPickup = customerObj.type === "pickup" || customerObj.type === "Retirada" || isMesa || order.isPickup;
         let displayStatus = order.status;
         if (isPickup && order.status === "Saiu para entrega") {
           displayStatus = isMesa ? "Mesa Ativa" : "Pronto p/ Retirada";
         }
 
-        const addressLine = isPickup
-          ? `<span class="bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 text-[10px] inline-flex items-center gap-1 border border-indigo-100 rounded">🏪 ${isMesa ? (customerObj.number || customerObj.address || "Mesa") : "Retirada no Local"}</span>`
-          : `<p class="text-[11px] text-gray-400 line-clamp-1">📍 ${customerObj.address || "Endereço não informado"}</p>`;
+        const originBadge = isMesa
+          ? `<span class="bg-blue-50 text-blue-700 border border-blue-200/60 font-bold px-2.5 py-1 text-[11px] inline-flex items-center gap-1 rounded-lg">${customerObj.number || customerObj.address || "Mesa"}</span>`
+          : isPickup
+            ? `<span class="bg-slate-100 text-slate-700 border border-slate-200/70 font-bold px-2.5 py-1 text-[11px] inline-flex items-center gap-1 rounded-lg">Retirada — ${customerObj.name || "Cliente"}</span>`
+            : `<span class="bg-[#fff1ea] text-[#b43d00] border border-[#b43d00]/15 font-bold px-2.5 py-1 text-[11px] inline-flex items-center gap-1 rounded-lg max-w-[230px] truncate">Delivery — ${customerObj.name || "Cliente"}</span>`;
 
-        const headerLayout =
-          currentLayout === "list" ? "flex-grow space-y-1.5" : "space-y-2";
+        const chatIndicator = order.hasUnreadCustomerMessage
+          ? `<span class="bg-red-50 text-red-700 border border-red-200 rounded-full px-2 py-0.5 text-[10px] font-bold flex items-center gap-1">💬 Nova Mensagem</span>`
+          : "";
 
-        const actionsLayout =
-          currentLayout === "list"
-            ? "flex items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-gray-100 flex-wrap justify-end"
-            : "flex items-center gap-2 w-full pt-3 border-t border-gray-100 mt-auto";
+        const timerHtml = (() => {
+          if (order.status !== "Entregue" && order.status !== "Cancelado") {
+            let orderTime = 0;
+            if (order.createdAt) {
+              if (typeof order.createdAt === "object" && typeof order.createdAt.seconds === "number") {
+                orderTime = order.createdAt.seconds * 1000;
+              } else if (typeof order.createdAt === "object" && typeof order.createdAt.toDate === "function") {
+                orderTime = order.createdAt.toDate().getTime();
+              } else {
+                orderTime = new Date(order.createdAt).getTime();
+              }
+            }
+            const sla = getOrderSLA(order);
+            return `<span class="order-live-timer px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums" data-created="${orderTime}" data-sla="${sla}" data-status="${order.status}">--</span>`;
+          }
+          return "";
+        })();
 
-        const btnFull = currentLayout === "list" ? "" : "flex-1";
-
-        const chatIndicator = order.hasUnreadCustomerMessage 
-          ? `<span class="bg-red-500 text-white rounded-full px-2 py-0.5 text-[9px] font-bold animate-pulse flex items-center gap-1"><span class="text-[10px]">💬</span> Nova Mensagem</span>` 
-          : '';
+        const orderTotalFmt = Number(order.total || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
         card.innerHTML = `
-        <div class="${headerLayout} cursor-pointer" onclick="showOrderDetailsDrawer('${order.id}')">
-          <div class="flex items-center justify-between sm:justify-start gap-3 flex-wrap">
-            <h4 class="font-display font-bold text-sm text-gray-800 flex items-center gap-2">Pedido #${order.id} ${chatIndicator}</h4>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusColor}">${displayStatus}</span>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="font-display font-bold text-sm text-slate-900 tabular-nums">Pedido #${order.id}</h4>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusColor}">${displayStatus}</span>
+              ${chatIndicator}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${timerHtml}
+              <span class="text-[11px] text-slate-400 font-medium tabular-nums">${order.date || ""}</span>
+            </div>
           </div>
-          <div class="flex items-center justify-between">
-            <p class="text-[11px] text-gray-400 font-medium">🕒 ${order.date || ''} | 👤 ${(order.customer || order.client || {}).name || 'Cliente'}</p>
-            ${(() => {
-              if (order.status !== 'Entregue' && order.status !== 'Cancelado') {
-                let orderTime = 0;
-                if (order.createdAt) {
-                  if (typeof order.createdAt === "object" && typeof order.createdAt.seconds === "number") {
-                    orderTime = order.createdAt.seconds * 1000;
-                  } else if (typeof order.createdAt === "object" && typeof order.createdAt.toDate === "function") {
-                    orderTime = order.createdAt.toDate().getTime();
-                  } else {
-                    orderTime = new Date(order.createdAt).getTime();
-                  }
-                }
-                const sla = getOrderSLA(order);
-                return `<span class="order-live-timer px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm" data-created="${orderTime}" data-sla="${sla}" data-status="${order.status}">--</span>`;
-              }
-              return '';
-            })()}
-          </div>
-          <p class="text-xs text-gray-600 font-semibold line-clamp-2 capitalize">${itemsOverview}</p>
-          ${addressLine}
+
+          <p class="text-xs text-slate-600 font-medium line-clamp-2">${itemsOverview}</p>
         </div>
-        
-        <div class="${actionsLayout}">
-          <!-- Print (Single button) -->
-          <button onclick="triggerThermalComandaPrintById('${order.id}')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 p-2.5 rounded-xl cursor-pointer hover:scale-105 active:scale-95 transition-all text-xs ${btnFull}" title="Imprimir Comanda">
-            🖨️
-          </button>
 
-          <!-- Uber Direct (Somente para Delivery externo, nunca para Mesa) -->
-          ${
-            !isMesa
-              ? (order.uberTrackingUrl
-                  ? `
-                  <a href="${order.uberTrackingUrl}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white p-2.5 rounded-xl cursor-pointer hover:scale-105 active:scale-95 transition-all text-xs ${btnFull} flex items-center justify-center gap-1" title="Acompanhar Entrega Uber">
-                    📍 <span class="font-bold sm:hidden">Rastreio</span>
-                  </a>
-                  `
-                  : `
-                  <button onclick="solicitarUberDirect('${order.id}')" class="bg-black hover:bg-slate-800 text-white p-2.5 rounded-xl cursor-pointer hover:scale-105 active:scale-95 transition-all text-xs ${btnFull}" title="Chamar Uber Direct">
-                    🚗
-                  </button>
-                  `)
-              : ""
-          }
-          
-          ${
-            isMesa && order.status !== "Entregue" && order.status !== "Cancelado"
-              ? `
-            <button onclick="window.openMesaLauncherModal('${order.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer hover:scale-105 active:scale-95 transition-all ${btnFull}" title="Adicionar Itens na Mesa">
-              ➕ Itens
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
+          <div class="flex items-center gap-2 min-w-0">
+            ${originBadge}
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap justify-end" onclick="event.stopPropagation()">
+            <span class="font-mono font-bold text-sm text-slate-900 tabular-nums mr-1.5">R$ ${orderTotalFmt}</span>
+
+            <button onclick="showOrderDetailsDrawer('${order.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-xl cursor-pointer transition-colors text-xs" title="Abrir Detalhes / Chat">
+              💬
             </button>
-          `
-              : ""
-          }
 
-          ${
-            order.status === "Pendente"
-              ? `
-            <button onclick="changeOrderStatus('${order.id}', 'Preparando')" class="bg-brand-primary hover:bg-orange-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex-grow sm:flex-grow-0 cursor-pointer hover:scale-105 active:scale-95 transition-all ${btnFull}">
-              🚀 Preparar
+            <button onclick="triggerThermalComandaPrintById('${order.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-xl cursor-pointer transition-colors text-xs" title="Imprimir Comanda">
+              🖨️
             </button>
-          `
-              : ""
-          }
 
-          ${
-            (isMesa && order.status !== "Entregue" && order.status !== "Cancelado") || (!isMesa && order.status === "Preparando")
-              ? (isMesa
-                  ? `
-                <button onclick="receberMesaOrder('${order.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex-grow sm:flex-grow-0 cursor-pointer hover:scale-105 active:scale-95 transition-all shadow-xs ${btnFull}">
-                  💵 Receber
-                </button>
-              `
-                  : `
-                <button onclick="changeOrderStatus('${order.id}', 'Saiu para entrega')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex-grow sm:flex-grow-0 cursor-pointer hover:scale-105 active:scale-95 transition-all ${btnFull}">
-                  ${isPickup ? "🛍️ Pronto" : "🏍️ Despachar"}
-                </button>
-              `)
-              : ""
-          }
+            ${
+              !isMesa && order.status !== "Entregue" && order.status !== "Cancelado"
+                ? order.uberTrackingUrl
+                  ? `<a href="${order.uberTrackingUrl}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors" title="Acompanhar Entrega Uber">📍</a>`
+                  : `<button onclick="solicitarUberDirect('${order.id}')" class="bg-slate-900 hover:bg-black text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-colors" title="Chamar Uber Direct">🚗</button>`
+                : ""
+            }
 
-          ${
-            !isMesa && order.status === "Saiu para entrega" && isPickup
-              ? `
-            <button onclick="changeOrderStatus('${order.id}', 'Entregue')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex-grow sm:flex-grow-0 cursor-pointer hover:scale-105 active:scale-95 transition-all ${btnFull}">
-              ✅ Entregue
-            </button>
-          `
-              : ""
-          }
+            ${
+              isMesa && order.status !== "Entregue" && order.status !== "Cancelado"
+                ? `<button onclick="window.openMesaLauncherModal('${order.id}')" class="bg-[#026aa7] hover:bg-[#015688] text-white font-bold py-1.5 px-2.5 rounded-xl text-[11px] cursor-pointer transition-colors" title="Adicionar Itens na Mesa">➕ Itens</button>`
+                : ""
+            }
+
+            ${
+              order.status === "Pendente"
+                ? `<button onclick="changeOrderStatus('${order.id}', 'Preparando')" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-bold py-1.5 px-3 rounded-xl text-[11px] cursor-pointer transition-colors">Preparar</button>`
+                : ""
+            }
+
+            ${
+              (isMesa && order.status !== "Entregue" && order.status !== "Cancelado") || (!isMesa && order.status === "Preparando")
+                ? isMesa
+                  ? `<button onclick="receberMesaOrder('${order.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-xl text-[11px] cursor-pointer transition-colors">Receber</button>`
+                  : `<button onclick="changeOrderStatus('${order.id}', 'Saiu para entrega')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-1.5 px-3 rounded-xl text-[11px] cursor-pointer transition-colors">${isPickup ? "Pronto" : "Despachar"}</button>`
+                : ""
+            }
+
+            ${
+              !isMesa && order.status === "Saiu para entrega" && isPickup
+                ? `<button onclick="changeOrderStatus('${order.id}', 'Entregue')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-xl text-[11px] cursor-pointer transition-colors">Entregue</button>`
+                : ""
+            }
+          </div>
         </div>
       `;
 
@@ -4861,10 +5296,12 @@ window.openMesaQrCodeModal = function() {
 
       let currentOrderViewedId = null;
 
-      window.showOrderDetailsDrawer = function (orderId) {
+      window.showOrderDetailsDrawer = function (orderId, initialTab = "details") {
         currentOrderViewedId = orderId;
+        currentInlineInspectedId = orderId;
         const order = globalOrdersList.find((o) => o.id === orderId);
         if (!order) return;
+        renderInlineOrderInspector();
 
         // If viewing a finished order (not tracked by active listeners), attach a temporary single-doc listener for chat/rating updates while modal is open
         if (currentModalOrderUnsub) {
@@ -4884,23 +5321,31 @@ window.openMesaQrCodeModal = function() {
           });
         }
 
-        // Reset to details tab
-        switchModalTab('details');
+        const targetTab = initialTab === "chat" ? "chat" : "details";
+        switchModalTab(targetTab);
+
+        const hadUnreadCustomerMsg = Boolean(order.hasUnreadCustomerMessage);
 
         // Mark unread messages as read
-        if (order.hasUnreadCustomerMessage) {
+        if (hadUnreadCustomerMsg) {
+          order.hasUnreadCustomerMessage = false;
           try {
             const docRef = doc(db, COLLECTIONS.orders, order.id);
             updateDoc(docRef, { hasUnreadCustomerMessage: false });
           } catch(e) { console.error("Error marking messages as read:", e); }
+          if (typeof window.updateChatNotificationBell === "function") {
+            window.updateChatNotificationBell();
+          }
         }
 
         // Update Chat Badge on tab
         const chatBadge = document.getElementById('modal-tab-chat-badge');
-        if (order.hasUnreadCustomerMessage) {
-          chatBadge.classList.remove('hidden');
-        } else {
-          chatBadge.classList.add('hidden');
+        if (chatBadge) {
+          if (hadUnreadCustomerMsg && targetTab !== "chat") {
+            chatBadge.classList.remove('hidden');
+          } else {
+            chatBadge.classList.add('hidden');
+          }
         }
 
         (document.getElementById("modal-lbl-orderid") || {}).textContent =
@@ -4966,9 +5411,9 @@ window.openMesaQrCodeModal = function() {
         const compVal = document.getElementById("modal-lbl-comp");
         const compRow = document.getElementById("modal-lbl-comp-row");
         if (compRow) {
-          if (order.customer.complement) {
+          if (customerObj.complement) {
             compRow.classList.remove("hidden");
-            if (compVal) compVal.textContent = order.customer.complement;
+            if (compVal) compVal.textContent = customerObj.complement;
           } else {
             compRow.classList.add("hidden");
           }
@@ -4977,9 +5422,9 @@ window.openMesaQrCodeModal = function() {
         const refVal = document.getElementById("modal-lbl-ref");
         const refRow = document.getElementById("modal-lbl-ref-row");
         if (refRow) {
-          if (order.customer.reference) {
+          if (customerObj.reference) {
             refRow.classList.remove("hidden");
-            if (refVal) refVal.textContent = order.customer.reference;
+            if (refVal) refVal.textContent = customerObj.reference;
           } else {
             refRow.classList.add("hidden");
           }
@@ -6506,14 +6951,43 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
         input.focus();
       }
 
+      window._uberRequestInFlight = window._uberRequestInFlight || {};
+
       window.solicitarUberDirect = async function(orderId) {
         const order = globalOrdersList.find((o) => o.id === orderId);
-        if (!order) return;
+        if (!order) {
+          if (window.customAlert) {
+            await window.customAlert("Pedido não encontrado na lista atual.");
+          }
+          return;
+        }
 
-        if (!confirm(`Confirmar solicitação de entrega via Uber para o pedido #${order.id}?`)) return;
+        if (window._uberRequestInFlight[orderId]) return;
+
+        const cust = order.customer || order.client || {};
+        const isPickupOrder = cust.type === "pickup" || order.isPickup;
+
+        if (!cust.address || String(cust.address).trim() === "" || String(cust.address).toLowerCase().includes("retirada no local")) {
+          const msg = isPickupOrder
+            ? "Este pedido é para Retirada no balcão e não possui endereço de entrega cadastrado para chamar a Uber."
+            : "Este pedido não possui endereço de entrega cadastrado para solicitar a Uber Direct.";
+          if (window.customAlert) {
+            await window.customAlert(msg, "Endereço necessário");
+          }
+          return;
+        }
+
+        const confirmText = isPickupOrder
+          ? `Este pedido está marcado como Retirada.\nDeseja mesmo solicitar entrega via Uber para o pedido #${order.id}?`
+          : `Confirmar solicitação de entrega via Uber para o pedido #${order.id}?\n\nDestino: ${cust.address}`;
+
+        const confirmed = window.customConfirm
+          ? await window.customConfirm(confirmText)
+          : confirm(confirmText);
+        if (!confirmed) return;
 
         // Format phone to E.164
-        let dropPhone = order.customer.phone ? order.customer.phone.replace(/\D/g, '') : '';
+        let dropPhone = cust.phone ? String(cust.phone).replace(/\D/g, '') : '';
         if (dropPhone.length === 10 || dropPhone.length === 11) {
           dropPhone = '+55' + dropPhone;
         } else if (dropPhone.length > 11 && !dropPhone.startsWith('55')) {
@@ -6527,7 +7001,7 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
         // Mapear dados para a Uber
         const pickupName = loadedRestaurantProfile?.name || "Restaurante";
         const pickupAddress = loadedRestaurantProfile?.address || "Endereço do Restaurante";
-        let pickupPhone = loadedRestaurantProfile?.phone ? loadedRestaurantProfile.phone.replace(/\D/g, '') : '';
+        let pickupPhone = loadedRestaurantProfile?.phone ? String(loadedRestaurantProfile.phone).replace(/\D/g, '') : '';
         if (pickupPhone.length === 10 || pickupPhone.length === 11) {
           pickupPhone = '+55' + pickupPhone;
         } else if (pickupPhone.length > 11 && !pickupPhone.startsWith('55')) {
@@ -6543,20 +7017,23 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
           customPin = String(Math.floor(1000 + Math.random() * 9000));
         }
 
+        const safeItems = Array.isArray(order.items) ? order.items : [];
         const orderDetails = {
           pickup_name: pickupName,
           pickup_address: pickupAddress,
           pickup_phone_number: pickupPhone,
-          dropoff_name: order.customer.name,
-          dropoff_address: order.customer.address,
+          dropoff_name: cust.name || "Cliente",
+          dropoff_address: cust.address,
           dropoff_phone_number: dropPhone,
-          dropoff_notes: `Cliente: ${order.customer.name} - Pedido #${order.shortId || order.id.substring(0,5).toUpperCase()}`,
+          dropoff_notes: `Cliente: ${cust.name || "Cliente"} - Pedido #${order.shortId || order.id.substring(0,5).toUpperCase()}`,
           manifest_reference: order.shortId || order.id.substring(0,5).toUpperCase(),
-          manifest_items: order.items.map(item => ({
-            name: item.name,
-            quantity: item.quantity,
-            size: "small"
-          })),
+          manifest_items: safeItems.length > 0
+            ? safeItems.map(item => ({
+                name: item.name || "Item",
+                quantity: Number(item.quantity) || 1,
+                size: "small"
+              }))
+            : [{ name: `Pedido #${order.id}`, quantity: 1, size: "small" }],
           dropoff_verification: {
             pincode: {
               enabled: true,
@@ -6569,13 +7046,22 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
         // Add precise coordinates if available to prevent Uber geocoding mismatch
         const pLat = loadedRestaurantProfile?.latitude ? parseFloat(loadedRestaurantProfile.latitude) : null;
         const pLng = loadedRestaurantProfile?.longitude ? parseFloat(loadedRestaurantProfile.longitude) : null;
-        const dLat = order.customer.latitude ? parseFloat(order.customer.latitude) : null;
-        const dLng = order.customer.longitude ? parseFloat(order.customer.longitude) : null;
+        const dLat = cust.latitude ? parseFloat(cust.latitude) : null;
+        const dLng = cust.longitude ? parseFloat(cust.longitude) : null;
 
         if (pLat && !isNaN(pLat)) orderDetails.pickup_latitude = pLat;
         if (pLng && !isNaN(pLng)) orderDetails.pickup_longitude = pLng;
         if (dLat && !isNaN(dLat)) orderDetails.dropoff_latitude = dLat;
         if (dLng && !isNaN(dLng)) orderDetails.dropoff_longitude = dLng;
+
+        window._uberRequestInFlight[orderId] = true;
+        const uberBtns = Array.from(document.querySelectorAll(`button[onclick*="solicitarUberDirect('${orderId}')"]`));
+        const btnOriginalHtml = uberBtns.map((b) => ({ btn: b, html: b.innerHTML }));
+        uberBtns.forEach((b) => {
+          b.disabled = true;
+          b.innerHTML = "⏳...";
+          b.classList.add("opacity-60", "cursor-wait");
+        });
 
         try {
           const clientId = loadedRestaurantProfile?.uberDirect?.clientId || "";
@@ -6594,10 +7080,18 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
               clientId, clientSecret, customerId
             })
           });
-          const data = await response.json();
-          if (data.success) {
+
+          const rawText = await response.text();
+          let data = {};
+          try {
+            data = rawText ? JSON.parse(rawText) : {};
+          } catch (parseErr) {
+            throw new Error(`Resposta inválida do servidor Uber (HTTP ${response.status}).`);
+          }
+
+          if (response.ok && data.success) {
             try {
-              const delivery = data.delivery;
+              const delivery = data.delivery || {};
               let uberPin = "";
               if (delivery) {
                 const findPin = (obj) => {
@@ -6613,8 +7107,8 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
               }
 
               const updateData = {
-                uberDeliveryId: delivery.id,
-                uberTrackingUrl: delivery.tracking_url,
+                uberDeliveryId: delivery.id || "",
+                uberTrackingUrl: delivery.tracking_url || "",
                 status: "Saiu para entrega"
               };
 
@@ -6624,18 +7118,32 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
                 updateData.deliveryPin = customPin;
               }
 
+              Object.assign(order, updateData);
               await updateDoc(doc(db, COLLECTIONS.orders, orderId), updateData);
-              alert('Entrega solicitada com sucesso! O status do pedido foi atualizado.');
+              if (typeof renderVisualOrdersGrid === "function") {
+                renderVisualOrdersGrid();
+              }
+              await window.customAlert('Entrega solicitada com sucesso! O status do pedido foi atualizado para "Saiu para entrega".', 'Uber Direct');
             } catch (err) {
               console.error("Erro ao atualizar o pedido com os dados da Uber:", err);
-              alert("Entrega solicitada na Uber, mas falhou ao salvar o rastreio no pedido.");
+              await window.customAlert("Entrega solicitada na Uber, mas falhou ao salvar o rastreio no pedido.", "Atenção");
             }
           } else {
-            alert('Erro ao solicitar entrega: ' + data.error);
+            const errMsg = data?.error || data?.message || `HTTP ${response.status}`;
+            await window.customAlert('Erro ao solicitar entrega: ' + errMsg, 'Uber Direct');
           }
         } catch (error) {
           console.error("Erro:", error);
-          alert('Erro ao comunicar com o servidor.');
+          await window.customAlert('Erro ao comunicar com o servidor da Uber: ' + (error?.message || 'Verifique sua conexão ou credenciais.'), 'Uber Direct');
+        } finally {
+          delete window._uberRequestInFlight[orderId];
+          btnOriginalHtml.forEach(({ btn, html }) => {
+            if (btn && document.body.contains(btn)) {
+              btn.disabled = false;
+              btn.innerHTML = html;
+              btn.classList.remove("opacity-60", "cursor-wait");
+            }
+          });
         }
       }
 

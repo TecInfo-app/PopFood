@@ -19,22 +19,25 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
             display: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
             brand: {
-              primary: '#f97316',
-              secondary: '#22c55e',
-              danger: '#ef4444',
-              light: '#f3f4f6',
+              primary: '#b43d00',
+              hover: '#9a3412',
+              peach: '#fff1ea',
+              secondary: '#15803d',
+              danger: '#dc2626',
+              light: '#f8fafc',
             }
           }
         }
@@ -56,7 +59,7 @@
   <style>
     /* Collapsable Sidebar Styles */
     #main-sidebar {
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     #main-sidebar.collapsed {
       width: 0 !important;
@@ -75,98 +78,109 @@
     }
     /* Side navigation active state indicators */
     .menu-active {
-      background-color: #1e293b !important; /* bg-slate-800 */
-      color: #f97316 !important; /* text-brand-primary */
-      border-left: 4px solid #f97316 !important;
+      background-color: rgba(30, 41, 59, 0.92) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(180, 61, 0, 0.55) !important;
+      box-shadow: 0 0 0 1px rgba(180, 61, 0, 0.18), 0 8px 18px -6px rgba(0, 0, 0, 0.35);
+    }
+    .menu-active svg {
+      color: #fb923c !important;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
-<body class="bg-brand-light font-sans text-gray-800 min-h-screen flex flex-col">
+<body class="bg-[#f8fafc] font-sans text-slate-900 min-h-screen flex flex-col antialiased">
 
   <!-- Unauthenticated: Authentication Panels -->
-  <div id="auth-panel" class="flex-grow flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-xl w-full max-w-sm space-y-6">
-      <div class="text-center space-y-1">
-        <span class="text-4xl">🔑</span>
-        <h1 class="font-display font-bold text-xl text-gray-800 tracking-tight">PopFood Admin</h1>
-        <p class="text-xs text-gray-400">Portal restrito para gerenciamento do restaurante</p>
+  <div id="auth-panel" class="flex-grow flex items-center justify-center p-4 bg-[#f8fafc]">
+    <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-xl w-full max-w-sm space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-[#b43d00] text-white flex items-center justify-center mx-auto shadow-md shadow-orange-950/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M4 10V7a2 2 0 012-2h12a2 2 0 012 2v3M5 10v8a2 2 0 002 2h10a2 2 0 002-2v-8M9 14h6"/></svg>
+        </div>
+        <h1 class="font-display font-bold text-xl text-slate-900 tracking-tight">POPFOOD Admin</h1>
+        <p class="text-xs text-slate-500">Portal restrito para gerenciamento do restaurante</p>
       </div>
 
       <!-- VIEW: LOGIN FORM -->
       <form id="login-form" class="space-y-4">
         <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">E-mail</label>
-          <input type="email" id="login-email" required placeholder="admin@popfood.com" class="w-full text-sm p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">E-mail</label>
+          <input type="email" id="login-email" required placeholder="admin@popfood.com" class="w-full text-sm px-3.5 py-3 border border-slate-200 rounded-xl bg-slate-50/40 focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
         </div>
         <div class="space-y-1.5 relative">
           <div class="flex justify-between items-center">
-            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Senha</label>
-            <button type="button" onclick="switchAuthView('forgot')" class="text-xs text-brand-primary hover:underline font-semibold bg-transparent border-none cursor-pointer">Esqueceu a senha?</button>
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Senha</label>
+            <button type="button" onclick="switchAuthView('forgot')" class="text-xs text-[#b43d00] hover:underline font-semibold bg-transparent border-none cursor-pointer">Esqueceu a senha?</button>
           </div>
-          <input type="password" id="login-password" required placeholder="******" class="w-full text-sm p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+          <input type="password" id="login-password" required placeholder="••••••" class="w-full text-sm px-3.5 py-3 border border-slate-200 rounded-xl bg-slate-50/40 focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
         </div>
-        <button type="submit" class="w-full bg-brand-primary hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-md cursor-pointer transition-all active:scale-95 text-sm">Entrar</button>
-        <p class="text-center text-xs text-gray-400 mt-2">
-          Não possui conta? <button type="button" onclick="switchAuthView('register')" class="text-brand-primary hover:underline font-semibold bg-transparent border-none cursor-pointer">Cadastre-se</button>
+        <button type="submit" class="w-full bg-[#b43d00] hover:bg-[#9a3412] text-white font-bold py-3 rounded-xl shadow-md shadow-orange-950/15 cursor-pointer transition-all active:scale-95 text-sm">Entrar no Painel</button>
+        <p class="text-center text-xs text-slate-400 mt-2">
+          Não possui conta? <button type="button" onclick="switchAuthView('register')" class="text-[#b43d00] hover:underline font-semibold bg-transparent border-none cursor-pointer">Cadastre-se</button>
         </p>
       </form>
 
       <!-- VIEW: REGISTER FORM -->
       <form id="register-form" class="space-y-4 hidden">
         <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Código Administrativo</label>
-          <input type="password" id="register-secret" required placeholder="Código fornecido pelo administrador" class="w-full text-sm p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Código Administrativo</label>
+          <input type="password" id="register-secret" required placeholder="Código fornecido pelo administrador" class="w-full text-sm px-3.5 py-3 border border-slate-200 rounded-xl bg-slate-50/40 focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
         </div>
         <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">E-mail</label>
-          <input type="email" id="register-email" required placeholder="admin@popfood.com" class="w-full text-sm p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">E-mail</label>
+          <input type="email" id="register-email" required placeholder="admin@popfood.com" class="w-full text-sm px-3.5 py-3 border border-slate-200 rounded-xl bg-slate-50/40 focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
         </div>
         <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Senha</label>
-          <input type="password" id="register-password" required placeholder="Mínimo 6 dígitos" class="w-full text-sm p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Senha</label>
+          <input type="password" id="register-password" required placeholder="Mínimo 6 dígitos" class="w-full text-sm px-3.5 py-3 border border-slate-200 rounded-xl bg-slate-50/40 focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
         </div>
         <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Confirmar Senha</label>
-          <input type="password" id="register-confirm-password" required placeholder="Confirme sua senha" class="w-full text-sm p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Confirmar Senha</label>
+          <input type="password" id="register-confirm-password" required placeholder="Confirme sua senha" class="w-full text-sm px-3.5 py-3 border border-slate-200 rounded-xl bg-slate-50/40 focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
         </div>
-        <button type="submit" class="w-full bg-brand-secondary hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-md cursor-pointer transition-all active:scale-95 text-sm">Cadastrar</button>
-        <p class="text-center text-xs text-gray-400 mt-2">
-          Já tem uma conta? <button type="button" onclick="switchAuthView('login')" class="text-brand-primary hover:underline font-semibold bg-transparent border-none cursor-pointer">Faça Login</button>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md cursor-pointer transition-all active:scale-95 text-sm">Cadastrar Loja</button>
+        <p class="text-center text-xs text-slate-400 mt-2">
+          Já tem uma conta? <button type="button" onclick="switchAuthView('login')" class="text-[#b43d00] hover:underline font-semibold bg-transparent border-none cursor-pointer">Faça Login</button>
         </p>
       </form>
 
       <!-- VIEW: FORGOT PASSWORD FORM -->
       <form id="forgot-password-form" class="space-y-4 hidden">
-        <p class="text-xs text-gray-500 text-center mb-4">Informe seu e-mail e enviaremos um link para você redefinir sua senha.</p>
+        <p class="text-xs text-slate-500 text-center mb-4">Informe seu e-mail e enviaremos um link para você redefinir sua senha.</p>
         <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">E-mail de Recuperação</label>
-          <input type="email" id="forgot-email" required placeholder="admin@popfood.com" class="w-full text-sm p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">E-mail de Recuperação</label>
+          <input type="email" id="forgot-email" required placeholder="admin@popfood.com" class="w-full text-sm px-3.5 py-3 border border-slate-200 rounded-xl bg-slate-50/40 focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
         </div>
-        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md cursor-pointer transition-all active:scale-95 text-sm">Enviar Link de Recuperação</button>
-        <p class="text-center text-xs text-gray-400 mt-2">
-          Lembrou a senha? <button type="button" onclick="switchAuthView('login')" class="text-brand-primary hover:underline font-semibold bg-transparent border-none cursor-pointer">Faça Login</button>
+        <button type="submit" class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow-md cursor-pointer transition-all active:scale-95 text-sm">Enviar Link de Recuperação</button>
+        <p class="text-center text-xs text-slate-400 mt-2">
+          Lembrou a senha? <button type="button" onclick="switchAuthView('login')" class="text-[#b43d00] hover:underline font-semibold bg-transparent border-none cursor-pointer">Faça Login</button>
         </p>
       </form>
     </div>
   </div>
 
   <!-- Authenticated: Master Admin Dashboard -->
-  <div id="admin-dashboard" class="hidden flex-grow flex flex-col lg:flex-row min-h-screen relative bg-slate-50">
+  <div id="admin-dashboard" class="hidden flex-grow flex flex-col lg:flex-row min-h-screen relative bg-[#f8fafc]">
     
     <!-- Mobile Sidebar overlay backdrop -->
-    <div id="sidebar-overlay" onclick="window.toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/40 z-40"></div>
+    <div id="sidebar-overlay" onclick="window.toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40"></div>
 
     <!-- MAIN SIDEBAR MENU -->
-    <aside id="main-sidebar" class="bg-slate-900 text-white w-64 flex-shrink-0 fixed lg:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between transition-all duration-300">
+    <aside id="main-sidebar" class="bg-[#0f172a] text-white w-64 flex-shrink-0 fixed lg:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between transition-all duration-300 border-r border-slate-800/80">
       
       <!-- Top Branding Section -->
-      <div class="p-5 border-b border-slate-800">
+      <div class="px-5 py-5 border-b border-slate-800/80">
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="text-3xl">🍔</span>
-            <div>
-              <h2 class="font-display font-black text-sm tracking-wider text-orange-500 uppercase">PopFood</h2>
-              <p class="text-[9px] text-slate-400">Painel Administrativo</p>
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#b43d00] flex items-center justify-center shadow-md shadow-orange-950/30 shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M4 10V7a2 2 0 012-2h12a2 2 0 012 2v3M5 10v8a2 2 0 002 2h10a2 2 0 002-2v-8M9 14h6"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-display font-bold text-sm tracking-wider text-white uppercase leading-tight">POPFOOD</h2>
+              <p id="sidebar-store-subtitle" class="text-[11px] text-slate-400 truncate">Painel Administrativo</p>
             </div>
           </div>
           <!-- Close button for mobile -->
@@ -179,61 +193,61 @@
       </div>
 
       <!-- Scrollable Menu Items -->
-      <div class="flex-grow overflow-y-auto px-3.5 py-5 space-y-1.5 font-sans">
+      <div class="flex-grow overflow-y-auto px-3 py-5 space-y-1 font-sans">
         
         <!-- Link: Cardápio / Painel -->
-        <a href="index.html" id="menu-link-cardapio" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group menu-active">
-          <span class="text-base group-hover:scale-110 transition-transform">🍔</span>
+        <a href="index.html" id="menu-link-cardapio" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-300 transition-all hover:bg-slate-800/80 hover:text-white group menu-active">
+          <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-orange-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
           <span>Cardápio / Painel</span>
         </a>
 
         <!-- Link: Meus Pedidos -->
-        <a href="pedidos.html" id="menu-link-pedidos" class="flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
+        <a href="pedidos.html" id="menu-link-pedidos" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-300 transition-all hover:bg-slate-800/80 hover:text-white group">
           <div class="flex items-center gap-3">
-            <span class="text-base group-hover:scale-110 transition-transform">🛵</span>
+            <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-orange-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
             <span>Meus Pedidos</span>
           </div>
         </a>
 
         <!-- Link: Editar Perfil -->
-        <a href="perfil.html" id="menu-link-perfil" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">⚙️</span>
+        <a href="perfil.html" id="menu-link-perfil" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-300 transition-all hover:bg-slate-800/80 hover:text-white group">
+          <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-orange-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span>Editar Perfil</span>
         </a>
 
         <!-- Link: Clientes -->
-        <a href="clientes.html" id="menu-link-clientes" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">👥</span>
+        <a href="clientes.html" id="menu-link-clientes" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-300 transition-all hover:bg-slate-800/80 hover:text-white group">
+          <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-orange-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
           <span>Clientes</span>
         </a>
 
         <!-- Link: Relatórios -->
-        <a href="relatorios.html" id="menu-link-relatorios" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">📊</span>
+        <a href="relatorios.html" id="menu-link-relatorios" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-slate-300 transition-all hover:bg-slate-800/80 hover:text-white group">
+          <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-orange-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           <span>Relatórios</span>
         </a>
 
         <!-- Divider -->
-        <div class="border-t border-slate-800 my-4"></div>
+        <div class="border-t border-slate-800/80 my-4 mx-1"></div>
 
         <!-- Copiar Link Cliente Button -->
-        <button onclick="window.copyStoreLink()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-slate-350 hover:bg-slate-800 hover:text-white text-left cursor-pointer">
-          <span class="text-base">🔗</span>
+        <button onclick="window.copyStoreLink()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-400 transition-all hover:bg-slate-800/80 hover:text-white text-left cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
           <span>Copiar Link Cliente</span>
         </button>
 
         <!-- Ver Cardápio Live Link -->
-        <a id="btn-view-cardapio-sidebar" href="cliente.html" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-slate-350 hover:bg-slate-800 hover:text-white">
-          <span class="text-base">👁️</span>
+        <a id="btn-view-cardapio-sidebar" href="cliente.html" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-400 transition-all hover:bg-slate-800/80 hover:text-white">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
           <span>Ver Cardápio Live</span>
         </a>
 
       </div>
 
       <!-- Sair e logout bar at bottom -->
-      <div class="p-4 border-t border-slate-800">
-        <button onclick="window.logoutAdmin()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all bg-red-950/30 text-red-400 hover:bg-red-900/40 hover:text-white cursor-pointer" id="btn-logout-sidebar">
-          <span class="text-base">🚪</span>
+      <div class="p-3.5 border-t border-slate-800/80">
+        <button onclick="window.logoutAdmin()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all bg-red-950/35 text-red-400 hover:bg-red-900/45 hover:text-white cursor-pointer" id="btn-logout-sidebar">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           <span>Sair e Deslogar</span>
         </button>
       </div>
@@ -244,135 +258,135 @@
     <div class="flex-grow flex flex-col min-w-0">
 
       <!-- Admin Top Header Bar -->
-      <header class="bg-white border-b border-gray-200 sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
+      <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 px-4 lg:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3">
         
         <!-- Left details and menu toggle -->
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-3">
           <!-- Toggle Menu Button -->
-          <button onclick="window.toggleSidebar()" class="p-2 -ml-2 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-all cursor-pointer" title="Mostrar/Ocultar Menu Lateral">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <button onclick="window.toggleSidebar()" class="p-2 -ml-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer" title="Mostrar/Ocultar Menu Lateral">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
           </button>
-          <div class="flex items-center gap-2">
-            <span class="text-2xl hidden sm:inline">🍔</span>
-            <div>
-              <h1 class="font-display font-bold text-base text-gray-800">PopFood Manager</h1>
-              <p id="lbl-admin-email" class="text-xs text-gray-400 font-medium">admin@popfood.com</p>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+            <div class="flex items-center gap-2.5">
+              <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight">Cardápio / Painel</h1>
+              <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums">
+                <span id="lbl-categories-count-top">0</span> Categorias
+              </span>
             </div>
+            <p id="lbl-admin-email" class="text-[11px] text-slate-400 font-medium truncate max-w-[190px]">admin@popfood.com</p>
           </div>
         </div>
 
         <!-- Quick Access actions on right -->
-        <div class="flex items-center gap-2">
-          <button onclick="window.copyStoreLink()" class="text-[11px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-            <span class="hidden md:inline">Link Cliente</span>
+        <div class="flex items-center gap-2 flex-grow sm:flex-grow-0 justify-end">
+          <div class="relative w-full sm:w-56 md:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="product-search-bar" oninput="triggerProductsSearchFilter()" placeholder="Buscar por nome ou código PDV..." class="w-full text-xs py-2.5 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-full focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
+          </div>
+          <button onclick="window.copyStoreLink()" class="text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span class="hidden xl:inline">Link Cliente</span>
           </button>
-          <a id="btn-view-cardapio" href="cliente.html" target="_blank" class="text-[11px] font-bold text-brand-secondary bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-            <span class="hidden md:inline">Ver Cardápio</span>
+          <a id="btn-view-cardapio" href="cliente.html" target="_blank" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-3 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            <span class="hidden xl:inline">Ver Cardápio</span>
           </a>
+          <button onclick="toggleProductFormModal(true)" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-bold py-2.5 px-4 text-xs rounded-xl shadow-sm transition-all cursor-pointer active:scale-95 shrink-0">
+            + Novo Produto
+          </button>
         </div>
       </header>
 
       <!-- Billing Notification Banner -->
-      <div id="store-billing-notice" class="hidden bg-gradient-to-r from-red-500 to-red-600 text-white px-4 py-3 mx-4 mt-6 rounded-xl shadow-lg flex-col sm:flex-row items-center justify-between gap-3 transform transition-all cursor-pointer">
+      <div id="store-billing-notice" class="hidden bg-gradient-to-r from-red-500 to-red-600 text-white px-4 py-3 mx-4 lg:mx-7 mt-5 rounded-2xl shadow-lg flex-col sm:flex-row items-center justify-between gap-3 transform transition-all cursor-pointer">
         <div class="flex items-center gap-3">
-          <span class="text-2xl bg-white/20 p-2 rounded-lg">⚠️</span>
+          <span class="text-xl bg-white/20 p-2 rounded-xl">⚠️</span>
           <div>
             <h4 class="font-bold text-sm" id="billing-notice-title">Sua fatura vence em x dias!</h4>
             <p class="text-xs text-red-100 mt-0.5 max-w-lg" id="billing-notice-desc">Evite o bloqueio da sua loja realizando o pagamento da mensalidade via PIX.</p>
           </div>
         </div>
-        <button onclick="window.viewInvoice()" class="bg-white text-red-600 text-xs font-bold py-2 px-4 rounded-lg hover:bg-red-50 hover:scale-105 active:scale-95 transition-all shadow-sm whitespace-nowrap">
-          📄 Ver Fatura / PIX
+        <button onclick="window.viewInvoice()" class="bg-white text-red-600 text-xs font-bold py-2 px-4 rounded-xl hover:bg-red-50 active:scale-95 transition-all shadow-sm whitespace-nowrap">
+          Ver Fatura / PIX
         </button>
       </div>
 
-      <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6" id="dashboard-main-content">
+      <!-- SUB-TOOLBAR: Filters & Export/Import -->
+      <div class="max-w-7xl w-full mx-auto px-4 lg:px-7 pt-5 pb-1 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="applyCatalogFilter('all')" class="catalog-filter-btn px-4 py-1.5 rounded-full bg-[#b43d00] text-white text-xs font-bold transition-all cursor-pointer" id="filter-all">Todos</button>
+          <button onclick="applyCatalogFilter('paused')" class="catalog-filter-btn px-4 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold transition-all hover:bg-slate-50 cursor-pointer" id="filter-paused">Pausados</button>
+          <button onclick="applyCatalogFilter('lowstock')" class="catalog-filter-btn px-4 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold transition-all hover:bg-slate-50 cursor-pointer" id="filter-lowstock">Estoque Baixo</button>
+          <button onclick="applyCatalogFilter('exclusive')" class="catalog-filter-btn px-4 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold transition-all hover:bg-slate-50 cursor-pointer" id="filter-exclusive">Exclusivos</button>
+        </div>
+
+        <!-- Export / Import Buttons -->
+        <div class="flex items-center gap-2 self-end md:self-auto">
+          <button onclick="exportMenu()" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Exportar Cardápio
+          </button>
+          <button onclick="triggerImportMenuFileSelect()" class="text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Importar Cardápio
+          </button>
+          <input type="file" id="import-menu-file" accept=".json" onchange="importMenuFileLoaded(event)" class="hidden">
+        </div>
+      </div>
+
+      <main class="flex-grow max-w-7xl w-full mx-auto px-4 lg:px-7 py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" id="dashboard-main-content">
       
       <!-- COLUMN 1: CATEGORIES MANAGER BLOCK -->
-      <section class="lg:col-span-1 bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-5 h-fit text-left">
+      <section class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4 h-fit text-left">
         <div>
-          <h3 class="font-display font-bold text-md text-gray-800 flex items-center gap-1.5">
-            <span>📁 Categorias</span>
-            <span id="lbl-categories-count" class="text-xs bg-gray-100 text-gray-500 py-0.5 px-2 rounded-full font-mono">0</span>
+          <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+            <span>Categorias</span>
+            <span id="lbl-categories-count" class="text-[11px] bg-slate-100 text-slate-700 py-0.5 px-2.5 rounded-full font-mono tabular-nums font-bold">0</span>
           </h3>
-          <p class="text-[11px] text-gray-400">Monte as subdivisões do cardápio e ordene</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Monte as subdivisões do cardápio e ordene</p>
         </div>
 
         <!-- Add category forms -->
         <div class="space-y-2">
           <div class="flex gap-2 items-center">
-            <label for="new-category-image-file" class="w-10 h-10 rounded-full border-2 border-dashed border-gray-300 hover:border-brand-primary flex items-center justify-center cursor-pointer overflow-hidden shrink-0 bg-gray-50 relative group transition-all" title="Escolher Foto da Categoria">
+            <label for="new-category-image-file" class="w-10 h-10 rounded-full border-2 border-dashed border-slate-300 hover:border-[#b43d00] flex items-center justify-center cursor-pointer overflow-hidden shrink-0 bg-slate-50 relative group transition-all" title="Escolher Foto da Categoria">
               <img id="new-category-image-preview" class="w-full h-full object-cover hidden" />
-              <span id="new-category-image-icon" class="text-gray-400 group-hover:text-brand-primary text-xs">📷</span>
+              <span id="new-category-image-icon" class="text-slate-400 group-hover:text-[#b43d00]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </span>
             </label>
             <input type="file" id="new-category-image-file" accept="image/*" onchange="handleNewCategoryImageSelected(event)" class="hidden" />
 
-            <input type="text" id="new-category-name" placeholder="Ex: Bebidas, Hambúrgueres" class="flex-grow text-xs p-2.5 border border-gray-200 rounded-lg focus:border-orange-400 focus:outline-none transition-all">
-            <button onclick="createNewCategory()" class="bg-gray-800 hover:bg-gray-950 text-white font-bold py-2.5 px-3 text-xs rounded-lg transition-colors cursor-pointer shrink-0">+ Criar</button>
+            <input type="text" id="new-category-name" placeholder="Ex: Bebidas, Hambúrgueres" class="flex-grow min-w-0 text-xs px-3.5 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#b43d00] focus:outline-none transition-all">
+            <button onclick="createNewCategory()" class="bg-[#0f172a] hover:bg-slate-800 text-white font-bold py-2.5 px-4 text-xs rounded-xl transition-colors cursor-pointer shrink-0">+ Criar</button>
           </div>
-          <p class="text-[10px] text-gray-400 font-medium">💡 Clique na câmera 📷 para definir uma foto para a nova categoria.</p>
         </div>
 
         <!-- Hidden file input for changing existing category image -->
         <input type="file" id="change-category-image-file" accept="image/*" class="hidden" onchange="handleCategorySpecificImageSelected(event)" />
 
         <!-- List columns categories sorting buttons -->
-        <div id="categories-sort-list" class="space-y-2 max-h-96 overflow-y-auto">
+        <div id="categories-sort-list" class="space-y-2.5 max-h-[600px] overflow-y-auto pr-0.5">
           <!-- Filled dynamically -->
         </div>
       </section>
 
-      <!-- COLUMN 2&3: PRODUCTS MANAGER CATALOG -->
-      <section class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-6 flex flex-col h-fit text-left">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 pb-4">
-          <div>
-            <h3 class="font-display font-bold text-md text-gray-800">🍔 Produtos do Cardápio</h3>
-            <p class="text-[11px] text-gray-400">Adicione, edite ou pause itens do seu catálogo</p>
-          </div>
-          
-          <div class="flex items-center gap-2 self-end sm:self-center flex-wrap">
-            <button onclick="exportMenu()" class="text-xs font-bold text-green-700 bg-green-50 hover:bg-green-100 border border-green-150 px-3 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 active:scale-95">
-              📤 Exportar Cardápio
-            </button>
-            <button onclick="triggerImportMenuFileSelect()" class="text-xs font-bold text-gray-650 bg-gray-50 hover:bg-gray-100 border border-gray-200 px-3 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 active:scale-95">
-              📥 Importar Cardápio
-            </button>
-            <button onclick="toggleProductFormModal(true)" class="bg-brand-primary hover:bg-orange-600 text-white font-bold py-2.5 px-4 text-xs rounded-xl shadow-md transition-all cursor-pointer active:scale-95">
-              + Novo Produto
-            </button>
-            <!-- Hidden Import input field -->
-            <input type="file" id="import-menu-file" accept=".json" onchange="importMenuFileLoaded(event)" class="hidden">
-          </div>
-        </div>
-
-        <!-- Search Bar by code or title query -->
-        <div class="relative w-full">
-          <input type="text" id="product-search-bar" oninput="triggerProductsSearchFilter()" placeholder="🔍 Buscar por nome ou código PDV..." class="w-full text-xs p-3 pl-9 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
-        </div>
-        
-        <!-- Filter Menu -->
-        <div class="flex flex-wrap gap-2 text-[10px] my-2">
-          <button onclick="applyCatalogFilter('all')" class="catalog-filter-btn px-3 py-1.5 rounded-full bg-orange-100 text-brand-primary font-bold transition-all" id="filter-all">Todos</button>
-          <button onclick="applyCatalogFilter('paused')" class="catalog-filter-btn px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 font-bold transition-all hover:bg-gray-200" id="filter-paused">Pausados</button>
-          <button onclick="applyCatalogFilter('lowstock')" class="catalog-filter-btn px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 font-bold transition-all hover:bg-gray-200" id="filter-lowstock">Estoque Baixo</button>
-          <button onclick="applyCatalogFilter('exclusive')" class="catalog-filter-btn px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 font-bold transition-all hover:bg-gray-200" id="filter-exclusive">Exclusivos</button>
-        </div>
-
+      <!-- COLUMN 2: PRODUCTS MANAGER CATALOG -->
+      <section class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4 flex flex-col h-fit text-left">
         <!-- Mass Actions Toolbar -->
-        <div id="mass-actions-toolbar" class="hidden bg-orange-50 border border-orange-200 rounded-xl p-3 mb-4 flex items-center justify-between transition-all">
+        <div id="mass-actions-toolbar" class="hidden bg-[#fff1ea] border border-[#b43d00]/25 rounded-2xl p-3 flex items-center justify-between transition-all">
           <div class="flex items-center gap-3">
-            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-gray-700">
-              <input type="checkbox" id="select-all-products" onchange="toggleSelectAllProducts(this)" class="w-4 h-4 text-brand-primary rounded border-gray-300 focus:ring-brand-primary">
-              <span id="selected-products-count">0 itens selecionados</span>
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
+              <input type="checkbox" id="select-all-products" onchange="toggleSelectAllProducts(this)" class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+              <span id="selected-products-count" class="tabular-nums">0 itens selecionados</span>
             </label>
           </div>
           <div class="flex gap-2">
-             <button onclick="massActionPause()" class="text-[10px] font-bold px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors">Pausar/Ativar</button>
-             <button onclick="massActionDelete()" class="text-[10px] font-bold px-3 py-1.5 rounded-lg bg-brand-danger text-white hover:bg-red-600 transition-colors">Deletar</button>
+             <button onclick="massActionPause()" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">Pausar/Ativar</button>
+             <button onclick="massActionDelete()" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors cursor-pointer">Deletar</button>
           </div>
         </div>
 
@@ -387,13 +401,13 @@
   </div> <!-- Closing admin-dashboard -->
 
   <!-- MODAL: ADD/EDIT PRODUCT (Floating Dialog) -->
-  <div id="product-form-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
-    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col relative transform scale-95 duration-200">
-      <button onclick="toggleProductFormModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 p-2 text-sm font-bold z-10 cursor-pointer font-sans">✕</button>
+  <div id="product-form-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 flex flex-col relative transform scale-95 duration-200">
+      <button onclick="toggleProductFormModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 p-2 text-sm font-bold z-10 cursor-pointer font-sans">✕</button>
 
-      <div class="p-6 border-b border-gray-100 text-left">
-        <h2 id="product-form-title" class="font-display font-bold text-lg text-gray-800">Cadastrar Produto</h2>
-        <p class="text-xs text-gray-400 mt-1">Preencha os detalhes do produto de conveniência</p>
+      <div class="p-6 border-b border-slate-100 text-left">
+        <h2 id="product-form-title" class="font-display font-bold text-lg text-slate-900">Cadastrar Produto</h2>
+        <p class="text-xs text-slate-500 mt-1">Preencha os detalhes do produto do cardápio</p>
       </div>
 
       <!-- Main form -->
@@ -402,137 +416,139 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
-            <label class="block text-xs font-semibold text-gray-650">Nome do Produto *</label>
-            <input type="text" id="form-product-name" required placeholder="Ex: Batata Frita Supreme" class="w-full text-xs p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Nome do Produto *</label>
+            <input type="text" id="form-product-name" required placeholder="Ex: Batata Frita Supreme" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:border-[#b43d00] focus:outline-none transition-all">
           </div>
           <div class="space-y-1.5">
-            <label class="block text-xs font-semibold text-gray-650">Código PDV</label>
-            <input type="text" id="form-product-pdv" placeholder="Ex: COD-109" class="w-full text-xs p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Código PDV</label>
+            <input type="text" id="form-product-pdv" placeholder="Ex: COD-109" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:border-[#b43d00] focus:outline-none font-mono transition-all">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
-            <label class="block text-xs font-semibold text-gray-650">Preço do Produto (R$) *</label>
-            <input type="number" step="0.01" id="form-product-price" required placeholder="Ex: 24.90" class="w-full text-xs p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Preço do Produto (R$) *</label>
+            <input type="number" step="0.01" id="form-product-price" required placeholder="Ex: 24.90" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:border-[#b43d00] focus:outline-none font-mono transition-all">
           </div>
           <div class="space-y-1.5">
-            <label class="block text-xs font-semibold text-gray-650">Preço Original / De (Opcional)</label>
-            <input type="number" step="0.01" id="form-product-origprice" placeholder="Ex: 29.90" class="w-full text-xs p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Preço Original / De (Opcional)</label>
+            <input type="number" step="0.01" id="form-product-origprice" placeholder="Ex: 29.90" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:border-[#b43d00] focus:outline-none font-mono transition-all">
           </div>
         </div>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
-            <label class="block text-xs font-semibold text-gray-650">Estoque (Opcional)</label>
-            <input type="number" step="1" min="0" id="form-product-stock" placeholder="Ex: 50" class="w-full text-xs p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none transition-all">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Estoque (Opcional)</label>
+            <input type="number" step="1" min="0" id="form-product-stock" placeholder="Ex: 50" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:border-[#b43d00] focus:outline-none font-mono transition-all">
           </div>
           <div class="space-y-1.5">
-            <label class="block text-xs font-semibold text-gray-650">Categoria do Produto *</label>
-            <select id="form-product-category" required class="w-full text-xs p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none bg-white transition-all">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Categoria do Produto *</label>
+            <select id="form-product-category" required class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:border-[#b43d00] focus:outline-none bg-white transition-all">
               <option value="">Selecione a categoria...</option>
             </select>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-gray-650">Descrição do Produto</label>
-          <textarea id="form-product-desc" rows="3" placeholder="Ingredientes, porções, peso da embalagem..." class="w-full text-xs p-3 border border-gray-200 rounded-xl focus:border-orange-400 focus:outline-none placeholder:text-gray-400 transition-all resize-none"></textarea>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Descrição do Produto</label>
+          <textarea id="form-product-desc" rows="3" placeholder="Ingredientes, porções, peso da embalagem..." class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:border-[#b43d00] focus:outline-none placeholder:text-slate-400 transition-all resize-none"></textarea>
         </div>
 
         <!-- Image Uploader Converting strictly Base64 sizes -->
         <div class="space-y-2">
-          <label class="block text-xs font-semibold text-gray-650">Imagem do Produto (Máx 950KB) *</label>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Imagem do Produto (Máx 950KB) *</label>
           <div class="flex items-center gap-4">
-            <div class="w-16 h-16 rounded-xl border border-dashed border-gray-300 flex items-center justify-center overflow-hidden bg-gray-50 flex-shrink-0">
+            <div class="w-16 h-16 rounded-xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden bg-slate-50 flex-shrink-0">
               <img id="form-img-preview" src="" alt="Prv" class="w-full h-full object-cover hidden">
-              <span id="form-img-placeholder" class="text-xl text-gray-300 animate-pulse">🖼️</span>
+              <span id="form-img-placeholder" class="text-slate-300">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </span>
             </div>
             <div class="flex-grow">
-              <input type="file" id="form-product-image-file" accept="image/*" onchange="convertProductImageToBase64()" class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-brand-primary file:hover:bg-orange-100 cursor-pointer">
-              <p class="text-[9px] text-gray-400 mt-1 font-sans">Imagens de cantos quadrados (1:1) recomendadas.</p>
+              <input type="file" id="form-product-image-file" accept="image/*" onchange="convertProductImageToBase64()" class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#fff1ea] file:text-[#b43d00] hover:file:bg-orange-100 cursor-pointer">
+              <p class="text-[10px] text-slate-400 mt-1 font-sans">Imagens quadradas (1:1) recomendadas.</p>
             </div>
           </div>
         </div>
 
         <!-- Product Availability (Days & Hours) -->
-        <div class="bg-gray-50/70 rounded-xl p-4 border border-gray-150 space-y-3.5">
-          <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider block flex items-center gap-1.5 select-none">
-            ⏰ Disponibilidade do Produto
+        <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/70 space-y-3.5">
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider block flex items-center gap-1.5 select-none">
+            Disponibilidade do Produto
           </h4>
-          <p class="text-[10px] text-gray-400 font-medium leading-tight">Escolha os dias da semana e a faixa de horário em que o produto estará visível para os clientes comprar.</p>
+          <p class="text-[11px] text-slate-500 font-medium leading-tight">Escolha os dias da semana e a faixa de horário em que o produto estará visível para compra.</p>
           
           <div class="space-y-1.5">
-            <span class="block text-[10px] font-bold text-gray-650">Disponível em quais dias?</span>
+            <span class="block text-[10px] font-bold text-slate-600 uppercase">Disponível em quais dias?</span>
             <div class="flex flex-wrap gap-2 py-0.5">
-              <label class="flex items-center gap-1 text-[11px] font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-2.5 py-1 rounded-lg hover:border-orange-200 hover:bg-orange-50/10 select-none">
-                <input type="checkbox" id="avail-day-1" class="w-3.5 h-3.5 text-orange-600 rounded"> Seg
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:border-[#b43d00]/50 select-none">
+                <input type="checkbox" id="avail-day-1" class="w-3.5 h-3.5 accent-[#b43d00] rounded"> Seg
               </label>
-              <label class="flex items-center gap-1 text-[11px] font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-2.5 py-1 rounded-lg hover:border-orange-200 hover:bg-orange-50/10 select-none">
-                <input type="checkbox" id="avail-day-2" class="w-3.5 h-3.5 text-orange-600 rounded"> Ter
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:border-[#b43d00]/50 select-none">
+                <input type="checkbox" id="avail-day-2" class="w-3.5 h-3.5 accent-[#b43d00] rounded"> Ter
               </label>
-              <label class="flex items-center gap-1 text-[11px] font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-2.5 py-1 rounded-lg hover:border-orange-200 hover:bg-orange-50/10 select-none">
-                <input type="checkbox" id="avail-day-3" class="w-3.5 h-3.5 text-orange-600 rounded"> Qua
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:border-[#b43d00]/50 select-none">
+                <input type="checkbox" id="avail-day-3" class="w-3.5 h-3.5 accent-[#b43d00] rounded"> Qua
               </label>
-              <label class="flex items-center gap-1 text-[11px] font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-2.5 py-1 rounded-lg hover:border-orange-200 hover:bg-orange-50/10 select-none">
-                <input type="checkbox" id="avail-day-4" class="w-3.5 h-3.5 text-orange-600 rounded"> Qui
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:border-[#b43d00]/50 select-none">
+                <input type="checkbox" id="avail-day-4" class="w-3.5 h-3.5 accent-[#b43d00] rounded"> Qui
               </label>
-              <label class="flex items-center gap-1 text-[11px] font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-2.5 py-1 rounded-lg hover:border-orange-200 hover:bg-orange-50/10 select-none">
-                <input type="checkbox" id="avail-day-5" class="w-3.5 h-3.5 text-orange-600 rounded"> Sex
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:border-[#b43d00]/50 select-none">
+                <input type="checkbox" id="avail-day-5" class="w-3.5 h-3.5 accent-[#b43d00] rounded"> Sex
               </label>
-              <label class="flex items-center gap-1 text-[11px] font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-2.5 py-1 rounded-lg hover:border-orange-200 hover:bg-orange-50/10 select-none">
-                <input type="checkbox" id="avail-day-6" class="w-3.5 h-3.5 text-orange-600 rounded"> Sáb
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:border-[#b43d00]/50 select-none">
+                <input type="checkbox" id="avail-day-6" class="w-3.5 h-3.5 accent-[#b43d00] rounded"> Sáb
               </label>
-              <label class="flex items-center gap-1 text-[11px] font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-2.5 py-1 rounded-lg hover:border-orange-200 hover:bg-orange-50/10 select-none">
-                <input type="checkbox" id="avail-day-0" class="w-3.5 h-3.5 text-orange-600 rounded"> Dom
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:border-[#b43d00]/50 select-none">
+                <input type="checkbox" id="avail-day-0" class="w-3.5 h-3.5 accent-[#b43d00] rounded"> Dom
               </label>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3.5 pt-1">
             <div class="space-y-1">
-              <label class="block text-[10px] font-bold text-gray-650 font-sans">Hora de Início (opcional)</label>
-              <input type="time" id="avail-time-start" class="w-full text-xs p-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-orange-400">
+              <label class="block text-[10px] font-bold text-slate-600 uppercase">Hora de Início (opcional)</label>
+              <input type="time" id="avail-time-start" class="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
             </div>
             <div class="space-y-1">
-              <label class="block text-[10px] font-bold text-gray-650 font-sans">Hora de Fim (opcional)</label>
-              <input type="time" id="avail-time-end" class="w-full text-xs p-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-orange-400">
+              <label class="block text-[10px] font-bold text-slate-600 uppercase">Hora de Fim (opcional)</label>
+              <input type="time" id="avail-time-end" class="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
             </div>
           </div>
         </div>
 
         <!-- Product Sales Channels -->
-        <div class="bg-orange-50/50 rounded-xl p-3.5 border border-orange-100 space-y-2">
-          <span class="block text-xs font-bold text-gray-800 uppercase tracking-wider select-none">
-            📍 Onde este produto é vendido?
+        <div class="bg-[#fff1ea]/70 rounded-2xl p-4 border border-[#b43d00]/15 space-y-2">
+          <span class="block text-xs font-bold text-slate-800 uppercase tracking-wider select-none">
+            Onde este produto é vendido?
           </span>
-          <p class="text-[10px] text-gray-500 font-medium leading-tight">
+          <p class="text-[11px] text-slate-500 font-medium leading-tight">
             Escolha em quais cardápios/canais este item ficará visível para venda.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-            <label class="flex items-center gap-2 text-xs font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-3 py-2 rounded-xl hover:border-orange-300 select-none">
-              <input type="checkbox" id="form-channel-delivery" checked class="w-4 h-4 text-orange-600 rounded">
-              <span>🛵 Delivery</span>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-3 py-2 rounded-xl hover:border-[#b43d00]/40 select-none">
+              <input type="checkbox" id="form-channel-delivery" checked class="w-4 h-4 accent-[#b43d00] rounded">
+              <span>Delivery</span>
             </label>
-            <label class="flex items-center gap-2 text-xs font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-3 py-2 rounded-xl hover:border-orange-300 select-none">
-              <input type="checkbox" id="form-channel-totem" checked class="w-4 h-4 text-orange-600 rounded">
-              <span>📱 Balcão / Totem</span>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-3 py-2 rounded-xl hover:border-[#b43d00]/40 select-none">
+              <input type="checkbox" id="form-channel-totem" checked class="w-4 h-4 accent-[#b43d00] rounded">
+              <span>Balcão / Totem</span>
             </label>
-            <label class="flex items-center gap-2 text-xs font-semibold text-gray-750 cursor-pointer bg-white border border-gray-200 px-3 py-2 rounded-xl hover:border-orange-300 select-none">
-              <input type="checkbox" id="form-channel-mesa" checked class="w-4 h-4 text-orange-600 rounded">
-              <span>🍽️ Mesas</span>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-3 py-2 rounded-xl hover:border-[#b43d00]/40 select-none">
+              <input type="checkbox" id="form-channel-mesa" checked class="w-4 h-4 accent-[#b43d00] rounded">
+              <span>Mesas</span>
             </label>
           </div>
         </div>
 
         <div class="flex items-center gap-2 py-1 select-none">
-          <input type="checkbox" id="form-product-exclusive" class="w-4.5 h-4.5 text-orange-600 border-gray-300 rounded focus:ring-orange-500 cursor-pointer">
-          <label for="form-product-exclusive" class="text-xs font-semibold text-gray-700 cursor-pointer">Marcar como "⭐ Produto Exclusivo"</label>
+          <input type="checkbox" id="form-product-exclusive" class="w-4 h-4 accent-[#b43d00] border-slate-300 rounded cursor-pointer">
+          <label for="form-product-exclusive" class="text-xs font-semibold text-slate-700 cursor-pointer">Marcar como "Produto Exclusivo"</label>
         </div>
 
-        <div class="pt-4 flex gap-3">
-          <button type="button" onclick="toggleProductFormModal(false)" class="flex-1 border border-gray-200 py-3 rounded-xl text-xs text-gray-550 hover:bg-gray-50 font-semibold cursor-pointer">Cancelar</button>
-          <button type="submit" class="flex-1 bg-brand-primary hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-xs shadow-md transition-all cursor-pointer">Salvar</button>
+        <div class="pt-3 flex gap-3">
+          <button type="button" onclick="toggleProductFormModal(false)" class="flex-1 border border-slate-200 py-3 rounded-xl text-xs text-slate-600 hover:bg-slate-50 font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="flex-1 bg-[#b43d00] hover:bg-[#9a3412] text-white font-bold py-3 rounded-xl text-xs shadow-sm transition-all cursor-pointer">Salvar Produto</button>
         </div>
       </form>
 
@@ -540,34 +556,34 @@
   </div>
 
   <!-- MODAL: COMPLEMENTS MANAGER FOR SPECIALIZED PRODUCTS -->
-  <div id="complements-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
-    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col relative transform scale-95 duration-200">
-      <button onclick="toggleComplementsModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
+  <div id="complements-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 flex flex-col relative transform scale-95 duration-200">
+      <button onclick="toggleComplementsModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
 
-      <div class="p-6 border-b border-gray-100 text-left">
-        <h2 class="font-display font-bold text-lg text-gray-800 leading-tight block">Complementos de Qualidade</h2>
-        <p id="comp-lbl-product-name" class="text-xs text-brand-primary font-bold mt-1 uppercase">Carregando...</p>
+      <div class="p-6 border-b border-slate-100 text-left">
+        <h2 class="font-display font-bold text-lg text-slate-900 leading-tight block">Complementos do Produto</h2>
+        <p id="comp-lbl-product-name" class="text-xs text-[#b43d00] font-bold mt-1 uppercase">Carregando...</p>
       </div>
 
       <div class="p-6 space-y-6 flex-grow text-left">
         <!-- New Group Creation block -->
-        <div class="bg-orange-50/50 rounded-xl p-4 border border-orange-100 space-y-3.5">
-          <h4 class="text-xs font-bold text-orange-850 uppercase tracking-widest block">Criar Grupo Adicional</h4>
+        <div class="bg-[#fff1ea]/60 rounded-2xl p-4 border border-[#b43d00]/15 space-y-3.5">
+          <h4 class="text-xs font-bold text-[#9a3412] uppercase tracking-widest block">Criar Grupo Adicional</h4>
           
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input type="text" id="comp-new-group-name" placeholder="Nome (Ex: Escolha o queijo)" class="text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none">
-            <input type="text" id="comp-new-group-desc" placeholder="Aviso (Ex: Máximo 3 fatias)" class="text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none">
+            <input type="text" id="comp-new-group-name" placeholder="Nome (Ex: Escolha o queijo)" class="text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
+            <input type="text" id="comp-new-group-desc" placeholder="Aviso (Ex: Máximo 3 fatias)" class="text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 cursor-pointer py-1 select-none">
-              <input type="checkbox" id="comp-new-group-mand" class="w-4 h-4 text-orange-600 border-gray-300 rounded"> É Obrigatório?
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer py-1 select-none">
+              <input type="checkbox" id="comp-new-group-mand" class="w-4 h-4 accent-[#b43d00] border-slate-300 rounded"> É Obrigatório?
             </label>
-            <input type="number" id="comp-new-group-min" placeholder="Mín seleção (Ex: 1)" class="text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none font-mono">
-            <input type="number" id="comp-new-group-max" placeholder="Max seleção (Ex: 3)" class="text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none font-mono">
+            <input type="number" id="comp-new-group-min" placeholder="Mín seleção (Ex: 1)" class="text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none font-mono">
+            <input type="number" id="comp-new-group-max" placeholder="Max seleção (Ex: 3)" class="text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none font-mono">
           </div>
 
-          <button onclick="saveComplementGroup()" class="w-full bg-orange-100 hover:bg-orange-200 text-brand-primary py-2 text-xs font-bold rounded-lg transition-colors cursor-pointer">Adicionar Grupo</button>
+          <button onclick="saveComplementGroup()" class="w-full bg-[#b43d00] hover:bg-[#9a3412] text-white py-2.5 text-xs font-bold rounded-xl transition-colors cursor-pointer">Adicionar Grupo</button>
         </div>
 
         <!-- Render Current Groups List -->
@@ -579,46 +595,46 @@
   </div>
 
   <!-- MODAL: EDIT COMPLEMENT GROUP -->
-  <div id="edit-complement-group-modal" class="fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-4 hidden backdrop-blur-xs">
-    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl flex flex-col relative text-left space-y-4 transform scale-95 duration-200">
-      <button onclick="toggleEditComplementGroupModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
+  <div id="edit-complement-group-modal" class="fixed inset-0 bg-slate-900/60 z-[70] flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-slate-200 flex flex-col relative text-left space-y-4 transform scale-95 duration-200">
+      <button onclick="toggleEditComplementGroupModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
 
       <div class="space-y-1">
-        <h3 class="font-display font-bold text-base text-gray-800">⚙️ Editar Grupo de Complementos</h3>
-        <p class="text-[11px] text-gray-450 leading-normal">Edite as configurações deste grupo</p>
+        <h3 class="font-display font-bold text-base text-slate-900">Editar Grupo de Complementos</h3>
+        <p class="text-[11px] text-slate-500 leading-normal">Edite as configurações deste grupo</p>
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Nome do Grupo</label>
-          <input type="text" id="comp-edit-group-name" placeholder="Nome (Ex: Escolha o queijo)" class="w-full text-xs p-2.5 bg-stone-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-primary">
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nome do Grupo</label>
+          <input type="text" id="comp-edit-group-name" placeholder="Nome (Ex: Escolha o queijo)" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
         </div>
         <div>
-          <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Descrição/Aviso</label>
-          <input type="text" id="comp-edit-group-desc" placeholder="Aviso (Ex: Máximo 3 fatias)" class="w-full text-xs p-2.5 bg-stone-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-brand-primary">
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Descrição/Aviso</label>
+          <input type="text" id="comp-edit-group-desc" placeholder="Aviso (Ex: Máximo 3 fatias)" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
         </div>
 
-        <div class="pt-2 border-t border-gray-100">
-          <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 cursor-pointer py-1 select-none">
-            <input type="checkbox" id="comp-edit-group-mand" class="w-4 h-4 text-orange-600 border-gray-300 rounded"> É Obrigatório?
+        <div class="pt-2 border-t border-slate-100">
+          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer py-1 select-none">
+            <input type="checkbox" id="comp-edit-group-mand" class="w-4 h-4 accent-[#b43d00] border-slate-300 rounded"> É Obrigatório?
           </label>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Mín. Seleção</label>
-            <input type="number" id="comp-edit-group-min" placeholder="Mín seleção (Ex: 1)" class="w-full text-xs p-2.5 bg-stone-50 border border-gray-200 rounded-lg focus:outline-none font-mono">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Mín. Seleção</label>
+            <input type="number" id="comp-edit-group-min" placeholder="Mín seleção (Ex: 1)" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none font-mono">
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Máx. Seleção</label>
-            <input type="number" id="comp-edit-group-max" placeholder="Max seleção (Ex: 3)" class="w-full text-xs p-2.5 bg-stone-50 border border-gray-200 rounded-lg focus:outline-none font-mono">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Máx. Seleção</label>
+            <input type="number" id="comp-edit-group-max" placeholder="Max seleção (Ex: 3)" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none font-mono">
           </div>
         </div>
       </div>
 
       <div class="flex gap-3 pt-2">
-        <button onclick="toggleEditComplementGroupModal(false)" class="flex-1 border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold py-2.5 rounded-xl text-xs transition-all cursor-pointer">Cancelar</button>
-        <button onclick="saveEditComplementGroup()" class="flex-1 bg-gray-800 hover:bg-gray-950 text-white font-bold py-2.5 rounded-xl text-xs shadow-md transition-all cursor-pointer">Salvar</button>
+        <button onclick="toggleEditComplementGroupModal(false)" class="flex-1 border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold py-2.5 rounded-xl text-xs transition-all cursor-pointer">Cancelar</button>
+        <button onclick="saveEditComplementGroup()" class="flex-1 bg-[#0f172a] hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition-all cursor-pointer">Salvar</button>
       </div>
     </div>
   </div>
@@ -1344,6 +1360,9 @@ storeId: window.currentStoreId
         // --- BILLING EVALUATION ---
         if (docSnap.exists()) {
           const profileData = docSnap.data();
+          if (profileData.name && document.getElementById('sidebar-store-subtitle')) {
+            document.getElementById('sidebar-store-subtitle').textContent = profileData.name;
+          }
           const billingDay = profileData.billingDay;
           const monthlyFee = profileData.monthlyFee;
           const pixKey = profileData.pixKey;
@@ -1567,30 +1586,37 @@ storeId: window.currentStoreId
       container.innerHTML = '';
 
       (document.getElementById('lbl-categories-count') || {}).textContent = activeCategories.length;
+      (document.getElementById('lbl-categories-count-top') || {}).textContent = activeCategories.length;
 
       activeCategories.forEach((cat, idx) => {
         const item = document.createElement('div');
-        item.className = "bg-gray-50 p-2.5 rounded-xl border border-gray-100 flex items-center justify-between shadow-2xs gap-2";
-        
-        const catImgSrc = cat.image || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=100&auto=format&fit=crop&q=80";
+        item.className = "bg-white hover:bg-slate-50/70 p-2.5 rounded-2xl border border-slate-200/80 hover:border-[#b43d00]/50 flex items-center justify-between transition-all gap-2";
+
+        const thumbHtml = cat.image
+          ? `<img src="${cat.image}" class="w-10 h-10 rounded-full object-cover border border-slate-200 group-hover:opacity-80 transition-opacity" />`
+          : `<div class="w-10 h-10 rounded-full bg-[#fff1ea] text-[#b43d00] border border-[#b43d00]/15 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></div>`;
 
         item.innerHTML = `
-          <div class="flex items-center gap-2 flex-grow min-w-0">
+          <div class="flex items-center gap-2.5 flex-grow min-w-0">
             <div class="relative group cursor-pointer shrink-0" onclick="triggerCategoryImageUpload('${cat.id}')" title="Clique para alterar a foto">
-              <img src="${catImgSrc}" class="w-10 h-10 rounded-full object-cover border border-gray-200 group-hover:opacity-80 transition-opacity shadow-2xs" />
-              <div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white text-[10px]">📷</div>
+              ${thumbHtml}
+              <div class="absolute inset-0 bg-slate-900/45 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white text-[10px]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
             </div>
             <div class="flex-grow min-w-0">
-              <span class="text-xs font-bold text-gray-800 block capitalize truncate">${cat.name}</span>
-              <span class="block text-[9px] text-gray-400 font-semibold font-mono">Ordem: ${cat.order || 0}</span>
+              <span class="text-xs font-bold text-slate-900 block uppercase tracking-tight truncate">${cat.name}</span>
+              <span class="block text-[10px] text-slate-400 font-medium font-mono tabular-nums">Ordem: ${cat.order || 0}</span>
             </div>
           </div>
           <div class="flex items-center gap-1 flex-shrink-0">
-            <button onclick="triggerCategoryImageUpload('${cat.id}')" class="px-2 py-1.5 bg-white hover:bg-orange-50 text-gray-700 hover:text-brand-primary text-[10px] font-bold rounded-lg border border-gray-200 transition-colors cursor-pointer flex items-center gap-1" title="Alterar Foto">📷 Foto</button>
-            <button onclick="editCategoryNameModal('${cat.id}')" class="w-7 h-7 bg-white text-gray-650 hover:text-brand-primary text-xs font-semibold rounded-md border border-gray-100 flex items-center justify-center cursor-pointer" title="Editar Nome">✏️</button>
-            <button onclick="moveCategorySorting(${idx}, -1)" class="w-7 h-7 bg-white text-gray-650 hover:text-brand-primary text-xs font-semibold rounded-md border border-gray-100 flex items-center justify-center cursor-pointer">▲</button>
-            <button onclick="moveCategorySorting(${idx}, 1)" class="w-7 h-7 bg-white text-gray-650 hover:text-brand-primary text-xs font-semibold rounded-md border border-gray-100 flex items-center justify-center cursor-pointer">▼</button>
-            <button onclick="deleteCategoryAction('${cat.id}')" class="w-7 h-7 bg-red-100 text-brand-danger hover:bg-red-200 text-xs font-bold rounded-md flex items-center justify-center cursor-pointer">✕</button>
+            <button onclick="triggerCategoryImageUpload('${cat.id}')" class="px-2 py-1.5 bg-white hover:bg-slate-100 text-slate-700 hover:text-[#b43d00] text-[10px] font-bold rounded-lg border border-slate-200 transition-colors cursor-pointer" title="Alterar Foto">Foto</button>
+            <button onclick="editCategoryNameModal('${cat.id}')" class="w-7 h-7 bg-white text-slate-500 hover:text-[#b43d00] hover:bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer" title="Editar Nome">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button onclick="moveCategorySorting(${idx}, -1)" class="w-7 h-7 bg-white text-slate-500 hover:text-[#b43d00] hover:bg-slate-50 text-[10px] font-bold rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer" title="Subir">▲</button>
+            <button onclick="moveCategorySorting(${idx}, 1)" class="w-7 h-7 bg-white text-slate-500 hover:text-[#b43d00] hover:bg-slate-50 text-[10px] font-bold rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer" title="Descer">▼</button>
+            <button onclick="deleteCategoryAction('${cat.id}')" class="w-7 h-7 bg-red-50 text-red-500 hover:bg-red-100 text-xs font-bold rounded-lg flex items-center justify-center cursor-pointer" title="Excluir">✕</button>
           </div>
         `;
         container.appendChild(item);
@@ -1945,11 +1971,14 @@ storeId: window.currentStoreId
       
       // Update UI buttons
       document.querySelectorAll('.catalog-filter-btn').forEach(btn => {
-        btn.classList.remove('bg-orange-100', 'text-brand-primary');
-        btn.classList.add('bg-gray-100', 'text-gray-600');
+        btn.classList.remove('bg-[#b43d00]', 'text-white', 'bg-orange-100', 'text-brand-primary');
+        btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
       });
-      document.getElementById(`filter-${filterType}`).classList.add('bg-orange-100', 'text-brand-primary');
-      document.getElementById(`filter-${filterType}`).classList.remove('bg-gray-100', 'text-gray-600');
+      const activeBtn = document.getElementById(`filter-${filterType}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#b43d00]', 'text-white');
+        activeBtn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200', 'bg-gray-100', 'text-gray-600');
+      }
       
       drawProductsCatalogViewer(complementSearchQuery);
     }
@@ -2020,10 +2049,13 @@ storeId: window.currentStoreId
 
           // Header
           const catHeader = document.createElement('div');
-          catHeader.className = "flex items-center gap-2 mb-2 mt-4 sticky top-0 bg-white z-10 py-1.5 border-b border-gray-100";
+          catHeader.className = "flex items-center justify-between gap-2 mb-2.5 mt-2 first:mt-0 sticky top-0 bg-white z-10 py-2 border-b border-slate-100";
           catHeader.innerHTML = `
-            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg">${cat.name.toUpperCase()}</span>
-            <span class="text-[10px] font-bold text-gray-400">(${catProducts.length} ${catProducts.length === 1 ? 'item' : 'itens'})</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#b43d00] bg-[#fff1ea] px-2.5 py-1 rounded-lg">${cat.name.toUpperCase()}</span>
+              <span class="text-[11px] font-semibold text-slate-400 tabular-nums">(${catProducts.length} ${catProducts.length === 1 ? 'item' : 'itens'})</span>
+            </div>
+            <span class="hidden sm:inline text-[11px] text-slate-400 font-medium">Adicione, edite ou pause itens do catálogo</span>
           `;
           catSection.appendChild(catHeader);
 
@@ -2044,10 +2076,12 @@ storeId: window.currentStoreId
         catSection.className = "mb-6 space-y-2.5";
 
         const catHeader = document.createElement('div');
-        catHeader.className = "flex items-center gap-2 mb-2 mt-4 sticky top-0 bg-white z-10 py-1.5 border-b border-gray-100";
+        catHeader.className = "flex items-center justify-between gap-2 mb-2.5 mt-2 sticky top-0 bg-white z-10 py-2 border-b border-slate-100";
         catHeader.innerHTML = `
-          <span class="text-[10px] font-bold uppercase tracking-wider text-gray-650 bg-gray-100 px-2.5 py-1 rounded-lg">SEM CATEGORIA</span>
-          <span class="text-[10px] font-bold text-gray-400">(${uncategorizedProducts.length} ${uncategorizedProducts.length === 1 ? 'item' : 'itens'})</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">SEM CATEGORIA</span>
+            <span class="text-[11px] font-semibold text-slate-400 tabular-nums">(${uncategorizedProducts.length} ${uncategorizedProducts.length === 1 ? 'item' : 'itens'})</span>
+          </div>
         `;
         catSection.appendChild(catHeader);
 
@@ -2063,9 +2097,9 @@ storeId: window.currentStoreId
     // Helper to render product row
     function createProductCatalogRow(prd, categoryName) {
       const row = document.createElement('div');
-      row.className = "bg-gray-50/50 p-3.5 rounded-2xl border border-gray-150/40 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between text-left transition-all hover:bg-white hover:border-orange-200/50 shadow-2xs";
+      row.className = "bg-white p-4 rounded-2xl border border-slate-200/80 flex flex-col gap-3 text-left transition-all hover:border-[#b43d00]/45 shadow-xs";
 
-      const defaultSvg = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fed7aa'/><text x='50' y='55' font-family='sans-serif' font-size='24' fill='%23ea580c' text-anchor='middle'>🍔</text></svg>`;
+      const defaultSvg = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fff1ea'/><path d='M32 45h36M34 55h32M38 35h24a8 8 0 018 8H30a8 8 0 018-8zm-6 20h36a6 6 0 01-6 6H38a6 6 0 01-6-6z' stroke='%23b43d00' stroke-width='4' fill='none' stroke-linecap='round'/></svg>`;
       const imgPrvUrl = prd.image || defaultSvg;
 
       const ch = prd.channels || {};
@@ -2074,35 +2108,43 @@ storeId: window.currentStoreId
       const showMes = ch.mesa !== false;
 
       row.innerHTML = `
-        <div class="flex items-center gap-3.5 flex-grow pr-4 w-full sm:w-auto">
-          <label class="cursor-pointer flex items-center shrink-0 mr-1">
-             <input type="checkbox" value="${prd.id}" onchange="updateSelectedProductsCount()" class="product-selection-checkbox w-4 h-4 text-brand-primary rounded border-gray-300 focus:ring-brand-primary">
-          </label>
-          <div class="w-14 h-14 bg-orange-100 rounded-xl overflow-hidden border border-orange-200 flex items-center justify-center flex-shrink-0">
-            <img src="${imgPrvUrl}" class="w-full h-full object-cover">
-          </div>
-          <div class="space-y-0.5 flex-grow min-w-0">
-            <h4 class="font-bold text-xs text-gray-800 capitalize leading-relaxed truncate">${prd.name}</h4>
-            <p class="text-[10px] text-gray-400 font-semibold font-mono">PDV: ${prd.pdvCode || prd.id} | ${categoryName}</p>
-            <div class="flex items-center gap-2 flex-wrap">
-              <p class="text-xs font-bold text-brand-primary">R$ ${(prd.price).toFixed(2).replace('.', ',')}</p>
-              <div class="flex items-center gap-1 flex-wrap">
-                ${showDel ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-100">🛵 Delivery</span>' : ''}
-                ${showTot ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-100">📱 Balcão</span>' : ''}
-                ${showMes ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100">🍽️ Mesas</span>' : ''}
-              </div>
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0 flex-grow">
+            <label class="cursor-pointer flex items-center shrink-0">
+               <input type="checkbox" value="${prd.id}" onchange="updateSelectedProductsCount()" class="product-selection-checkbox w-4 h-4 accent-[#b43d00] rounded-full border-slate-300">
+            </label>
+            <div class="w-14 h-14 bg-[#fff1ea] rounded-xl overflow-hidden border border-slate-200/80 flex items-center justify-center flex-shrink-0">
+              <img src="${imgPrvUrl}" class="w-full h-full object-cover">
             </div>
+            <div class="space-y-0.5 flex-grow min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-bold text-sm text-slate-900 leading-snug truncate">${prd.name}</h4>
+                ${prd.paused ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70">Pausado</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 font-medium font-mono truncate">PDV: ${prd.pdvCode || prd.id} | ${categoryName.toUpperCase()}</p>
+              <p class="text-sm font-bold text-[#b43d00] font-mono tabular-nums pt-0.5">R$ ${(prd.price).toFixed(2).replace('.', ',')}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 flex-wrap justify-end shrink-0 pt-0.5">
+            ${showDel ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#fff1ea] text-[#b43d00]">Delivery</span>' : ''}
+            ${showTot ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">Balcão</span>' : ''}
+            ${showMes ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Mesas</span>' : ''}
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap w-full sm:w-auto justify-end">
-          <button onclick="moveProductSorting('${prd.id}', -1)" class="w-7 h-7 bg-white text-gray-650 hover:text-brand-primary text-xs font-semibold rounded-md border border-gray-100 flex items-center justify-center cursor-pointer" title="Mover para cima">▲</button>
-          <button onclick="moveProductSorting('${prd.id}', 1)" class="w-7 h-7 bg-white text-gray-650 hover:text-brand-primary text-xs font-semibold rounded-md border border-gray-100 flex items-center justify-center cursor-pointer" title="Mover para baixo">▼</button>
-          <button onclick="openComplementsModal('${prd.id}')" class="bg-gray-800 hover:bg-gray-950 text-white font-semibold py-2 px-3 text-[10px] rounded-lg transition-transform hover:scale-105 cursor-pointer">✏️ Complementos</button>
-          <button onclick="toggleProductPauseState('${prd.id}', ${prd.paused})" class="py-2 px-3 text-[10px] rounded-lg transition-all font-semibold cursor-pointer ${prd.paused ? 'bg-orange-100 text-brand-primary' : 'bg-gray-100 text-gray-650'} hover:scale-105">${prd.paused ? 'Retomar' : 'Pausar'}</button>
-          <button onclick="triggerProductEditionTrigger('${prd.id}')" class="bg-blue-50 text-blue-650 hover:bg-blue-100 py-2 px-3 text-[10px] font-semibold rounded-lg hover:scale-105 cursor-pointer">Editar</button>
-          <button onclick="duplicateProductAction('${prd.id}')" class="bg-green-50 text-green-650 hover:bg-green-150 py-2 px-3 text-[10px] font-semibold rounded-lg hover:scale-105 cursor-pointer" title="Duplicar Produto">📁 Duplicar</button>
-          <button onclick="deleteProductAction('${prd.id}')" class="bg-red-50 text-brand-danger hover:bg-red-100 py-2 px-3 text-[10px] font-bold rounded-lg hover:scale-105 cursor-pointer">Deletar</button>
+        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 flex-wrap">
+          <div class="flex items-center gap-1">
+            <button onclick="moveProductSorting('${prd.id}', -1)" class="w-7 h-7 bg-white text-slate-500 hover:text-[#b43d00] text-[10px] font-bold rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer transition-colors" title="Mover para cima">▲</button>
+            <button onclick="moveProductSorting('${prd.id}', 1)" class="w-7 h-7 bg-white text-slate-500 hover:text-[#b43d00] text-[10px] font-bold rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer transition-colors" title="Mover para baixo">▼</button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <button onclick="openComplementsModal('${prd.id}')" class="bg-[#0f172a] hover:bg-slate-800 text-white font-bold py-1.5 px-3 text-[11px] rounded-lg transition-all cursor-pointer">Complementos</button>
+            <button onclick="toggleProductPauseState('${prd.id}', ${prd.paused})" class="py-1.5 px-3 text-[11px] rounded-lg transition-all font-bold cursor-pointer ${prd.paused ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${prd.paused ? 'Retomar' : 'Pausar'}</button>
+            <button onclick="triggerProductEditionTrigger('${prd.id}')" class="bg-blue-50 text-blue-700 hover:bg-blue-100 py-1.5 px-3 text-[11px] font-bold rounded-lg cursor-pointer transition-colors">Editar</button>
+            <button onclick="duplicateProductAction('${prd.id}')" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 py-1.5 px-3 text-[11px] font-bold rounded-lg cursor-pointer transition-colors" title="Duplicar Produto">Duplicar</button>
+            <button onclick="deleteProductAction('${prd.id}')" class="bg-red-50 text-red-600 hover:bg-red-100 py-1.5 px-3 text-[11px] font-bold rounded-lg cursor-pointer transition-colors">Deletar</button>
+          </div>
         </div>
       `;
       return row;

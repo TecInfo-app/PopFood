@@ -63,6 +63,47 @@
     <script defer src="https://js.stripe.com/v3/"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
+      window.applyStoreThemeColor = function (hexColor, storeKey) {
+        const cleanHex = /^#[0-9a-fA-F]{6}$/.test(String(hexColor || "").trim())
+          ? String(hexColor).trim().toLowerCase()
+          : "#9a4407";
+
+        const r = parseInt(cleanHex.slice(1, 3), 16);
+        const g = parseInt(cleanHex.slice(3, 5), 16);
+        const b = parseInt(cleanHex.slice(5, 7), 16);
+
+        const darken = (c) => Math.max(0, Math.round(c * 0.82));
+        const hoverHex =
+          "#" +
+          [darken(r), darken(g), darken(b)]
+            .map((v) => v.toString(16).padStart(2, "0"))
+            .join("");
+
+        const root = document.documentElement;
+        root.style.setProperty("--brand-primary", cleanHex);
+        root.style.setProperty("--brand-primary-hover", hoverHex);
+        root.style.setProperty("--brand-primary-rgb", `${r} ${g} ${b}`);
+
+        if (storeKey) {
+          try {
+            localStorage.setItem("popfood_theme_color_" + storeKey, cleanHex);
+          } catch (e) {}
+        }
+      };
+
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const storeKey =
+          params.get("store") ||
+          localStorage.getItem("popfood_custom_store_id") ||
+          "cia-do-chopp";
+        let cachedColor = null;
+        try {
+          cachedColor = localStorage.getItem("popfood_theme_color_" + storeKey);
+        } catch (e) {}
+        window.applyStoreThemeColor(cachedColor || "#9a4407");
+      })();
+
       tailwind.config = {
         theme: {
           extend: {
@@ -72,7 +113,7 @@
             },
             colors: {
               brand: {
-                primary: "#9a4407", // Deeper brown/orange gourmet color, matching the video perfectly
+                primary: "rgb(var(--brand-primary-rgb) / <alpha-value>)",
                 secondary: "#16a34a", // Verde/Green
                 danger: "#ef4444", // Vermelho
                 light: "#faf9f6", // Stone/warm cozy white background
@@ -83,6 +124,20 @@
       };
     </script>
     <style>
+      :root {
+        --brand-primary: #9a4407;
+        --brand-primary-hover: #7d3605;
+        --brand-primary-rgb: 154 68 7;
+        --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 12%, white);
+        --brand-primary-soft-hover: color-mix(in srgb, var(--brand-primary) 20%, white);
+        --brand-primary-tint: color-mix(in srgb, var(--brand-primary) 7%, white);
+        --brand-primary-border: color-mix(in srgb, var(--brand-primary) 28%, white);
+      }
+
+      .hover\:bg-brand-hover:hover {
+        background-color: var(--brand-primary-hover) !important;
+      }
+
       /* Custom scrollbar and aesthetics */
       ::-webkit-scrollbar {
         width: 6px;
@@ -121,44 +176,53 @@
         animation: cardFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
       }
 
-      /* Custom highlight colors inside the cart modal (sacola) */
+      /* Custom dynamic highlight colors inside the cart modal (sacola & checkout) */
       #cart-modal .bg-brand-primary,
       #cart-modal .bg-rose-600 {
-        background-color: #895129 !important;
+        background-color: var(--brand-primary) !important;
       }
       #cart-modal .hover\:bg-orange-600:hover,
       #cart-modal .hover\:bg-rose-700:hover {
-        background-color: #724120 !important;
+        background-color: var(--brand-primary-hover) !important;
       }
       #cart-modal .text-brand-primary,
       #cart-modal .text-rose-600,
       #cart-modal .text-rose-500,
-      #cart-modal .text-emerald-600 {
-        color: #895129 !important;
+      #cart-modal .text-rose-700,
+      #cart-modal .text-orange-500 {
+        color: var(--brand-primary) !important;
       }
       #cart-modal .hover\:text-brand-primary:hover,
       #cart-modal .hover\:text-rose-750:hover,
       #cart-modal .hover\:text-rose-700:hover {
-        color: #724120 !important;
+        color: var(--brand-primary-hover) !important;
       }
       #cart-modal .border-brand-primary,
-      #cart-modal .border-rose-600 {
-        border-color: #895129 !important;
+      #cart-modal .border-rose-600,
+      #cart-modal .focus\:border-rose-500:focus {
+        border-color: var(--brand-primary) !important;
+      }
+      #cart-modal .border-rose-100 {
+        border-color: var(--brand-primary-border) !important;
+      }
+      #cart-modal .ring-rose-100 {
+        --tw-ring-color: var(--brand-primary-soft) !important;
       }
       #cart-modal .accent-brand-primary {
-        accent-color: #895129 !important;
+        accent-color: var(--brand-primary) !important;
       }
-      #cart-modal .bg-orange-100 {
-        background-color: #f7e6db !important; /* soft tinted version of #895129 for secondary buttons */
+      #cart-modal .bg-orange-100,
+      #cart-modal .bg-rose-100,
+      #cart-modal .bg-rose-50 {
+        background-color: var(--brand-primary-soft) !important;
       }
-      #cart-modal .hover\:bg-orange-200:hover {
-        background-color: #edd0bd !important;
+      #cart-modal .hover\:bg-orange-200:hover,
+      #cart-modal .hover\:bg-rose-100:hover {
+        background-color: var(--brand-primary-soft-hover) !important;
       }
-      #cart-modal .bg-orange-50\/50 {
-        background-color: #faf3ee !important; /* extremely light warm tone for active items */
-      }
-      #cart-modal .text-orange-500 {
-        color: #895129 !important;
+      #cart-modal .bg-orange-50\/50,
+      #cart-modal .bg-rose-50\/40 {
+        background-color: var(--brand-primary-tint) !important;
       }
 
       /* Previne zoom automático indesejado no iOS/iPhone ao focar em inputs/selects e ao dar dois toques rápidos */
@@ -350,7 +414,7 @@
         <!-- Right: Action button to open cart -->
         <button
           onclick="toggleCartModal(true)"
-          class="bg-[#803805] hover:bg-[#6c2e04] text-white font-extrabold text-xs px-5 py-3 rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center gap-1.5 cursor-pointer border-none outline-none select-none"
+          class="bg-brand-primary hover:bg-brand-hover text-white font-extrabold text-xs px-5 py-3 rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center gap-1.5 cursor-pointer border-none outline-none select-none"
         >
           <span>Ir para a sacola</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -537,7 +601,7 @@
           <!-- Add trigger -->
           <button
             onclick="addCurrentToCart()"
-            class="flex-grow bg-brand-primary text-white font-black py-4 px-6 rounded-2xl hover:bg-[#803805] hover:shadow-orange-950/15 transition-all flex justify-between items-center shadow-lg shadow-orange-950/20 cursor-pointer text-xs uppercase tracking-wider active:scale-98"
+            class="flex-grow bg-brand-primary hover:bg-brand-hover text-white font-black py-4 px-6 rounded-2xl hover:shadow-orange-950/15 transition-all flex justify-between items-center shadow-lg shadow-orange-950/20 cursor-pointer text-xs uppercase tracking-wider active:scale-98"
           >
             <span id="modal-submit-text">Adicionar</span>
             <span
@@ -581,29 +645,29 @@
       class="fixed inset-0 bg-black/60 z-50 flex justify-end hidden backdrop-blur-sm transition-all duration-300"
     >
       <div
-        class="bg-brand-light w-full max-w-lg h-full shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300"
+        class="bg-white w-full max-w-lg h-full max-h-[100dvh] overflow-hidden shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300"
       >
-        <!-- Cart Header (Redesigned like standard food app "SACOLA" header) -->
+        <!-- Cart Header -->
         <div
-          class="px-4 py-4.5 border-b border-stone-150 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-10 shadow-3xs min-h-[56px]"
+          class="px-4 py-3.5 border-b border-stone-100 flex items-center justify-between bg-white z-10 min-h-[54px] shrink-0"
         >
-          <!-- Left side: Back button -->
-          <div class="flex items-center shrink-0 min-w-[36px]">
+          <!-- Left side: Back button + Title -->
+          <div class="flex items-center gap-2 min-w-0">
             <button
               id="btn-cart-back-custom"
               onclick="handleCartHeaderBack()"
-              class="hover:bg-stone-100 p-2 rounded-full transition-colors cursor-pointer shrink-0 outline-none flex items-center justify-center select-none"
-              style="color: #000000 !important; display: flex !important;"
+              class="hover:bg-stone-100 p-1.5 -ml-1 rounded-full transition-colors cursor-pointer shrink-0 outline-none flex items-center justify-center select-none"
+              style="color: #111827 !important; display: flex !important;"
               aria-label="Voltar"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
-                stroke-width="3.2"
+                stroke-width="2.6"
                 stroke="currentColor"
-                class="w-5 h-5 text-black"
-                style="stroke: #000000 !important; color: #000000 !important;"
+                class="w-5 h-5 text-stone-900"
+                style="stroke: #111827 !important; color: #111827 !important;"
               >
                 <path
                   stroke-linecap="round"
@@ -612,30 +676,70 @@
                 />
               </svg>
             </button>
+            <h2
+              id="cart-header-title-custom"
+              class="font-display font-bold text-base text-stone-900 tracking-tight select-none truncate"
+            >
+              Seu pedido
+            </h2>
           </div>
 
-          <!-- Centered title -->
-          <h2
-            id="cart-header-title-custom"
-            class="font-display font-extrabold text-xs text-stone-850 tracking-[0.18em] uppercase text-center select-none"
-          >
-            SACOLA
-          </h2>
-
-          <!-- Right side: Clean "Limpar" action, or spacer if empty -->
-          <div class="flex items-center shrink-0 min-w-[36px] justify-end">
+          <!-- Right side: Clear Cart + Close -->
+          <div class="flex items-center gap-1.5 shrink-0 justify-end">
             <button
               id="btn-clear-cart-custom"
               onclick="clearCart()"
-              class="hidden text-xs text-rose-600 hover:text-rose-700 font-extrabold px-1 py-1.5 rounded-xl transition-all cursor-pointer select-none"
+              class="hidden text-xs text-rose-600 hover:text-rose-700 font-bold px-2 py-1 rounded-lg transition-all cursor-pointer select-none"
             >
               Limpar
+            </button>
+            <button
+              type="button"
+              onclick="toggleCartModal(false)"
+              class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition-colors cursor-pointer select-none"
+              aria-label="Fechar"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
         </div>
 
+        <!-- 4-Step Visual Progress Stepper -->
+        <div id="cart-progress-stepper" class="px-5 py-3 border-b border-stone-100 bg-white shrink-0 select-none">
+          <div class="flex items-center justify-between max-w-sm mx-auto">
+            <!-- Step 1: Sacola -->
+            <button type="button" onclick="if(window.currentCartStep > 1){ window.currentCartStep = 1; window.updateCartStepUI(); }" class="flex flex-col items-center gap-1 cursor-pointer group">
+              <span id="stepper-dot-1" class="w-6 h-6 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center transition-all">1</span>
+              <span id="stepper-lbl-1" class="text-[11px] font-bold text-rose-600 transition-colors">Sacola</span>
+            </button>
+            <div id="stepper-line-1" class="flex-1 h-[2px] bg-stone-200 mx-1.5 -mt-4 rounded-full transition-colors"></div>
+
+            <!-- Step 2: Dados -->
+            <button type="button" onclick="if(window.currentCartStep > 2){ window.currentCartStep = 2; window.updateCartStepUI(); }" class="flex flex-col items-center gap-1 cursor-pointer group">
+              <span id="stepper-dot-2" class="w-6 h-6 rounded-full bg-stone-200 text-stone-500 text-[11px] font-bold flex items-center justify-center transition-all">2</span>
+              <span id="stepper-lbl-2" class="text-[11px] font-medium text-stone-400 transition-colors">Dados</span>
+            </button>
+            <div id="stepper-line-2" class="flex-1 h-[2px] bg-stone-200 mx-1.5 -mt-4 rounded-full transition-colors"></div>
+
+            <!-- Step 3: Pagamento -->
+            <div class="flex flex-col items-center gap-1">
+              <span id="stepper-dot-3" class="w-6 h-6 rounded-full bg-stone-200 text-stone-500 text-[11px] font-bold flex items-center justify-center transition-all">3</span>
+              <span id="stepper-lbl-3" class="text-[11px] font-medium text-stone-400 transition-colors">Pagamento</span>
+            </div>
+            <div class="flex-1 h-[2px] bg-stone-200 mx-1.5 -mt-4 rounded-full"></div>
+
+            <!-- Step 4: Rastreio -->
+            <div class="flex flex-col items-center gap-1">
+              <span id="stepper-dot-4" class="w-6 h-6 rounded-full bg-stone-100 text-stone-400 text-[11px] font-bold flex items-center justify-center">4</span>
+              <span class="text-[11px] font-medium text-stone-400">Rastreio</span>
+            </div>
+          </div>
+        </div>
+
         <!-- Cart Content and Checkout Forms scrollable -->
-        <div class="flex-grow overflow-y-auto p-5 space-y-6 overflow-x-hidden">
+        <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-5 overflow-x-hidden bg-white">
           <!-- STEP 1: SACOLA -->
           <div id="cart-step-1" class="space-y-6 animate-fade-in">
             <!-- List of items inside cart -->
@@ -729,27 +833,23 @@
           <!-- STEP 2: DADOS DE ENVIO -->
           <div
             id="cart-step-2"
-            class="hidden space-y-6 bg-white border border-gray-150/70 rounded-3xl p-5 shadow-xs animate-fade-in"
+            class="hidden space-y-5 animate-fade-in pb-2"
           >
-            <div class="flex items-center gap-2 border-b border-gray-50 pb-3">
-              <div class="w-1 h-5 bg-brand-primary rounded-full"></div>
-              <h3
-                class="font-display font-extrabold text-sm text-gray-900 tracking-tight"
-              >
-                Dados de Envio & Identificação
-              </h3>
-            </div>
+            <!-- Como você quer receber? -->
+            <div class="space-y-2.5">
+              <div>
+                <h3 class="font-display font-bold text-base text-stone-900 tracking-tight">
+                  Como você quer receber?
+                </h3>
+                <span class="block text-xs font-semibold text-stone-500 mt-0.5">
+                  Tipo de pedido
+                </span>
+              </div>
 
-            <!-- Opção de Recebimento compacta e moderna -->
-            <div class="space-y-2">
-              <label
-                class="block text-[9px] font-extrabold text-stone-400 uppercase tracking-wider"
-                >Como deseja receber seu pedido?</label
-              >
               <div class="grid grid-cols-2 gap-2.5">
                 <label
                   id="option-delivery-label"
-                  class="border-2 border-brand-primary bg-orange-50/50 text-brand-primary rounded-xl py-2 px-3 flex items-center justify-center gap-2 cursor-pointer hover:border-brand-primary/84 transition-all relative shadow-3xs active:scale-[0.98]"
+                  class="border-[1.5px] border-rose-600 bg-rose-50/40 text-stone-900 rounded-2xl py-2.5 px-3 flex items-center gap-2.5 cursor-pointer hover:border-rose-500 transition-all relative active:scale-[0.98]"
                 >
                   <input
                     type="radio"
@@ -759,21 +859,20 @@
                     onchange="toggleDeliveryOption('delivery')"
                     class="hidden"
                   />
-                  <span class="text-base shrink-0 select-none">🛵</span>
+                  <span class="w-8 h-8 rounded-xl bg-white border border-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 17a2 2 0 104 0 2 2 0 10-4 0zm10 0a2 2 0 104 0 2 2 0 10-4 0zm-9-4h6l2-4h3l2 4h-2m-11 0V9a1 1 0 011-1h4" />
+                    </svg>
+                  </span>
                   <div class="flex flex-col min-w-0">
-                    <span
-                      class="text-xs font-black text-stone-880 truncate leading-none"
-                      >Receber em Casa</span
-                    >
-                    <span
-                      class="text-[8px] text-stone-400 font-medium truncate mt-0.5"
-                      >Entrega via motoboy</span
-                    >
+                    <span class="text-xs font-bold text-stone-900 truncate leading-tight">Entrega</span>
+                    <span id="checkout-delivery-time-hint" class="text-[11px] text-stone-500 font-medium truncate mt-0.5">Entrega padrão</span>
                   </div>
                 </label>
+
                 <label
                   id="option-pickup-label"
-                  class="border-2 border-stone-200 rounded-xl py-2 px-3 flex items-center justify-center gap-2 cursor-pointer hover:border-brand-primary/40 transition-all relative shadow-3xs active:scale-[0.98]"
+                  class="border-[1.5px] border-stone-200 bg-white text-stone-800 rounded-2xl py-2.5 px-3 flex items-center gap-2.5 cursor-pointer hover:border-stone-300 transition-all relative active:scale-[0.98]"
                 >
                   <input
                     type="radio"
@@ -782,313 +881,209 @@
                     onchange="toggleDeliveryOption('pickup')"
                     class="hidden"
                   />
-                  <span class="text-base shrink-0 select-none">🏪</span>
+                  <span class="w-8 h-8 rounded-xl bg-stone-50 border border-stone-200/70 text-stone-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10v9a1 1 0 001 1h12a1 1 0 001-1v-9M4 10l1.5-5h13L20 10M9 20v-6h6v6" />
+                    </svg>
+                  </span>
                   <div class="flex flex-col min-w-0">
-                    <span
-                      class="text-xs font-bold text-stone-650 truncate leading-none"
-                      >Retirar no Balcão</span
-                    >
-                    <span
-                      class="text-[8px] text-stone-400 font-medium truncate mt-0.5"
-                      >Sem custo de taxa</span
-                    >
+                    <span class="text-xs font-bold text-stone-900 truncate leading-tight">Retirar</span>
+                    <span class="text-[11px] text-stone-500 font-medium truncate mt-0.5">Grátis, na loja</span>
                   </div>
                 </label>
               </div>
             </div>
 
-            <!-- Location Auto-fill button (📍 GPS alternative) -->
-            <div id="gps-autofill-container" class="bg-stone-50 p-3 rounded-2xl border border-stone-200 flex flex-col gap-2.5 shadow-3xs select-none mt-4">
+            <!-- BANNER DADOS SALVOS (Atalho compacto para ir direto para Pagamento) -->
+            <div
+              id="saved-data-banner"
+              class="hidden bg-stone-50 border border-stone-200 rounded-2xl p-3.5 flex flex-col gap-2.5 transition-all"
+            >
               <div class="flex items-start gap-2.5">
-                <span class="text-base">📍</span>
-                <div class="flex flex-col">
-                  <span class="text-xs font-black text-stone-855">Preenchimento por GPS</span>
-                  <span class="text-[10px] text-stone-400 font-semibold leading-relaxed">Localize seu endereço atual automaticamente via GPS do seu aparelho.</span>
+                <div class="w-7 h-7 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div class="flex-grow min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="text-xs font-bold text-stone-900">Pedido Expresso</h4>
+                    <span class="bg-rose-100 text-rose-700 text-[9px] font-bold px-1.5 py-0.5 rounded-full">Dados Salvos</span>
+                  </div>
+                  <div class="text-[11px] text-stone-600 font-medium mt-1 leading-snug">
+                    <span id="saved-banner-name" class="font-bold text-stone-800">--</span> · <span id="saved-banner-phone">--</span>
+                  </div>
+                  <div id="saved-banner-addr-row" class="text-[11px] text-stone-500 mt-0.5 truncate">
+                    <span id="saved-banner-addr">--</span>
+                  </div>
                 </div>
               </div>
               <button
                 type="button"
-                id="btn-geolocation"
-                onclick="fetchUserGeolocation()"
-                class="w-full bg-[#895129] hover:bg-[#724120] text-white py-3 px-4 text-xs font-black rounded-xl transition-all cursor-pointer shadow-sm active:scale-98 flex items-center justify-center gap-2 outline-none border-none select-none"
+                id="btn-saved-banner-checkout"
+                onclick="useSavedDataAndGoToPayment()"
+                class="w-full bg-stone-900 hover:bg-black text-white font-bold py-2.5 px-3 rounded-xl text-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                <span>Confirmar Dados e Ir Para Pagamento</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                 </svg>
-                <span>MINHA LOCALIZAÇÃO</span>
               </button>
             </div>
 
-            <!-- BANNER DADOS SALVOS (Atalho para ir direto para Pagamento) -->
-            <div
-              id="saved-data-banner"
-              class="hidden bg-stone-50 border border-stone-200 rounded-2xl p-4.5 flex flex-col gap-3.5 shadow-2xs hover:shadow-xs transition-shadow duration-300"
-            >
-              <div class="flex items-start gap-3">
-                <div
-                  class="w-8 h-8 rounded-full bg-brand-primary/10 flex items-center justify-center shrink-0"
-                >
-                  <svg
-                    class="w-4.5 h-4.5 text-brand-primary"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2.5"
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    ></path>
-                  </svg>
+            <!-- BLOCO DE ENDEREÇO (Ocultado quando Retirar estiver selecionado) -->
+            <div id="delivery-address-container" class="space-y-3.5">
+              <!-- Location Auto-fill compact strip (GPS) -->
+              <div id="gps-autofill-container" class="bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200/80 flex items-center justify-between gap-2.5 select-none">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-sm shrink-0">📍</span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold text-stone-800 truncate">Usar localização atual</span>
+                    <span class="block text-[10px] text-stone-500 truncate">Preenche via GPS do aparelho</span>
+                  </div>
                 </div>
-                <div class="flex-grow">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <h4 class="text-xs font-black text-stone-800">
-                      Pedido Expresso Habilitado
-                    </h4>
-                    <span
-                      class="inline-flex items-center bg-brand-primary/10 text-brand-primary text-[8px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider"
-                    >
-                      Dados Salvos
-                    </span>
-                  </div>
-                  <p class="text-[10px] text-stone-500 leading-relaxed mt-1">
-                    Detectamos seus dados de contato e endereço salvos
-                    localmente. Economize tempo e avance diretamente para a
-                    finalização do seu pedido.
-                  </p>
+                <button
+                  type="button"
+                  id="btn-geolocation"
+                  onclick="fetchUserGeolocation()"
+                  class="bg-stone-900 hover:bg-black text-white py-2 px-3 text-[11px] font-bold rounded-lg transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 shrink-0 outline-none border-none select-none"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Localização</span>
+                </button>
+              </div>
 
-                  <div
-                    class="mt-3 bg-white border border-stone-150 rounded-xl p-3.5 space-y-2.5 shadow-3xs"
+              <!-- CEP -->
+              <div class="space-y-1">
+                <label class="block text-xs font-semibold text-stone-700">CEP</label>
+                <div class="flex gap-2">
+                  <input
+                    type="text"
+                    id="cust-cep"
+                    placeholder="00000-000"
+                    class="w-full text-sm px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 focus:outline-none transition-all font-medium text-stone-800 placeholder:text-stone-400"
+                  />
+                  <button
+                    type="button"
+                    onclick="consultCEP()"
+                    class="bg-stone-900 hover:bg-black text-white px-4 text-xs font-bold rounded-xl transition-all cursor-pointer active:scale-95 flex items-center justify-center shrink-0"
                   >
-                    <div class="flex items-start gap-2">
-                      <div
-                        class="text-[10px] text-stone-400 font-bold uppercase tracking-wider w-16 shrink-0 mt-0.5"
-                      >
-                        Cliente
-                      </div>
-                      <div
-                        class="text-xs font-extrabold text-stone-700 capitalize flex items-center gap-1.5 leading-none"
-                      >
-                        <span id="saved-banner-name">--</span>
-                        <span class="w-1 h-1 bg-stone-300 rounded-full"></span>
-                        <span
-                          class="text-[10px] font-normal text-stone-500"
-                          id="saved-banner-phone"
-                          >--</span
-                        >
-                      </div>
-                    </div>
+                    Buscar
+                  </button>
+                </div>
+                <p class="text-[11px] text-stone-400 leading-snug">
+                  Preenche o endereço automaticamente. Não sabe o CEP? Pode pular.
+                </p>
+              </div>
 
-                    <div
-                      id="saved-banner-addr-row"
-                      class="flex items-start gap-2 border-t border-stone-50 pt-2.5"
-                    >
-                      <div
-                        class="text-[10px] text-stone-400 font-bold uppercase tracking-wider w-16 shrink-0 mt-0.5"
-                      >
-                        Entrega
-                      </div>
-                      <div
-                        class="text-[11px] text-stone-600 font-medium leading-relaxed"
-                      >
-                        <span id="saved-banner-addr">--</span>
-                      </div>
-                    </div>
-                  </div>
+              <!-- Rua / Endereço + Número na mesma linha -->
+              <div class="grid grid-cols-12 gap-2.5">
+                <div class="col-span-8 space-y-1">
+                  <label class="block text-xs font-semibold text-stone-700">Rua / Endereço *</label>
+                  <input
+                    type="text"
+                    id="cust-street"
+                    placeholder="Rua / Avenida, Bairro"
+                    class="w-full text-sm px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 focus:outline-none transition-all placeholder:text-stone-400 font-medium text-stone-800"
+                  />
+                </div>
+                <div class="col-span-4 space-y-1">
+                  <label class="block text-xs font-semibold text-stone-700">Número *</label>
+                  <input
+                    type="text"
+                    id="cust-number"
+                    placeholder="Nº"
+                    class="w-full text-sm px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 focus:outline-none transition-all font-semibold text-stone-800 placeholder:text-stone-400"
+                  />
                 </div>
               </div>
 
-              <div class="flex flex-col gap-1.5 pt-0.5">
-                <button
-                  type="button"
-                  id="btn-saved-banner-checkout"
-                  onclick="useSavedDataAndGoToPayment()"
-                  class="w-full bg-brand-primary hover:bg-brand-primary/95 text-white font-extrabold py-3.5 px-4 rounded-xl text-xs active:scale-98 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer font-display"
-                >
-                  Confirmar Dados e Ir Para Pagamento
-                  <svg
-                    class="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2.5"
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    ></path>
-                  </svg>
-                </button>
-                <p class="text-[9px] text-stone-400 text-center">
-                  Ou se preferir, você pode alterar ou revisar seus dados no
-                  formulário abaixo.
-                </p>
+              <!-- Complemento + Ponto de Referência -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                  <label class="block text-xs font-semibold text-stone-700">Complemento</label>
+                  <input
+                    type="text"
+                    id="cust-comp"
+                    placeholder="Apto, bloco, casa 2..."
+                    class="w-full text-sm px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 focus:outline-none transition-all placeholder:text-stone-400 font-medium text-stone-800"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label class="block text-xs font-semibold text-stone-700">Ponto de referência</label>
+                  <input
+                    type="text"
+                    id="cust-ref"
+                    placeholder="Perto de..."
+                    class="w-full text-sm px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 focus:outline-none transition-all placeholder:text-stone-400 font-medium text-stone-800"
+                  />
+                </div>
+              </div>
+
+              <!-- Dynamic Haversine routing calculation and Rate retrieval (compacto) -->
+              <div class="bg-stone-50 border border-stone-200/80 px-3.5 py-2.5 rounded-xl space-y-1.5">
+                <div class="flex items-center justify-between gap-3 text-xs">
+                  <div class="flex items-center gap-1.5 text-stone-500 font-medium">
+                    <span>Distância:</span>
+                    <span id="delivery-calc-km" class="font-bold text-stone-800 tabular-nums">-- km</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-stone-500 font-medium">
+                    <span>Taxa:</span>
+                    <span id="delivery-calc-fee" class="font-bold text-rose-600 tabular-nums">R$ 0,00</span>
+                  </div>
+                </div>
+                <div
+                  id="delivery-failed-alert"
+                  class="text-[11px] text-rose-700 font-semibold bg-rose-50 border border-rose-200/70 p-2 rounded-lg hidden text-center leading-snug"
+                ></div>
               </div>
             </div>
 
-            <div class="space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div class="space-y-1.5">
-                  <label
-                    class="block text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                    >WhatsApp para Contato *</label
-                  >
-                  <input
-                    type="tel"
-                    id="cust-phone"
-                    oninput="checkLoyaltyEligibility()"
-                    placeholder="(11) 99999-9999"
-                    class="w-full text-xs p-3.5 bg-gray-55 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-primary focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition-all placeholder:text-gray-400 font-semibold text-gray-800"
-                  />
-                </div>
-                <div class="space-y-1.5">
-                  <label
-                    class="block text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                    >Nome Completo *</label
-                  >
-                  <input
-                    type="text"
-                    id="cust-name"
-                    placeholder="Como devemos te chamar?"
-                    class="w-full text-xs p-3.5 bg-gray-55 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-primary focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition-all placeholder:text-gray-400 font-semibold text-gray-800"
-                  />
-                </div>
+            <!-- SEUS DADOS (Sempre visível para Entrega e Retirar) -->
+            <div class="space-y-3 pt-1 border-t border-stone-100">
+              <h4 class="font-display font-bold text-base text-stone-900 tracking-tight pt-1">
+                Seus dados
+              </h4>
+
+              <div class="space-y-1">
+                <label class="block text-xs font-semibold text-stone-700">Nome *</label>
+                <input
+                  type="text"
+                  id="cust-name"
+                  placeholder="Como devemos te chamar?"
+                  class="w-full text-sm px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 focus:outline-none transition-all placeholder:text-stone-400 font-medium text-stone-800"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label class="block text-xs font-semibold text-stone-700">WhatsApp *</label>
+                <input
+                  type="tel"
+                  id="cust-phone"
+                  oninput="checkLoyaltyEligibility()"
+                  placeholder="(11) 99999-9999"
+                  class="w-full text-sm px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 focus:outline-none transition-all placeholder:text-stone-400 font-medium text-stone-800"
+                />
               </div>
 
               <!-- LOYALTY FEEDBACK NOTIFICATION CONTAINER -->
               <div
                 id="loyalty-feedback-msg"
-                class="text-[10px] p-3.5 bg-green-50/80 border border-green-100 rounded-2xl leading-relaxed text-green-700 hidden transition-all shadow-3xs"
+                class="text-[11px] p-3 bg-emerald-50/90 border border-emerald-200/70 rounded-xl leading-relaxed text-emerald-700 hidden transition-all"
               ></div>
 
-              <!-- Specific Delivery Address block -->
-              <div id="delivery-address-container" class="space-y-4 pt-1">
-
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div class="space-y-1.5">
-                    <label
-                      class="block text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                      >CEP de Entrega *</label
-                    >
-                    <div class="flex gap-2">
-                      <input
-                        type="text"
-                        id="cust-cep"
-                        placeholder="00000000"
-                        class="w-full text-xs p-3.5 bg-gray-55 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-primary focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition-all font-mono font-bold text-gray-800"
-                      />
-                      <button
-                        type="button"
-                        onclick="consultCEP()"
-                        class="bg-gray-900 hover:bg-black text-white px-4 text-xs font-bold rounded-xl transition-all cursor-pointer shadow-sm active:scale-95 flex items-center justify-center shrink-0"
-                      >
-                        Buscar
-                      </button>
-                    </div>
-                  </div>
-                  <div class="space-y-1.5">
-                    <label
-                      class="block text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                      >Endereço Completo *</label
-                    >
-                    <input
-                      type="text"
-                      id="cust-street"
-                      placeholder="Rua / Avenida, Bairro"
-                      class="w-full text-xs p-3.5 bg-gray-55 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-primary focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition-all placeholder:text-gray-400 font-semibold text-gray-850"
-                    />
-                  </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div class="space-y-1.5">
-                    <label
-                      class="block text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                      >Número *</label
-                    >
-                    <input
-                      type="text"
-                      id="cust-number"
-                      placeholder="Ex: 48A ou S/N"
-                      class="w-full text-xs p-3.5 bg-gray-55 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-primary focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition-all font-bold text-gray-850"
-                    />
-                  </div>
-                  <div class="space-y-1.5">
-                    <label
-                      class="block text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                      >Complemento (Opcional)</label
-                    >
-                    <input
-                      type="text"
-                      id="cust-comp"
-                      placeholder="Apt, Bloco, Casa 2, etc."
-                      class="w-full text-xs p-3.5 bg-gray-55 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-primary focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition-all placeholder:text-gray-400 font-semibold text-gray-800"
-                    />
-                  </div>
-                </div>
-                <div class="space-y-1.5">
-                  <label
-                    class="block text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                    >Ponto de Referência</label
-                  >
-                  <input
-                    type="text"
-                    id="cust-ref"
-                    placeholder="Próximo à padaria, mercado, etc."
-                    class="w-full text-xs p-3.5 bg-gray-55 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-primary focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition-all placeholder:text-gray-400 font-semibold text-gray-800"
-                  />
-                </div>
-              </div>
-
-              <div class="space-y-1.5">
-                <label
-                  class="block text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                  >E-mail para Receber Nota (Opcional)</label
-                >
+              <div class="space-y-1">
+                <label class="block text-xs font-semibold text-stone-700">E-mail para nota (opcional)</label>
                 <input
                   type="email"
                   id="cust-email"
                   placeholder="seuemail@exemplo.com"
-                  class="w-full text-xs p-3.5 bg-gray-55 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-primary focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition-all placeholder:text-gray-400 font-semibold text-gray-800"
+                  class="w-full text-sm px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 focus:outline-none transition-all placeholder:text-stone-400 font-medium text-stone-800"
                 />
               </div>
-            </div>
-
-            <!-- Dynamic Haversine routing calculation and Rate retrieval -->
-            <div
-              class="bg-gray-50 border border-gray-150 p-4 rounded-2xl flex flex-col gap-2.5"
-            >
-              <div class="flex items-center justify-between">
-                <span
-                  class="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                  >Distância estimada</span
-                >
-                <span
-                  id="delivery-calc-km"
-                  class="text-xs font-black text-gray-800 bg-white border border-gray-150 px-2.5 py-1 rounded-lg shadow-3xs"
-                  >-- km</span
-                >
-              </div>
-              <div class="flex items-center justify-between">
-                <span
-                  class="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider"
-                  >Taxa de entrega correspondente</span
-                >
-                <span
-                  id="delivery-calc-fee"
-                  class="text-xs font-black text-brand-primary bg-white border border-gray-150 px-2.5 py-1 rounded-lg shadow-3xs"
-                  >R$ 0,00</span
-                >
-              </div>
-              <!-- Failure warning for radius limits exceeding 10km -->
-              <div
-                id="delivery-failed-alert"
-                class="text-xs text-brand-danger font-semibold bg-red-50 border border-red-100/60 p-2.5 rounded-xl hidden text-center leading-relaxed"
-              ></div>
             </div>
           </div>
 
@@ -1298,21 +1293,21 @@
           </div>
         </div>
 
-        <!-- Footer calculations & Checkout action -->
+        <!-- Footer calculations & Checkout action (Compact & Pinned) -->
         <div
           id="cart-footer"
-          class="p-5 border-t border-stone-150 bg-white sticky bottom-0 z-10 hidden shadow-[0_-4px_24px_rgba(0,0,0,0.035)]"
+          class="shrink-0 px-4 pt-2.5 pb-3.5 border-t border-stone-200 bg-white z-20 hidden shadow-[0_-4px_18px_rgba(0,0,0,0.04)]"
         >
-          <!-- Resumo de Valores Heading -->
-          <h3 class="text-xs font-black text-stone-850 uppercase tracking-widest mb-3.5 select-none">
-            Resumo de valores
-          </h3>
+          <!-- Resumo de Valores Compacto -->
+          <div class="space-y-0.5 text-[11px] text-stone-600 mb-2.5 font-medium">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Resumo de valores</span>
+            </div>
 
-          <div class="space-y-2.5 text-xs text-stone-700 mb-5 font-semibold">
             <!-- Total dos itens -->
             <div class="flex justify-between items-center">
-              <span class="text-stone-400 font-bold">Total dos itens</span>
-              <span id="lbl-subtotal" class="font-extrabold text-stone-850 text-sm">R$ 0,00</span>
+              <span class="text-stone-500">Total dos itens</span>
+              <span id="lbl-subtotal" class="font-bold text-stone-800 tabular-nums">R$ 0,00</span>
             </div>
 
             <!-- Desconto de Cupom -->
@@ -1320,8 +1315,8 @@
               id="panel-desconto"
               class="flex justify-between items-center text-emerald-600 h-0 overflow-hidden transition-all"
             >
-              <span class="font-bold">Desconto de Cupom</span>
-              <span id="lbl-desconto" class="font-black text-sm">- R$ 0,00</span>
+              <span class="font-semibold">Desconto de Cupom</span>
+              <span id="lbl-desconto" class="font-bold tabular-nums">- R$ 0,00</span>
             </div>
 
             <!-- Desconto Fidelidade -->
@@ -1329,34 +1324,43 @@
               id="panel-desconto-fidelidade"
               class="flex justify-between items-center text-emerald-600 hidden transition-all"
             >
-              <span class="font-bold">Desconto Fidelidade Ativo</span>
-              <span id="lbl-desconto-fidelidade" class="font-black text-sm">- R$ 0,00</span>
+              <span class="font-semibold">Desconto Fidelidade</span>
+              <span id="lbl-desconto-fidelidade" class="font-bold tabular-nums">- R$ 0,00</span>
             </div>
 
             <!-- Taxa de entrega -->
             <div class="flex justify-between items-center">
-              <span class="text-stone-400 font-bold">Taxa de entrega</span>
-              <span id="lbl-taxa" class="font-extrabold text-stone-850 text-sm">R$ 0,00</span>
+              <span class="text-stone-500">Taxa de entrega</span>
+              <span id="lbl-taxa" class="font-bold text-stone-800 tabular-nums">R$ 0,00</span>
             </div>
 
-            <hr class="border-stone-100 my-2.5" />
-
             <!-- Total -->
-            <div class="flex justify-between items-center pb-1">
-              <span class="text-stone-850 font-black text-sm">Total</span>
-              <span id="lbl-total" class="text-rose-600 text-xl font-black">R$ 0,00</span>
+            <div class="flex justify-between items-center border-t border-stone-100 pt-1 mt-1">
+              <span class="text-stone-900 font-bold text-xs">Total</span>
+              <span id="lbl-total" class="text-rose-600 text-base font-extrabold tabular-nums">R$ 0,00</span>
             </div>
           </div>
 
-          <!-- Checkout active CTA button -->
-          <button
-            onclick="goToNextCartStep()"
-            id="btn-submit-checkout"
-            class="w-full bg-rose-600 text-white font-black py-4 rounded-xl hover:bg-rose-700 transition-all text-xs uppercase tracking-wider flex items-center justify-between px-5 shadow-lg shadow-rose-950/20 active:scale-98 cursor-pointer select-none"
-          >
-            <span>Continuar</span>
-            <span id="btn-submit-total" class="bg-black/15 px-3 py-1 rounded-lg text-[10px] font-black tracking-normal">R$ 0,00</span>
-          </button>
+          <!-- Checkout Action Buttons -->
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              id="btn-footer-back"
+              onclick="goToPreviousCartStep()"
+              class="hidden bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-3.5 px-5 rounded-xl text-xs transition-all cursor-pointer shrink-0 select-none active:scale-[0.98]"
+            >
+              Voltar
+            </button>
+
+            <button
+              onclick="goToNextCartStep()"
+              id="btn-submit-checkout"
+              class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 rounded-xl transition-all text-xs flex items-center justify-between px-4 shadow-sm active:scale-[0.98] cursor-pointer select-none"
+            >
+              <span>Continuar</span>
+              <span id="btn-submit-total" class="bg-black/15 px-2.5 py-0.5 rounded-lg text-[11px] font-bold tracking-normal tabular-nums">R$ 0,00</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -2647,20 +2651,12 @@
           if (addrContainer) addrContainer.classList.add("hidden");
           if (gpsContainer) gpsContainer.classList.add("hidden");
           if (labelPickup) {
-            labelPickup.classList.add(
-              "border-brand-primary",
-              "bg-orange-50/50",
-              "text-brand-primary",
-            );
-            labelPickup.classList.remove("border-gray-200");
+            labelPickup.classList.add("border-rose-600", "bg-rose-50/40", "text-stone-900");
+            labelPickup.classList.remove("border-stone-200", "bg-white", "text-stone-800");
           }
           if (labelDelivery) {
-            labelDelivery.classList.add("border-gray-200");
-            labelDelivery.classList.remove(
-              "border-brand-primary",
-              "bg-orange-50/50",
-              "text-brand-primary",
-            );
+            labelDelivery.classList.add("border-stone-200", "bg-white", "text-stone-800");
+            labelDelivery.classList.remove("border-rose-600", "bg-rose-50/40", "text-stone-900");
           }
           
           // Re-enable buttons for pickup
@@ -2668,16 +2664,15 @@
           if (btn) {
             btn.disabled = false;
             btn.classList.remove("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
-            btn.classList.add("bg-brand-primary", "hover:bg-orange-600");
-            btn.textContent = "Continuar para Pagamento";
+            btn.classList.add("bg-rose-600", "hover:bg-rose-700");
           }
           const bannerBtn = document.getElementById("btn-saved-banner-checkout");
           if (bannerBtn) {
             bannerBtn.disabled = false;
             bannerBtn.classList.remove("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
-            bannerBtn.classList.add("bg-brand-primary", "hover:bg-brand-primary/95");
-            bannerBtn.innerHTML = `Confirmar Dados e Ir Para Pagamento
-              <svg class="w-4 h-4 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            bannerBtn.classList.add("bg-stone-900", "hover:bg-black");
+            bannerBtn.innerHTML = `<span>Confirmar Dados e Ir Para Pagamento</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
               </svg>`;
           }
@@ -2688,20 +2683,12 @@
           if (addrContainer) addrContainer.classList.remove("hidden");
           if (gpsContainer) gpsContainer.classList.remove("hidden");
           if (labelDelivery) {
-            labelDelivery.classList.add(
-              "border-brand-primary",
-              "bg-orange-50/50",
-              "text-brand-primary",
-            );
-            labelDelivery.classList.remove("border-gray-200");
+            labelDelivery.classList.add("border-rose-600", "bg-rose-50/40", "text-stone-900");
+            labelDelivery.classList.remove("border-stone-200", "bg-white", "text-stone-800");
           }
           if (labelPickup) {
-            labelPickup.classList.add("border-gray-200");
-            labelPickup.classList.remove(
-              "border-brand-primary",
-              "bg-orange-50/50",
-              "text-brand-primary",
-            );
+            labelPickup.classList.add("border-stone-200", "bg-white", "text-stone-800");
+            labelPickup.classList.remove("border-rose-600", "bg-rose-50/40", "text-stone-900");
           }
           
           // Re-calculate distance and fee for delivery
@@ -3504,6 +3491,10 @@
           return;
         }
 
+        if (typeof window.applyStoreThemeColor === "function") {
+          window.applyStoreThemeColor(restaurantProfile.themeColor || "#9a4407", window.currentStoreId);
+        }
+
         document.title = `${restaurantProfile.name} - PopFood Delivery`;
         const hName = document.getElementById("header-restaurant-name");
         if (hName) hName.textContent = restaurantProfile.name;
@@ -3669,6 +3660,10 @@
                 `;
                 return;
               }
+              if (typeof window.applyStoreThemeColor === "function") {
+                window.applyStoreThemeColor(restaurantProfile.themeColor || "#9a4407", window.currentStoreId);
+              }
+
               document.title = `${restaurantProfile.name} - PopFood Delivery`;
 
               if (restaurantProfile.stripePublicKey && !stripe && typeof Stripe === "function") {
@@ -5761,6 +5756,7 @@
         const titleSpan = document.getElementById("cart-header-title-custom");
         const clearBtn = document.getElementById("btn-clear-cart-custom");
         const backBtn = document.getElementById("btn-cart-back-custom");
+        const footerBackBtn = document.getElementById("btn-footer-back");
         const submitBtn = document.getElementById("btn-submit-checkout");
 
         step1.classList.add("hidden");
@@ -5772,9 +5768,39 @@
           backBtn.style.setProperty("display", "flex", "important");
         }
 
+        // Update 4-step stepper bar
+        const activeStep = window.currentCartStep || 1;
+        for (let s = 1; s <= 3; s++) {
+          const dot = document.getElementById(`stepper-dot-${s}`);
+          const lbl = document.getElementById(`stepper-lbl-${s}`);
+          if (!dot || !lbl) continue;
+          if (s < activeStep) {
+            dot.className = "w-6 h-6 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center transition-all";
+            dot.textContent = "✓";
+            lbl.className = "text-[11px] font-semibold text-stone-700 transition-colors";
+          } else if (s === activeStep) {
+            dot.className = "w-6 h-6 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center ring-4 ring-rose-100 transition-all";
+            dot.textContent = String(s);
+            lbl.className = "text-[11px] font-bold text-rose-600 transition-colors";
+          } else {
+            dot.className = "w-6 h-6 rounded-full bg-stone-200 text-stone-500 text-[11px] font-bold flex items-center justify-center transition-all";
+            dot.textContent = String(s);
+            lbl.className = "text-[11px] font-medium text-stone-400 transition-colors";
+          }
+        }
+        const line1 = document.getElementById("stepper-line-1");
+        const line2 = document.getElementById("stepper-line-2");
+        if (line1) line1.className = `flex-1 h-[2px] mx-1.5 -mt-4 rounded-full transition-colors ${activeStep >= 2 ? "bg-rose-600" : "bg-stone-200"}`;
+        if (line2) line2.className = `flex-1 h-[2px] mx-1.5 -mt-4 rounded-full transition-colors ${activeStep >= 3 ? "bg-rose-600" : "bg-stone-200"}`;
+
+        if (footerBackBtn) {
+          if (activeStep > 1) footerBackBtn.classList.remove("hidden");
+          else footerBackBtn.classList.add("hidden");
+        }
+
         if (window.currentCartStep === 1) {
           step1.classList.remove("hidden");
-          if (titleSpan) titleSpan.textContent = "SACOLA";
+          if (titleSpan) titleSpan.textContent = "Seu pedido";
           if (clearBtn) {
             if (shoppingCart.length > 0) {
               clearBtn.classList.remove("hidden");
@@ -5787,10 +5813,25 @@
           }
         } else if (window.currentCartStep === 2) {
           if (step2) step2.classList.remove("hidden");
-          if (titleSpan) titleSpan.textContent = "ENTREGA";
+          if (titleSpan) titleSpan.textContent = "Seu pedido";
           if (clearBtn) clearBtn.classList.add("hidden");
           if (submitBtn) {
             submitBtn.onclick = goToNextCartStep;
+          }
+
+          // Update dynamic delivery time hint from store profile if available
+          const timeHintEl = document.getElementById("checkout-delivery-time-hint");
+          if (timeHintEl && typeof restaurantProfile !== "undefined" && restaurantProfile) {
+            if (restaurantProfile.deliveryDuration) {
+              timeHintEl.textContent = restaurantProfile.deliveryDuration;
+            } else if (restaurantProfile.deliveryTimes) {
+              const vals = Object.values(restaurantProfile.deliveryTimes).map(Number).filter((n) => !isNaN(n) && n > 0);
+              if (vals.length > 0) {
+                const minT = Math.min(...vals);
+                const maxT = Math.max(...vals);
+                timeHintEl.textContent = minT === maxT ? `${minT} min` : `${minT}–${maxT} min`;
+              }
+            }
           }
 
           // Populate/sync checkout fields from localStorage to ensure everything is perfectly loaded
@@ -5817,7 +5858,7 @@
           }
         } else if (window.currentCartStep === 3) {
           if (step3) step3.classList.remove("hidden");
-          if (titleSpan) titleSpan.textContent = "PAGAMENTO";
+          if (titleSpan) titleSpan.textContent = "Pagamento";
           if (clearBtn) clearBtn.classList.add("hidden");
           if (submitBtn) {
             submitBtn.onclick = openPaymentModal;
@@ -6105,6 +6146,31 @@
           0,
         );
 
+        const ceilings = Object.keys(restaurantProfile?.deliveryRates || {})
+          .map(Number)
+          .sort((a, b) => a - b);
+        const maxRadius = ceilings.length > 0 ? ceilings[ceilings.length - 1] : 10.0;
+        const isOutOfDeliveryArea =
+          selectedDeliveryOption === "delivery" &&
+          typeof calculatedDistance !== "undefined" &&
+          calculatedDistance !== null &&
+          calculatedDistance > maxRadius;
+
+        if (window.currentCartStep === 2 && isOutOfDeliveryArea) {
+          submitBtn.disabled = true;
+          submitBtn.classList.add(
+            "bg-gray-300",
+            "cursor-not-allowed",
+            "hover:bg-gray-300",
+          );
+          submitBtn.classList.remove("bg-rose-600", "hover:bg-rose-700");
+          submitBtn.innerHTML = `
+            <span>Área de entrega indisponível</span>
+            <span class="bg-black/15 px-2.5 py-0.5 rounded-lg text-[11px] font-bold tracking-normal tabular-nums">${totalText}</span>
+          `;
+          return;
+        }
+
         // Reset state button to fully active default styles
         submitBtn.disabled = false;
         submitBtn.classList.remove(
@@ -6112,37 +6178,22 @@
           "cursor-not-allowed",
           "hover:bg-gray-300",
         );
-        submitBtn.classList.add("bg-brand-primary", "hover:bg-orange-600");
+        submitBtn.classList.add("bg-rose-600", "hover:bg-rose-700");
 
         if (window.currentCartStep === 1) {
           submitBtn.innerHTML = `
             <span>Continuar</span>
-            <span class="bg-black/15 px-3 py-1 rounded-lg text-[10px] font-black tracking-normal">${totalText} • ${totalQty} ${totalQty === 1 ? 'item' : 'itens'}</span>
+            <span class="bg-black/15 px-2.5 py-0.5 rounded-lg text-[11px] font-bold tracking-normal tabular-nums">${totalText} • ${totalQty} ${totalQty === 1 ? 'item' : 'itens'}</span>
           `;
         } else if (window.currentCartStep === 2) {
-          // Disable only if delivery option is active and calculated distance is out of delivery area
-          if (selectedDeliveryOption === "delivery" && typeof calculatedDistance !== "undefined" && calculatedDistance !== null && calculatedDistance > 10.0) {
-            submitBtn.disabled = true;
-            submitBtn.classList.add(
-              "bg-gray-300",
-              "cursor-not-allowed",
-              "hover:bg-gray-300",
-            );
-            submitBtn.classList.remove("bg-brand-primary", "hover:bg-orange-600");
-            submitBtn.innerHTML = `
-              <span>Área de entrega indisponível</span>
-              <span class="bg-black/15 px-3 py-1 rounded-lg text-[10px] font-black tracking-normal">${totalText}</span>
-            `;
-          } else {
-            submitBtn.innerHTML = `
-              <span>Confirmar Entrega</span>
-              <span class="bg-black/15 px-3 py-1 rounded-lg text-[10px] font-black tracking-normal">${totalText}</span>
-            `;
-          }
+          submitBtn.innerHTML = `
+            <span>Ir para pagamento</span>
+            <span class="bg-black/15 px-2.5 py-0.5 rounded-lg text-[11px] font-bold tracking-normal tabular-nums">${totalText}</span>
+          `;
         } else if (window.currentCartStep === 3) {
           submitBtn.innerHTML = `
-            <span>Finalizar Pedido</span>
-            <span class="bg-black/15 px-3 py-1 rounded-lg text-[10px] font-black tracking-normal">${totalText}</span>
+            <span>Finalizar pedido</span>
+            <span class="bg-black/15 px-2.5 py-0.5 rounded-lg text-[11px] font-bold tracking-normal tabular-nums">${totalText}</span>
           `;
         }
       }
@@ -6809,16 +6860,15 @@
             "cursor-not-allowed",
             "hover:bg-gray-300",
           );
-          btn.classList.add("bg-brand-primary", "hover:bg-orange-600");
-          btn.textContent = "Continuar para Pagamento";
+          btn.classList.add("bg-rose-600", "hover:bg-rose-700");
           
           const bannerBtn = document.getElementById("btn-saved-banner-checkout");
           if (bannerBtn) {
             bannerBtn.disabled = false;
             bannerBtn.classList.remove("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
-            bannerBtn.classList.add("bg-brand-primary", "hover:bg-brand-primary/95");
-            bannerBtn.innerHTML = `Confirmar Dados e Ir Para Pagamento
-              <svg class="w-4 h-4 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            bannerBtn.classList.add("bg-stone-900", "hover:bg-black");
+            bannerBtn.innerHTML = `<span>Confirmar Dados e Ir Para Pagamento</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
               </svg>`;
           }
@@ -6918,14 +6968,13 @@
                 "cursor-not-allowed",
                 "hover:bg-gray-300",
               );
-              btn.classList.remove("bg-brand-primary", "hover:bg-orange-600");
-              btn.textContent = "Área de entrega indisponível";
+              btn.classList.remove("bg-rose-600", "hover:bg-rose-700");
               
               const bannerBtn = document.getElementById("btn-saved-banner-checkout");
               if (bannerBtn) {
                 bannerBtn.disabled = true;
                 bannerBtn.classList.add("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
-                bannerBtn.classList.remove("bg-brand-primary", "hover:bg-brand-primary/95");
+                bannerBtn.classList.remove("bg-stone-900", "hover:bg-black");
                 bannerBtn.textContent = "Área de entrega indisponível";
               }
             } else {
@@ -6936,16 +6985,15 @@
                 "cursor-not-allowed",
                 "hover:bg-gray-300",
               );
-              btn.classList.add("bg-brand-primary", "hover:bg-orange-600");
-              btn.textContent = "Continuar para Pagamento";
+              btn.classList.add("bg-rose-600", "hover:bg-rose-700");
               
               const bannerBtn = document.getElementById("btn-saved-banner-checkout");
               if (bannerBtn) {
                 bannerBtn.disabled = false;
                 bannerBtn.classList.remove("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
-                bannerBtn.classList.add("bg-brand-primary", "hover:bg-brand-primary/95");
-                bannerBtn.innerHTML = `Confirmar Dados e Ir Para Pagamento
-                  <svg class="w-4 h-4 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                bannerBtn.classList.add("bg-stone-900", "hover:bg-black");
+                bannerBtn.innerHTML = `<span>Confirmar Dados e Ir Para Pagamento</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                   </svg>`;
               }
@@ -7015,8 +7063,7 @@
               "cursor-not-allowed",
               "hover:bg-gray-300",
             );
-            btn.classList.add("bg-brand-primary", "hover:bg-orange-600");
-            btn.textContent = "Continuar para Pagamento";
+            btn.classList.add("bg-rose-600", "hover:bg-rose-700");
 
             localStorage.setItem("popfood_cust_distance", calculatedDistance);
             localStorage.setItem(
@@ -7735,7 +7782,7 @@
                 </div>
               </div>
 
-              <button onclick="submitProfileLogin()" class="w-full mt-4 bg-brand-primary hover:bg-[#803805] text-white font-extrabold py-3.5 rounded-xl shadow-md transition-all active:scale-98 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer outline-none border-none">
+              <button onclick="submitProfileLogin()" class="w-full mt-4 bg-brand-primary hover:bg-brand-hover text-white font-extrabold py-3.5 rounded-xl shadow-md transition-all active:scale-98 text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer outline-none border-none">
                 <span>Acessar Meu Perfil</span>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
               </button>
@@ -8345,6 +8392,9 @@
         (document.getElementById("lbl-total") || {}).textContent =
           `R$ ${total.toFixed(2).replace(".", ",")}`;
         updateFloatingCartBar();
+        if (typeof refreshSubmitBtnWidget === "function") {
+          refreshSubmitBtnWidget();
+        }
       }
 
       // Modal Confirmation layout and validation
@@ -9441,19 +9491,19 @@
 
         <div class="text-left space-y-4 bg-stone-50 p-4 rounded-2xl border border-stone-200/60">
           <div class="flex gap-3 items-start">
-            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#895129]/10 text-[#895129] font-black text-xs flex items-center justify-center">1</span>
+            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-primary/10 text-brand-primary font-black text-xs flex items-center justify-center">1</span>
             <p class="text-xs font-semibold text-gray-700 leading-relaxed">
               No navegador **Safari**, toque no botão de **Compartilhar** <span class="inline-flex items-center justify-center p-1 bg-white border border-gray-200 rounded shadow-3xs"><svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg></span> na barra inferior do celular.
             </p>
           </div>
           <div class="flex gap-3 items-start">
-            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#895129]/10 text-[#895129] font-black text-xs flex items-center justify-center">2</span>
+            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-primary/10 text-brand-primary font-black text-xs flex items-center justify-center">2</span>
             <p class="text-xs font-semibold text-gray-700 leading-relaxed">
               Role o menu de opções para baixo e selecione **"Adicionar à Tela de Início"** <span class="inline-flex items-center justify-center p-1 bg-white border border-gray-200 rounded shadow-3xs"><span class="text-gray-700 text-[10px] font-bold">➕</span></span>.
             </p>
           </div>
           <div class="flex gap-3 items-start">
-            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#895129]/10 text-[#895129] font-black text-xs flex items-center justify-center">3</span>
+            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-brand-primary/10 text-brand-primary font-black text-xs flex items-center justify-center">3</span>
             <p class="text-xs font-semibold text-gray-700 leading-relaxed">
               Toque em **"Adicionar"** no canto superior direito para confirmar a instalação.
             </p>
@@ -9462,7 +9512,7 @@
 
         <button
           onclick="toggleIosInstallModal(false)"
-          class="w-full bg-[#895129] hover:bg-[#724120] text-white font-black py-3 rounded-xl text-xs transition-all cursor-pointer shadow-md active:scale-98 uppercase tracking-wider"
+          class="w-full bg-brand-primary hover:bg-brand-hover text-white font-black py-3 rounded-xl text-xs transition-all cursor-pointer shadow-md active:scale-98 uppercase tracking-wider"
         >
           Entendi
         </button>

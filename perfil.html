@@ -31,7 +31,7 @@ window.copyStoreLink = function() {
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jsrsasign/10.9.0/jsrsasign-all-min.js"></script>
   <script>
@@ -39,15 +39,18 @@ window.copyStoreLink = function() {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Outfit', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['Outfit', '"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
             brand: {
-              primary: '#f97316',
-              secondary: '#22c55e',
-              danger: '#ef4444',
-              light: '#f3f4f6',
+              primary: '#b43d00',
+              hover: '#9a3412',
+              peach: '#fff1ea',
+              secondary: '#15803d',
+              danger: '#dc2626',
+              light: '#f8fafc',
             }
           }
         }
@@ -57,7 +60,7 @@ window.copyStoreLink = function() {
   <style>
     /* Collapsable Sidebar Styles */
     #main-sidebar {
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     #main-sidebar.collapsed {
       width: 0 !important;
@@ -74,256 +77,240 @@ window.copyStoreLink = function() {
         transform: translateX(0) !important;
       }
     }
-    /* Side navigation active state indicators */
     .menu-active {
-      background-color: #1e293b !important; /* bg-slate-800 */
-      color: #f97316 !important; /* text-brand-primary */
-      border-left: 4px solid #f97316 !important;
+      background: linear-gradient(90deg, rgba(180, 61, 0, 0.16) 0%, rgba(30, 41, 59, 0.72) 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(180, 61, 0, 0.55) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
+    .menu-active svg {
+      color: #fb923c !important;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-brand-light font-sans text-gray-800 min-h-screen flex flex-col">
+<body class="bg-[#f8fafc] font-sans text-slate-900 min-h-screen flex flex-col antialiased selection:bg-[#fff1ea] selection:text-[#b43d00]">
 
   <!-- Authenticated Layout container -->
-  <div class="flex-grow flex flex-col lg:flex-row min-h-screen relative bg-slate-50">
+  <div class="flex-grow flex flex-col lg:flex-row min-h-screen relative bg-[#f8fafc]">
     
     <!-- Mobile Sidebar overlay backdrop -->
-    <div id="sidebar-overlay" onclick="window.toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/40 z-40"></div>
+    <div id="sidebar-overlay" onclick="window.toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] z-40"></div>
 
     <!-- MAIN SIDEBAR MENU -->
-    <aside id="main-sidebar" class="bg-slate-900 text-white w-64 flex-shrink-0 fixed lg:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between transition-all duration-300">
+    <aside id="main-sidebar" class="bg-[#0f172a] text-slate-300 w-[236px] flex-shrink-0 fixed lg:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between transition-all duration-300 border-r border-slate-800/80">
       
       <!-- Top Branding Section -->
-      <div class="p-5 border-b border-slate-800">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="text-3xl">🍔</span>
-            <div>
-              <h2 class="font-display font-black text-sm tracking-wide text-orange-500 uppercase">PopFood</h2>
-              <p class="text-[9px] text-slate-400">Painel Administrativo</p>
+      <div class="px-5 pt-5 pb-4 border-b border-slate-800/80">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#b43d00] flex items-center justify-center text-white shadow-sm shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14a1 1 0 011 1v3H4V7a1 1 0 011-1zm0 4v8a2 2 0 002 2h10a2 2 0 002-2v-8M9 14h6"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-display font-bold text-sm tracking-tight text-white uppercase leading-tight">PopFood</h2>
+              <p id="sidebar-store-subtitle" class="text-[11px] text-slate-400 truncate mt-0.5">Painel Administrativo</p>
             </div>
           </div>
-          <!-- Close button for mobile -->
           <button onclick="window.toggleSidebar(false)" class="lg:hidden p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
       </div>
 
       <!-- Scrollable Menu Items -->
-      <div class="flex-grow overflow-y-auto px-3.5 py-5 space-y-1.5 font-sans">
-        
-        <!-- Link: Cardápio / Painel -->
-        <a href="index.html" id="menu-link-cardapio" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">🍔</span>
+      <div class="flex-grow overflow-y-auto px-3 py-4 space-y-1 font-sans">
+        <a href="index.html" id="menu-link-cardapio" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v7a3 3 0 003 3h1v8m4-18v18m6-18v6a3 3 0 01-3 3h0v9"/></svg>
           <span>Cardápio / Painel</span>
         </a>
 
-        <!-- Link: Meus Pedidos -->
-        <a href="pedidos.html" id="menu-link-pedidos" class="flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
+        <a href="pedidos.html" id="menu-link-pedidos" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group">
           <div class="flex items-center gap-3">
-            <span class="text-base group-hover:scale-110 transition-transform">🛵</span>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
             <span>Meus Pedidos</span>
           </div>
         </a>
 
-        <!-- Link: Editar Perfil -->
-        <a href="perfil.html" id="menu-link-perfil" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group menu-active">
-          <span class="text-base group-hover:scale-110 transition-transform">⚙️</span>
+        <a href="perfil.html" id="menu-link-perfil" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group menu-active">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span>Editar Perfil</span>
         </a>
 
-        <!-- Link: Clientes -->
-        <a href="clientes.html" id="menu-link-clientes" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">👥</span>
+        <a href="clientes.html" id="menu-link-clientes" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
           <span>Clientes</span>
         </a>
 
-        <!-- Link: Relatórios -->
-        <a href="relatorios.html" id="menu-link-relatorios" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">📊</span>
+        <a href="relatorios.html" id="menu-link-relatorios" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           <span>Relatórios</span>
         </a>
 
-        <!-- Divider -->
-        <div class="border-t border-slate-800 my-4"></div>
+        <div class="border-t border-slate-800/80 my-4"></div>
 
-        <!-- Copiar Link Cliente Button -->
-        <button onclick="window.copyStoreLink()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-slate-355 hover:bg-slate-800 hover:text-white text-left cursor-pointer">
-          <span class="text-base">🔗</span>
+        <button onclick="window.copyStoreLink()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white text-left cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
           <span>Copiar Link Cliente</span>
         </button>
 
-        <!-- Ver Cardápio Live Link -->
-        <a id="btn-view-cardapio-sidebar" href="cliente.html" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-slate-355 hover:bg-slate-800 hover:text-white">
-          <span class="text-base">👁️</span>
+        <a id="btn-view-cardapio-sidebar" href="cliente.html" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
           <span>Ver Cardápio Live</span>
         </a>
-
       </div>
 
-      <!-- Sair e logout bar at bottom -->
-      <div class="p-4 border-t border-slate-800">
-        <button onclick="window.logoutAdmin()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all bg-red-950/30 text-red-400 hover:bg-red-900/40 hover:text-white cursor-pointer" id="btn-logout-sidebar">
-          <span class="text-base">🚪</span>
+      <div class="p-3.5 border-t border-slate-800/80">
+        <button onclick="window.logoutAdmin()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all bg-red-950/30 text-red-400 hover:bg-red-900/40 hover:text-white cursor-pointer" id="btn-logout-sidebar">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           <span>Sair e Deslogar</span>
         </button>
       </div>
-
     </aside>
 
     <!-- CONTENT WRAPPER FOR SIDEBAR LAYOUT -->
     <div class="flex-grow flex flex-col min-w-0">
 
       <!-- Admin Top Header Bar -->
-      <header class="bg-white border-b border-gray-200 sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
-        
-        <!-- Left details and menu toggle -->
-        <div class="flex items-center gap-2.5">
-          <!-- Toggle Menu Button -->
-          <button onclick="window.toggleSidebar()" class="p-2 -ml-2 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-all cursor-pointer" title="Mostrar/Ocultar Menu Lateral">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
+      <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 px-4 lg:px-7 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="window.toggleSidebar()" class="p-2 -ml-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer" title="Mostrar/Ocultar Menu Lateral">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <div class="flex items-center gap-3">
-            <span class="text-2xl hidden sm:inline">⚙️</span>
-            <div>
-              <h1 class="font-display font-bold text-base text-gray-800 leading-none">Configurações Gerais</h1>
-              <p class="text-xs text-gray-400 mt-1 leading-none font-medium">Perfil da loja, taxas de entrega e cupons de desconto</p>
-            </div>
+          <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 hidden sm:flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-lg text-slate-900 leading-tight">Configurações Gerais</h1>
+            <p id="perfil-header-subtitle" class="text-xs text-slate-500 mt-0.5 leading-none font-medium">Perfil da loja, taxas de entrega, pagamentos e autoatendimento</p>
           </div>
         </div>
 
-        <!-- Quick actions -->
         <div class="flex items-center gap-2">
-          <button onclick="window.copyStoreLink()" class="text-[11px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-            <span class="hidden md:inline font-bold">Copiar Link</span>
+          <button onclick="window.copyStoreLink()" class="text-xs font-semibold text-[#026aa7] bg-[#e0f2fe]/80 hover:bg-[#bae6fd] px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span class="hidden md:inline">Copiar Link</span>
           </button>
         </div>
       </header>
 
-      <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 flex flex-col md:flex-row gap-8">
+      <main class="flex-grow max-w-[1360px] w-full mx-auto px-4 lg:px-7 py-6 flex flex-col md:flex-row gap-6 items-start">
     
     <!-- SIDEBAR MENU SELECTOR -->
-    <aside class="w-full md:w-80 flex-shrink-0">
-      <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-4 sticky top-6 space-y-2">
-        <div class="px-3 py-2 mb-4">
-          <h2 class="font-display font-black text-xs text-brand-primary uppercase tracking-wider">Painel Administrativo</h2>
-          <p class="text-[9px] text-gray-400 mt-0.5">Gerencie seu estabelecimento</p>
+    <aside class="w-full md:w-[272px] flex-shrink-0">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3 sticky top-20 space-y-1">
+        <div class="px-3 pt-1.5 pb-2.5">
+          <h2 class="font-display font-bold text-[11px] text-[#b43d00] uppercase tracking-wider">Painel Administrativo</h2>
         </div>
         
-        <button type="button" onclick="switchTab('cadastro')" id="menu-btn-cadastro" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">🏪</span>
-            <div>
-              <p class="font-bold text-gray-850">Dados Cadastrais</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Perfil, logo e contato</p>
+        <button type="button" onclick="switchTab('cadastro')" id="menu-btn-cadastro" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14a1 1 0 011 1v3H4V7a1 1 0 011-1zm0 4v8a2 2 0 002 2h10a2 2 0 002-2v-8"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Dados Cadastrais</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Perfil, logo e contato</p>
             </div>
           </div>
-          <span class="font-bold">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('banners')" id="menu-btn-banners" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">📢</span>
-            <div>
-              <p class="font-bold text-gray-850">Aparência do Cardápio</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Banners e Exibição</p>
+        <button type="button" onclick="switchTab('banners')" id="menu-btn-banners" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Aparência do Cardápio</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Banners e exibição</p>
             </div>
           </div>
-          <span class="font-bold">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('taxa-entrega')" id="menu-btn-taxa-entrega" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">🛵</span>
-            <div>
-              <p class="font-bold text-gray-850">Taxas e Coordenadas</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Distância e valores por KM</p>
+        <button type="button" onclick="switchTab('taxa-entrega')" id="menu-btn-taxa-entrega" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Taxas e Coordenadas</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Distância e valores por KM</p>
             </div>
           </div>
-          <span class="font-bold">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('cupons')" id="menu-btn-cupons" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">🏷️</span>
-            <div>
-              <p class="font-bold text-gray-850">Cupons e Fidelidade</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Fidelização e descontos</p>
+        <button type="button" onclick="switchTab('cupons')" id="menu-btn-cupons" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Cupons e Fidelidade</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Descontos automáticos</p>
             </div>
           </div>
-          <span class="font-bold">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('pagamentos')" id="menu-btn-pagamentos" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">💳</span>
-            <div>
-              <p class="font-bold text-gray-850">Formas de Pagamento</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Online e Na Entrega</p>
+        <button type="button" onclick="switchTab('pagamentos')" id="menu-btn-pagamentos" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Formas de Pagamento</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Online (PIX/Cartão) e entrega</p>
             </div>
           </div>
-          <span class="font-bold">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('assinatura')" id="menu-btn-assinatura" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-green-50/40">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">💰</span>
-            <div>
-              <p class="font-bold text-gray-850">Fatura / Mensalidade</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Data de pagamento e PIX</p>
+        <button type="button" onclick="switchTab('assinatura')" id="menu-btn-assinatura" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Fatura / Mensalidade</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Data de pagamento e PIX</p>
             </div>
           </div>
-          <span class="font-bold text-green-500">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('motoboy')" id="menu-btn-motoboy" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-amber-50/40">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">🛵</span>
-            <div>
-              <p class="font-bold text-slate-800">Portal do Motoboy</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Link e instruções de entregas</p>
+        <button type="button" onclick="switchTab('motoboy')" id="menu-btn-motoboy" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Portal do Motoboy</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Link e instruções de rotas</p>
             </div>
           </div>
-          <span class="font-bold text-amber-500">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('notificacoes')" id="menu-btn-notificacoes" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-orange-50/40">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">🔔</span>
-            <div>
-              <p class="font-bold text-slate-800">Notificações Push</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Campanhas, cupons e promoções</p>
+        <button type="button" onclick="switchTab('notificacoes')" id="menu-btn-notificacoes" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Notificações Push</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Campanhas e promoções</p>
             </div>
           </div>
-          <span class="font-bold text-orange-500">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('whatsapp')" id="menu-btn-whatsapp" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-emerald-50/40">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">🤖</span>
-            <div>
-              <p class="font-bold text-slate-800">WhatsApp Bot</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Atendimento Automático</p>
+        <button type="button" onclick="switchTab('whatsapp')" id="menu-btn-whatsapp" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">WhatsApp Bot</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Atendimento automático</p>
             </div>
           </div>
-          <span class="font-bold text-emerald-500">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
 
-        <button type="button" onclick="switchTab('rapido')" id="menu-btn-rapido" class="w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-purple-50/40">
-          <div class="flex items-center gap-3">
-            <span class="text-lg">📱</span>
-            <div>
-              <p class="font-bold text-slate-800">Autoatendimento Touch</p>
-              <p class="text-[9px] text-gray-400 mt-0.5 font-medium">Totem, QR Codes e Mesas</p>
+        <button type="button" onclick="switchTab('rapido')" id="menu-btn-rapido" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800 truncate">Autoatendimento Touch</p>
+              <p class="text-[11px] text-slate-400 font-normal truncate">Totem, QR Codes e mesas</p>
             </div>
           </div>
-          <span class="font-bold text-purple-500">➔</span>
+          <span class="text-slate-400 text-xs">›</span>
         </button>
       </div>
     </aside>
@@ -332,63 +319,79 @@ window.copyStoreLink = function() {
     <div class="flex-grow min-h-[500px]">
       
       <!-- TAB: DADOS CADASTRAIS (Cadastro + Logo) -->
-      <div id="tab-cadastro" class="space-y-6 hidden">
+      <div id="tab-cadastro" class="space-y-5 hidden">
         <!-- LOGO UPLOADER BOX -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
-          <div>
-            <h3 class="font-display font-bold text-sm text-gray-800">🖼️ Logomarca da Loja</h3>
-            <p class="text-[10px] text-gray-400">Exibido no cabeçalho do cardápio e comandos</p>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Logomarca da Loja</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Exibida no cabeçalho do cardápio digital e nas comandas</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="document.getElementById('logo-file-input').click()" class="bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold py-2 px-3.5 rounded-xl border border-slate-200 transition-colors cursor-pointer">Escolher logo</button>
+              <button type="button" onclick="removeRestaurantLogo()" class="text-xs text-red-600 font-semibold hover:underline cursor-pointer">Remover</button>
+            </div>
           </div>
 
-          <div class="flex flex-col items-center gap-4.5 bg-gray-50 py-5 rounded-xl border border-dotted border-gray-300">
-            <div class="w-24 h-24 rounded-full bg-orange-100 border border-orange-200 overflow-hidden flex items-center justify-center relative shadow-sm group">
+          <input type="file" id="logo-file-input" accept="image/*" onchange="convertLogoToBase64()" class="hidden">
+          <div class="flex items-center gap-4 bg-slate-50/70 px-5 py-4 rounded-xl border border-dashed border-slate-200">
+            <div class="w-16 h-16 rounded-full bg-[#fff1ea] border border-[#fed7c3] overflow-hidden flex items-center justify-center relative shrink-0">
               <img id="logo-preview-img" src="" alt="Logo" class="w-full h-full object-cover hidden">
-              <span id="logo-placeholder" class="text-3xl text-orange-400">🍔</span>
+              <span id="logo-placeholder" class="text-[#b43d00]">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14a1 1 0 011 1v3H4V7a1 1 0 011-1zm0 4v8a2 2 0 002 2h10a2 2 0 002-2v-8"/></svg>
+              </span>
             </div>
-
-            <div class="text-center space-y-1.5 w-full px-4">
-              <input type="file" id="logo-file-input" accept="image/*" onchange="convertLogoToBase64()" class="hidden">
-              <button onclick="document.getElementById('logo-file-input').click()" class="bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold py-1.5 px-3 rounded-lg border border-gray-250 cursor-pointer">Escolher logo</button>
-              <button onclick="removeRestaurantLogo()" class="text-[10px] text-brand-danger font-medium block mx-auto hover:underline cursor-pointer">Deletar logomarca</button>
-              <p class="text-[9px] text-gray-400">Limite de tamanho: 950KB</p>
+            <div class="min-w-0">
+              <p id="logo-store-display-name" class="text-sm font-bold text-slate-900 truncate">Logomarca da Loja</p>
+              <p class="text-xs text-slate-500 mt-0.5">Formato recomendado: PNG ou JPG até 950 KB</p>
             </div>
           </div>
         </div>
 
         <!-- STORE IDENTIFIERS CARD -->
-        <form id="profile-meta-form" class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
+        <form id="profile-meta-form" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5">
           <div>
-            <h3 class="font-display font-bold text-sm text-gray-800">📝 Dados Cadastrais</h3>
-            <p class="text-[10px] text-gray-400 font-medium">Configure as informações gerais do estabelecimento</p>
+            <h3 class="font-display font-bold text-base text-slate-900">Dados Cadastrais</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Configure endereço, horário de funcionamento e pedido mínimo</p>
           </div>
 
-          <div class="space-y-3">
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold text-gray-500 uppercase">Nome Fantasia *</label>
-              <input type="text" id="store-name" required placeholder="Como sua loja é conhecida" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
+          <div class="space-y-4">
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Nome Fantasia *</label>
+              <input type="text" id="store-name" required placeholder="Como sua loja é conhecida" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white">
             </div>
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold text-gray-500 uppercase">Descrição da Loja</label>
-              <input type="text" id="store-desc" placeholder="Ex: Hambúrgueres artesanais na brasa" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Descrição da Loja</label>
+              <input type="text" id="store-desc" placeholder="Ex: Hambúrgueres artesanais na brasa" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white">
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold text-gray-500 uppercase">WhatsApp de Contato *</label>
-                <input type="tel" id="store-phone" required placeholder="DDD + Número" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">WhatsApp de Contato *</label>
+                <input type="tel" id="store-phone" required placeholder="DDD + Número" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white tabular-nums">
               </div>
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold text-gray-400 uppercase">CEP da Loja</label>
-                <input type="text" id="store-cep" placeholder="00000000" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">CEP da Loja</label>
+                <input type="text" id="store-cep" placeholder="00000-000" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white tabular-nums">
               </div>
             </div>
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold text-gray-500 uppercase">Endereço Completo *</label>
-              <input type="text" id="store-address" required placeholder="Rua, Número, Bairro, Cidade" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Endereço Completo *</label>
+              <input type="text" id="store-address" required placeholder="Rua, Número, Bairro, Cidade" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white">
             </div>
 
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold text-gray-500 uppercase">Valor Mínimo do Pedido (R$)</label>
-              <input type="number" step="0.01" min="0" id="store-min-order-value" placeholder="0.00 (Opcional)" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pedido Mínimo (R$)</label>
+                <input type="number" step="0.01" min="0" id="store-min-order-value" placeholder="0.00 (Opcional)" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white tabular-nums">
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Horário Abertura</label>
+                <input type="time" id="store-open" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white tabular-nums">
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Horário Fechamento</label>
+                <input type="time" id="store-close" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white tabular-nums">
+              </div>
             </div>
             
             <!-- Legacy Payment Integration Config (Hidden and Cleared) -->
@@ -397,221 +400,292 @@ window.copyStoreLink = function() {
             <input type="hidden" id="stripe-public-key" value="">
             <input type="hidden" id="stripe-secret-key" value="">
 
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold text-gray-500 uppercase">Horário Abertura</label>
-                <input type="time" id="store-open" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
-              </div>
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold text-gray-500 uppercase">Horário Fechamento</label>
-                <input type="time" id="store-close" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
-              </div>
-            </div>
-
-            <div class="space-y-2 mt-4">
-              <label class="block text-[10px] font-bold text-gray-500 uppercase">Dias de Funcionamento</label>
+            <div class="space-y-2 pt-1">
+              <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Dias de Funcionamento</label>
               <div class="flex flex-wrap gap-2">
-                <label class="flex items-center gap-1 text-[11px] font-medium text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-lg border border-gray-200 cursor-pointer hover:bg-stone-100 transition-colors">
-                  <input type="checkbox" name="op-day" value="1" class="w-3.5 h-3.5 text-brand-primary rounded border-gray-300"> Segunda
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <input type="checkbox" name="op-day" value="1" class="w-3.5 h-3.5 accent-[#b43d00] rounded border-slate-300"> Segunda
                 </label>
-                <label class="flex items-center gap-1 text-[11px] font-medium text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-lg border border-gray-200 cursor-pointer hover:bg-stone-100 transition-colors">
-                  <input type="checkbox" name="op-day" value="2" class="w-3.5 h-3.5 text-brand-primary rounded border-gray-300"> Terça
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <input type="checkbox" name="op-day" value="2" class="w-3.5 h-3.5 accent-[#b43d00] rounded border-slate-300"> Terça
                 </label>
-                <label class="flex items-center gap-1 text-[11px] font-medium text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-lg border border-gray-200 cursor-pointer hover:bg-stone-100 transition-colors">
-                  <input type="checkbox" name="op-day" value="3" class="w-3.5 h-3.5 text-brand-primary rounded border-gray-300"> Quarta
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <input type="checkbox" name="op-day" value="3" class="w-3.5 h-3.5 accent-[#b43d00] rounded border-slate-300"> Quarta
                 </label>
-                <label class="flex items-center gap-1 text-[11px] font-medium text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-lg border border-gray-200 cursor-pointer hover:bg-stone-100 transition-colors">
-                  <input type="checkbox" name="op-day" value="4" class="w-3.5 h-3.5 text-brand-primary rounded border-gray-300"> Quinta
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <input type="checkbox" name="op-day" value="4" class="w-3.5 h-3.5 accent-[#b43d00] rounded border-slate-300"> Quinta
                 </label>
-                <label class="flex items-center gap-1 text-[11px] font-medium text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-lg border border-gray-200 cursor-pointer hover:bg-stone-100 transition-colors">
-                  <input type="checkbox" name="op-day" value="5" class="w-3.5 h-3.5 text-brand-primary rounded border-gray-300"> Sexta
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <input type="checkbox" name="op-day" value="5" class="w-3.5 h-3.5 accent-[#b43d00] rounded border-slate-300"> Sexta
                 </label>
-                <label class="flex items-center gap-1 text-[11px] font-medium text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-lg border border-gray-200 cursor-pointer hover:bg-stone-100 transition-colors">
-                  <input type="checkbox" name="op-day" value="6" class="w-3.5 h-3.5 text-brand-primary rounded border-gray-300"> Sábado
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <input type="checkbox" name="op-day" value="6" class="w-3.5 h-3.5 accent-[#b43d00] rounded border-slate-300"> Sábado
                 </label>
-                <label class="flex items-center gap-1 text-[11px] font-medium text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-lg border border-gray-200 cursor-pointer hover:bg-stone-100 transition-colors">
-                  <input type="checkbox" name="op-day" value="0" class="w-3.5 h-3.5 text-brand-primary rounded border-gray-300"> Domingo
+                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors">
+                  <input type="checkbox" name="op-day" value="0" class="w-3.5 h-3.5 accent-[#b43d00] rounded border-slate-300"> Domingo
                 </label>
               </div>
             </div>
           </div>
 
-          <button type="submit" id="save-profile-btn" class="w-full bg-brand-primary hover:bg-orange-600 text-white font-bold py-3 text-xs rounded-xl shadow-md transition-transform hover:scale-101 cursor-pointer">Salvar Perfil</button>
+          <div class="flex justify-end pt-1">
+            <button type="submit" id="save-profile-btn" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2.5 px-6 text-xs rounded-xl shadow-xs transition-colors cursor-pointer">Salvar Perfil</button>
+          </div>
         </form>
       </div>
 
       <!-- TAB: APARÊNCIA E BANNERS -->
-      <div id="tab-banners" class="space-y-6 hidden">
+      <div id="tab-banners" class="space-y-5 hidden">
         <!-- EXIBIÇÃO DO CARDÁPIO BOX -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5">
           <div>
-            <h3 class="font-display font-bold text-sm text-gray-800">📱 Exibição do Cardápio</h3>
-            <p class="text-[10px] text-gray-400">Configure como os produtos aparecem para o cliente</p>
+            <h3 class="font-display font-bold text-base text-slate-900">Exibição do Cardápio</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Configure como os produtos aparecem para o cliente</p>
           </div>
 
           <div class="space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-4">
               <div>
-                <p class="text-xs font-bold text-gray-800">Mostrar Produtos em Destaque</p>
-                <p class="text-[10px] text-gray-500">Exibe uma seção especial no topo do cardápio</p>
+                <p class="text-sm font-semibold text-slate-800">Mostrar Produtos em Destaque</p>
+                <p class="text-xs text-slate-500 mt-0.5">Exibe uma seção especial no topo do cardápio</p>
               </div>
-              <label class="relative inline-flex items-center cursor-pointer">
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
                 <input type="checkbox" id="profile-destaques-ativo" class="sr-only peer" onchange="toggleDestaquesOptions()">
-                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
+                <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#15803d]"></div>
               </label>
             </div>
 
-            <div id="destaques-options-row" class="pl-4 border-l-2 border-gray-100 hidden space-y-2">
-              <label class="block text-[10px] font-bold text-gray-700 uppercase tracking-wide">O que exibir nos destaques?</label>
-              <div class="flex gap-4">
+            <div id="destaques-options-row" class="pl-4 border-l-2 border-slate-200 hidden space-y-2">
+              <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">O que exibir nos destaques?</label>
+              <div class="flex flex-wrap gap-4">
                 <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" name="profile-destaques-tipo" value="mais_pedidos" class="text-brand-primary focus:ring-brand-primary" checked>
-                  <span class="text-xs text-gray-700 font-medium">Os Mais Pedidos (Top 5)</span>
+                  <input type="radio" name="profile-destaques-tipo" value="mais_pedidos" class="accent-[#b43d00]" checked>
+                  <span class="text-xs text-slate-700 font-medium">Os Mais Pedidos (Top 5)</span>
                 </label>
                 <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" name="profile-destaques-tipo" value="promocionais" class="text-brand-primary focus:ring-brand-primary">
-                  <span class="text-xs text-gray-700 font-medium">Maior Desconto (Top 5)</span>
+                  <input type="radio" name="profile-destaques-tipo" value="promocionais" class="accent-[#b43d00]">
+                  <span class="text-xs text-slate-700 font-medium">Maior Desconto (Top 5)</span>
                 </label>
               </div>
             </div>
 
-            <hr class="border-gray-100">
+            <hr class="border-slate-100">
 
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-4">
               <div>
-                <p class="text-xs font-bold text-gray-800">Mostrar Produtos Indisponíveis</p>
-                <p class="text-[10px] text-gray-500">Se desativado, eles somem completamente do cardápio</p>
+                <p class="text-sm font-semibold text-slate-800">Mostrar Produtos Indisponíveis</p>
+                <p class="text-xs text-slate-500 mt-0.5">Se desativado, eles somem completamente do cardápio</p>
               </div>
-              <label class="relative inline-flex items-center cursor-pointer">
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
                 <input type="checkbox" id="profile-mostrar-indisponiveis" class="sr-only peer" checked>
-                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
+                <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#15803d]"></div>
               </label>
             </div>
             
-            <button type="button" onclick="saveCardapioConfig()" class="w-full bg-brand-primary hover:bg-orange-600 text-white font-bold py-2.5 text-xs rounded-xl shadow-md transition-transform hover:scale-101 cursor-pointer mt-2">Salvar Exibição</button>
+            <hr class="border-slate-100">
+
+            <!-- COR DOS BOTÕES DO CARDÁPIO -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">Cor dos Botões do Cardápio</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Define a cor principal dos botões, destaques e checkout para o cliente</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="window.setThemeColorSelection('#9a4407')"
+                  class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                >
+                  Restaurar padrão
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2" id="theme-color-presets">
+                <button type="button" data-theme-preset="#9a4407" onclick="window.setThemeColorSelection('#9a4407')" class="theme-preset-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-all">
+                  <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:#9a4407"></span>
+                  <span>Marrom</span>
+                </button>
+                <button type="button" data-theme-preset="#dc2626" onclick="window.setThemeColorSelection('#dc2626')" class="theme-preset-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-all">
+                  <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:#dc2626"></span>
+                  <span>Vermelho</span>
+                </button>
+                <button type="button" data-theme-preset="#e11d48" onclick="window.setThemeColorSelection('#e11d48')" class="theme-preset-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-all">
+                  <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:#e11d48"></span>
+                  <span>Rosa</span>
+                </button>
+                <button type="button" data-theme-preset="#ea580c" onclick="window.setThemeColorSelection('#ea580c')" class="theme-preset-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-all">
+                  <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:#ea580c"></span>
+                  <span>Laranja</span>
+                </button>
+                <button type="button" data-theme-preset="#15803d" onclick="window.setThemeColorSelection('#15803d')" class="theme-preset-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-all">
+                  <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:#15803d"></span>
+                  <span>Verde</span>
+                </button>
+                <button type="button" data-theme-preset="#0284c7" onclick="window.setThemeColorSelection('#0284c7')" class="theme-preset-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-all">
+                  <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:#0284c7"></span>
+                  <span>Azul</span>
+                </button>
+                <button type="button" data-theme-preset="#7c3aed" onclick="window.setThemeColorSelection('#7c3aed')" class="theme-preset-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-all">
+                  <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:#7c3aed"></span>
+                  <span>Roxo</span>
+                </button>
+                <button type="button" data-theme-preset="#1e293b" onclick="window.setThemeColorSelection('#1e293b')" class="theme-preset-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition-all">
+                  <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:#1e293b"></span>
+                  <span>Preto</span>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="color"
+                    id="profile-theme-color-picker"
+                    value="#9a4407"
+                    oninput="window.setThemeColorSelection(this.value)"
+                    class="w-9 h-9 rounded-lg border border-slate-200 bg-white p-0.5 cursor-pointer"
+                  />
+                  <div>
+                    <span class="block text-xs font-semibold text-slate-700">Outra cor personalizada</span>
+                    <span id="profile-theme-color-hex" class="block text-[11px] font-mono text-slate-500 uppercase">#9A4407</span>
+                  </div>
+                </label>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-medium text-slate-400">Prévia:</span>
+                  <span
+                    id="profile-theme-color-preview"
+                    class="px-4 py-2 rounded-xl text-white text-xs font-bold shadow-xs select-none"
+                    style="background-color: #9a4407;"
+                  >
+                    Ir para pagamento
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button type="button" id="btn-save-cardapio-config" onclick="saveCardapioConfig()" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2.5 px-5 text-xs rounded-xl shadow-xs transition-colors cursor-pointer">Salvar Exibição</button>
+            </div>
           </div>
         </div>
 
         <!-- BANNERS BOX -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
-          <div>
-            <h3 class="font-display font-bold text-sm text-gray-800">📢 Banners Promocionais (Máx 3)</h3>
-            <p class="text-[10px] text-gray-400">Banners com proporção 16:9 rotacionados no storefront</p>
-          </div>
-
-          <div class="space-y-4">
-            <!-- Banners list -->
-            <div id="banners-scannable-list" class="space-y-3">
-              <!-- Populated dynamically -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Banners Promocionais (Máx 3)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Banners com proporção 16:9 rotacionados no topo da loja</p>
             </div>
-
-            <!-- Add trigger input -->
             <div id="banner-uploader-row">
               <input type="file" id="banner-file-input" accept="image/*" onchange="convertBannerToBase64AndAdd()" class="hidden">
-              <button onclick="document.getElementById('banner-file-input').click()" class="w-full bg-orange-100 hover:bg-orange-200 text-brand-primary font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5">+ Adicionar Banner</button>
+              <button type="button" onclick="document.getElementById('banner-file-input').click()" class="bg-[#fff1ea] hover:bg-[#fed7c3] text-[#b43d00] font-semibold py-2 px-4 rounded-xl text-xs transition-colors cursor-pointer flex items-center gap-1.5 border border-[#fed7c3]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>+ Adicionar Banner</span>
+              </button>
             </div>
+          </div>
+
+          <div id="banners-scannable-list" class="space-y-3">
+            <!-- Populated dynamically -->
           </div>
         </div>
       </div>
 
       <!-- TAB: TAXAS E COORDENADAS -->
-      <div id="tab-taxa-entrega" class="space-y-6 hidden">
+      <div id="tab-taxa-entrega" class="space-y-5 hidden">
         <!-- GEOLOCATION LOOKUP BOX -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
-          <div>
-            <h3 class="font-display font-bold text-sm text-gray-800">📍 Coordenadas de entrega (Geolocalização)</h3>
-            <p class="text-[10px] text-gray-400">Calcule as taxas e tempos com alta precisão via geocodificação</p>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Coordenadas de Entrega (Geolocalização)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Calcula distância real via algoritmo Haversine</p>
+            </div>
+            <button type="button" onclick="lookupGeoCoordinates()" class="text-xs font-semibold text-[#b43d00] bg-white hover:bg-[#fff1ea] px-3.5 py-2 border border-[#b43d00]/25 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Buscar pelas Coordenadas</span>
+            </button>
           </div>
 
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-150 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <span class="text-[10px] font-bold text-gray-550 uppercase tracking-wider">Localização Física</span>
-              <button type="button" onclick="lookupGeoCoordinates()" class="text-[10px] font-bold text-brand-primary bg-white px-3 py-1.5 border border-gray-200 hover:border-orange-200 rounded-lg shadow-xs transition-all flex items-center gap-1.5 cursor-pointer">
-                <span>🔍 Buscar pelas Coordenadas</span>
-              </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Latitude</span>
+              <div class="bg-slate-50/70 px-3.5 py-2.5 border border-slate-200 rounded-xl font-mono text-xs text-slate-800 tabular-nums"><span id="lbl-lat" class="font-semibold">--</span></div>
             </div>
-            <div class="grid grid-cols-2 gap-2 font-mono text-[10px] text-gray-500">
-              <div class="bg-white p-2 border border-gray-100 rounded-md">LATITUDE: <span id="lbl-lat" class="font-bold text-gray-750">--</span></div>
-              <div class="bg-white p-2 border border-gray-100 rounded-md">LONGITUDE: <span id="lbl-lon" class="font-bold text-gray-750">--</span></div>
+            <div class="space-y-1">
+              <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Longitude</span>
+              <div class="bg-slate-50/70 px-3.5 py-2.5 border border-slate-200 rounded-xl font-mono text-xs text-slate-800 tabular-nums"><span id="lbl-lon" class="font-semibold">--</span></div>
             </div>
-            <p class="text-[8px] text-gray-400 font-medium leading-relaxed">Usa as coordenadas e algoritmo Haversine para encontrar a quilometragem real percorrida e aplicar a taxa correspondente.</p>
           </div>
         </div>
 
         <!-- TAX RATE MATRIX PER KM LIMITS -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
           <div>
-            <h3 class="font-display font-bold text-sm text-gray-800">🛵 Taxas e Tempos por KM</h3>
-            <p class="text-[10px] text-gray-400 font-medium">Configure taxas de entrega e tempos estimados por quilometragem de raio de entrega</p>
+            <h3 class="font-display font-bold text-base text-slate-900">Taxas e Tempos por KM</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Configure o valor do frete e prazo estimado por raio de distância</p>
           </div>
 
-          <div id="km-pricing-grid" class="grid grid-cols-1 gap-3 max-h-96 overflow-y-auto pr-1">
+          <div id="km-pricing-grid" class="grid grid-cols-1 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
             <!-- Filled dynamically from 1km to 10km -->
           </div>
 
-          <button id="save-rates-btn" onclick="saveDeliveryRatesGrid()" class="w-full bg-gray-800 hover:bg-gray-950 text-white font-bold py-3 px-4 text-xs rounded-xl shadow-xs transition-all cursor-pointer">Atualizar Coordenadas, Taxas e Tempos</button>
+          <div class="flex justify-end pt-1">
+            <button id="save-rates-btn" onclick="saveDeliveryRatesGrid()" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2.5 px-5 text-xs rounded-xl shadow-xs transition-all cursor-pointer">Atualizar Coordenadas, Taxas e Tempos</button>
+          </div>
         </div>
       </div>
 
       <!-- TAB: CUPONS E FIDELIDADE -->
-      <div id="tab-cupons" class="space-y-6 hidden">
+      <div id="tab-cupons" class="space-y-5 hidden">
         <!-- CUPOM FIDELIDADE CARD -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
-          <div class="flex items-center gap-2 pb-2">
-            <span class="text-xl">🎁</span>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Fidelização de Clientes</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Ofereça recompensas automáticas para clientes recorrentes</p>
+          </div>
+
+          <div class="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/70 space-y-4">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="loyalty-active" class="w-4 h-4 accent-[#b43d00] border-slate-300 rounded cursor-pointer">
+              <label for="loyalty-active" class="text-xs font-bold text-slate-800 cursor-pointer select-none">Ativar Benefício Fidelidade</label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tipo de Desconto</label>
+                <select id="loyalty-type" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white font-semibold">
+                  <option value="percentual">Percentual (%)</option>
+                  <option value="fixo">Fixo (R$)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Valor do Desconto</label>
+                <input type="number" id="loyalty-value" step="0.01" placeholder="Ex: 10" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] font-semibold bg-white tabular-nums">
+              </div>
+            </div>
+
             <div>
-              <h3 class="font-display font-bold text-sm text-gray-800">Fidelização de Clientes</h3>
-              <p class="text-[10px] text-gray-400 font-medium">Ofereça recompensas automáticas para clientes recorrentes</p>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Mínimo de Pedidos Concluídos</label>
+              <input type="number" id="loyalty-min-orders" min="1" step="1" placeholder="Ex: 3" class="w-full text-sm text-slate-800 px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] font-semibold bg-white tabular-nums">
+              <p class="text-[11px] text-slate-500 mt-1.5">Número de pedidos necessários para liberar o desconto automático no carrinho pelo telefone.</p>
             </div>
           </div>
 
-          <div class="p-4 bg-orange-50/50 rounded-2xl border border-orange-100 space-y-4">
-            <div class="space-y-3">
-              <div class="flex items-center gap-1.5">
-                <input type="checkbox" id="loyalty-active" class="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500 cursor-pointer">
-                <label for="loyalty-active" class="text-[11px] font-bold text-gray-750 cursor-pointer select-none">Ativar Benefício Fidelidade</label>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[8px] font-bold text-gray-500 uppercase mb-1">Tipo de Desconto</label>
-                  <select id="loyalty-type" class="w-full text-xs p-2.5 border border-gray-255 rounded-lg focus:outline-none bg-white font-semibold">
-                    <option value="percentual">Percentual (%)</option>
-                    <option value="fixo">Fixo (R$)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[8px] font-bold text-gray-500 uppercase mb-1">Valor do Desconto</label>
-                  <input type="number" id="loyalty-value" step="0.01" placeholder="Ex: 10" class="w-full text-xs p-2.5 border border-gray-255 rounded-lg focus:outline-none font-bold bg-white">
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[8px] font-bold text-gray-500 uppercase mb-1">Mínimo de Pedidos Concluídos</label>
-                <input type="number" id="loyalty-min-orders" min="1" step="1" placeholder="Ex: 3" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none font-bold bg-white">
-                <p class="text-[8px] text-gray-400 mt-1">Número de pedidos do WhatsApp necessários para ativar o desconto.</p>
-              </div>
-
-              <div class="text-[9px] text-gray-500 bg-white p-2.5 rounded-xl border border-orange-100/30 leading-normal">
-                ⚙️ <b>Como funciona:</b> Ao ativar, quando um cliente atingir o número configurado de pedidos concluídos na loja usando o mesmo número de celular (via histórico do Firebase), ele receberá um desconto de fidelidade automático na etapa final do carrinho!
-              </div>
-
-              <button onclick="saveLoyaltyCouponConfig()" id="btn-save-loyalty" class="w-full bg-brand-primary hover:bg-orange-600 text-white font-bold py-2.5 px-3 text-[10px] rounded-xl shadow-xs transition-colors cursor-pointer">Salvar Fidelidade</button>
-            </div>
+          <div class="flex justify-end">
+            <button onclick="saveLoyaltyCouponConfig()" id="btn-save-loyalty" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2.5 px-6 text-xs rounded-xl shadow-xs transition-colors cursor-pointer">Salvar Fidelidade</button>
           </div>
         </div>
 
         <!-- CUPONS ATIVOS LIST -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-gray-150 pb-4">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
-              <h3 class="font-display font-bold text-md text-gray-800">🏷️ Cupons Ativos</h3>
-              <p class="text-[10px] text-gray-400 font-medium">Gestão de códigos de descontos promocionais</p>
+              <h3 class="font-display font-bold text-base text-slate-900">Cupons Ativos</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Gestão de códigos de descontos promocionais</p>
             </div>
-            <button onclick="toggleCouponModal(true)" class="bg-brand-primary hover:bg-orange-600 text-white font-bold py-2 px-3 text-[10px] rounded-lg shadow-sm transition-transform hover:scale-105 cursor-pointer">+ Criar Cupom</button>
+            <button onclick="toggleCouponModal(true)" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2 px-4 text-xs rounded-xl shadow-xs transition-colors cursor-pointer shrink-0">+ Criar Cupom</button>
           </div>
 
-          <!-- Coupons list grid -->
           <div id="coupons-card-parent" class="space-y-3 max-h-[50vh] overflow-y-auto">
             <!-- Filled dynamically -->
           </div>
@@ -619,83 +693,82 @@ window.copyStoreLink = function() {
       </div>
 
       <!-- TAB: PAGAMENTOS -->
-      <div id="tab-pagamentos" class="space-y-6 hidden">
-        <form id="profile-payments-form" class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-6">
-          <div>
-            <h3 class="font-display font-bold text-sm text-gray-800">💳 Formas de Pagamento</h3>
-            <p class="text-[10px] text-gray-400 font-medium">Configure as formas de pagamento disponíveis para os clientes (online e na entrega).</p>
+      <div id="tab-pagamentos" class="space-y-5 hidden">
+        <form id="profile-payments-form" class="space-y-5">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Pagamento na Entrega (Offline)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">O motoboy receberá o valor no momento da entrega do pedido</p>
+            </div>
+            <div class="flex flex-col gap-2">
+              <label class="flex items-center gap-2.5 cursor-pointer px-3 py-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 transition-colors">
+                <input type="checkbox" id="pay-offline-pix" checked class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+                <span class="text-sm font-medium text-slate-800">Pix na entrega</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer px-3 py-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 transition-colors">
+                <input type="checkbox" id="pay-offline-card" checked class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+                <span class="text-sm font-medium text-slate-800">Cartão de Crédito / Débito (Maquininha)</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer px-3 py-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 transition-colors">
+                <input type="checkbox" id="pay-offline-money" checked class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+                <span class="text-sm font-medium text-slate-800">Dinheiro (com opção de troco)</span>
+              </label>
+            </div>
           </div>
 
-          <div class="space-y-4">
-            <div class="border border-gray-200 rounded-xl p-4 space-y-3 relative overflow-hidden">
-              <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
-              <h4 class="font-bold text-xs text-gray-700 flex items-center gap-2"><span class="text-sm">🛵</span> Pagamento na Entrega (Offline)</h4>
-              <p class="text-[10px] text-gray-500">O motoboy receberá o valor no momento da entrega do pedido.</p>
-              <div class="flex flex-col gap-2 mt-2">
-                <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors">
-                  <input type="checkbox" id="pay-offline-pix" checked class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
-                  <span class="text-xs font-semibold text-gray-700">Pix</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors">
-                  <input type="checkbox" id="pay-offline-card" checked class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
-                  <span class="text-xs font-semibold text-gray-700">Cartão de Crédito / Débito (Maquininha)</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors">
-                  <input type="checkbox" id="pay-offline-money" checked class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
-                  <span class="text-xs font-semibold text-gray-700">Dinheiro (com opção de troco)</span>
-                </label>
-              </div>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Pagamento Online no Aplicativo</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Configure o gateway para receber via Pix e Cartão diretamente no checkout</p>
             </div>
 
-            <div class="border border-gray-200 rounded-xl p-4 space-y-3 relative overflow-hidden">
-              <div class="absolute top-0 left-0 w-1 h-full bg-green-500"></div>
-              <h4 class="font-bold text-xs text-gray-700 flex items-center gap-2"><span class="text-sm">🌐</span> Pagamento Online no Aplicativo</h4>
-              <p class="text-[10px] text-gray-500">Configure o gateway de pagamento online para receber via Pix e Cartão de Crédito.</p>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Gateway Online Ativo</label>
+              <select id="online-gateway" onchange="toggleGatewayFields()" class="w-full text-sm px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] font-semibold text-slate-800 bg-white">
+                <option value="abacatepay">AbacatePay</option>
+                <option value="asaas">Asaas (Pix & Cartão)</option>
+              </select>
+            </div>
 
-              <div>
-                <label class="block text-[10px] font-bold text-gray-600 uppercase mb-1">Gateway Online Ativo</label>
-                <select id="online-gateway" onchange="toggleGatewayFields()" class="w-full text-xs p-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-green-500 font-bold bg-white">
-                  <option value="abacatepay">AbacatePay</option>
-                  <option value="asaas">Asaas (Pix & Cartão)</option>
+            <!-- AbacatePay Fields -->
+            <div id="abacatepay-fields" class="space-y-1.5 p-4 bg-emerald-50/50 border border-emerald-200/70 rounded-xl">
+              <label class="block text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Chave de API (AbacatePay)</label>
+              <input type="password" id="abacatepay-token" placeholder="ak_live_..." class="w-full text-sm px-3.5 py-2.5 border border-emerald-200 rounded-xl focus:outline-none focus:border-emerald-500 bg-white font-mono">
+              <p class="text-xs text-emerald-700 mt-1">Preencha com sua chave de API para habilitar AbacatePay.</p>
+            </div>
+
+            <!-- Asaas Fields -->
+            <div id="asaas-fields" class="space-y-3 p-4 bg-slate-50/70 border border-slate-200/80 rounded-xl hidden">
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-[#026aa7] uppercase tracking-wider">Chave de API / Access Token (Asaas)</label>
+                <input type="password" id="asaas-api-key" placeholder="$aact_..." class="w-full text-sm px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#026aa7] bg-white font-mono">
+                <p class="text-xs text-slate-500">Encontre no painel do Asaas em <b>Minha Conta &gt; Configurações da Conta &gt; Integrações &gt; Chave de API</b>.</p>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-[11px] font-bold text-[#026aa7] uppercase tracking-wider">Ambiente Asaas</label>
+                <select id="asaas-env" class="w-full text-sm px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white font-semibold text-slate-800 focus:outline-none">
+                  <option value="production">Produção (www.asaas.com)</option>
+                  <option value="sandbox">Sandbox / Testes (sandbox.asaas.com)</option>
                 </select>
               </div>
+            </div>
 
-              <!-- AbacatePay Fields -->
-              <div id="abacatepay-fields" class="space-y-1 mt-2 p-3 bg-green-50/50 border border-green-100 rounded-lg">
-                <label class="block text-[10px] font-bold text-green-700 uppercase">Chave de API (AbacatePay)</label>
-                <input type="password" id="abacatepay-token" placeholder="ak_live_..." class="w-full text-xs p-2.5 border border-green-200 rounded-lg focus:outline-none focus:border-green-400 bg-white shadow-xs">
-                <p class="text-[9px] text-green-600 mt-1">Preencha com sua chave de API para habilitar AbacatePay.</p>
-              </div>
+            <div class="flex flex-wrap gap-6 pt-1">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="pay-online-pix" checked class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+                <span class="text-sm font-medium text-slate-800">Pix Online</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="pay-online-card" checked class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+                <span class="text-sm font-medium text-slate-800">Cartão de Crédito Online (Checkout)</span>
+              </label>
+            </div>
 
-              <!-- Asaas Fields -->
-              <div id="asaas-fields" class="space-y-2 mt-2 p-3 bg-blue-50/50 border border-blue-100 rounded-lg hidden">
-                <label class="block text-[10px] font-bold text-blue-800 uppercase">Chave de API / Access Token (Asaas)</label>
-                <input type="password" id="asaas-api-key" placeholder="$aact_..." class="w-full text-xs p-2.5 border border-blue-200 rounded-lg focus:outline-none focus:border-blue-400 bg-white shadow-xs">
-                <p class="text-[9px] text-blue-600">Encontre no painel do Asaas em <b>Minha Conta > Configurações da Conta > Integrações > Chave de API</b>.</p>
-
-                <div class="pt-1">
-                  <label class="block text-[9px] font-bold text-blue-700 uppercase mb-1">Ambiente Asaas</label>
-                  <select id="asaas-env" class="w-full text-xs p-2 border border-blue-200 rounded-lg bg-white font-semibold">
-                    <option value="production">Produção (www.asaas.com)</option>
-                    <option value="sandbox">Sandbox / Testes (sandbox.asaas.com)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="flex flex-col gap-2 mt-3">
-                <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors">
-                  <input type="checkbox" id="pay-online-pix" checked class="w-4 h-4 text-green-600 rounded border-gray-300 focus:ring-green-500">
-                  <span class="text-xs font-semibold text-gray-700">Pix Online</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors">
-                  <input type="checkbox" id="pay-online-card" checked class="w-4 h-4 text-green-600 rounded border-gray-300 focus:ring-green-500">
-                  <span class="text-xs font-semibold text-gray-700">Cartão de Crédito Online (Checkout)</span>
-                </label>
-              </div>
+            <div class="flex justify-end pt-2">
+              <button type="submit" id="save-payments-btn" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2.5 px-6 text-xs rounded-xl shadow-xs transition-colors cursor-pointer">Salvar Configurações</button>
             </div>
           </div>
-
-          <button type="submit" id="save-payments-btn" class="w-full bg-brand-primary hover:bg-orange-600 text-white font-bold py-3 text-xs rounded-xl shadow-md transition-transform hover:scale-101 cursor-pointer">Salvar Configurações</button>
         </form>
       </div>
 
@@ -776,98 +849,80 @@ window.copyStoreLink = function() {
       </div>
 
       <!-- TAB: PORTAL DO MOTOBOY -->
-      <div id="tab-motoboy" class="space-y-6 hidden">
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4 text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl animate-pulse">🛵</span>
-            <div>
-              <h3 class="font-display font-bold text-sm text-gray-800">Portal do Motoboy (Entregador)</h3>
-              <p class="text-[10px] text-gray-400 font-medium">Compartilhe o link de acesso exclusivo com seus entregadores</p>
-            </div>
+      <div id="tab-motoboy" class="space-y-5 hidden">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5 text-left">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Portal do Motoboy (Entregador)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Compartilhe este link exclusivo para os entregadores gerenciarem rotas em tempo real</p>
           </div>
 
-          <div class="p-4 bg-amber-50/50 rounded-2xl border border-amber-100/60 space-y-4 shadow-inner">
-            <p class="text-xs text-gray-650 leading-relaxed font-semibold">
-              Dê este link para que os seus entregadores gerenciem rotas em tempo real:
-            </p>
-            
-            <div class="flex items-center gap-2.5 bg-white p-3 border border-gray-150 rounded-xl shadow-xs">
-              <span class="text-xs font-mono font-bold text-amber-600 shrink-0 select-none">Link:</span>
-              <input type="text" id="motoboy-link-input" readonly class="flex-grow text-xs font-mono bg-transparent outline-none text-gray-750 font-extrabold overflow-hidden text-ellipsis select-all" value="">
-              <button onclick="copyMotoboyLink()" class="bg-slate-800 hover:bg-slate-950 text-white font-bold py-2 px-3 text-[10px] rounded-lg transition-all shrink-0 cursor-pointer active:scale-95 shadow-sm">Copiar Link</button>
+          <div class="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 bg-white px-3.5 py-2.5 border border-slate-200 rounded-xl">
+              <input type="text" id="motoboy-link-input" readonly class="flex-grow text-xs font-mono bg-transparent outline-none text-slate-700 font-semibold overflow-hidden text-ellipsis select-all" value="">
+              <button onclick="copyMotoboyLink()" class="bg-[#0f172a] hover:bg-slate-800 text-white font-semibold py-2 px-3.5 text-xs rounded-lg transition-colors shrink-0 cursor-pointer">Copiar Link</button>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap pt-1">
-              <button onclick="shareMotoboyLinkWhatsApp()" class="text-xs font-bold text-white bg-green-600 hover:bg-green-700 px-4 py-3 rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-1.5 active:scale-95">
-                <span>💬 Enviar via WhatsApp</span>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <button onclick="shareMotoboyLinkWhatsApp()" class="text-xs font-semibold text-white bg-[#15803d] hover:bg-emerald-800 px-4 py-2.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5">
+                <span>Enviar via WhatsApp</span>
               </button>
-              <a id="btn-open-motoboy" href="motoboy.html" target="_blank" class="text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-200/50 px-4 py-3 rounded-xl transition-all cursor-pointer">
+              <a id="btn-open-motoboy" href="motoboy.html" target="_blank" class="text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
                 Abrir Portal do Motoboy ↗
               </a>
             </div>
           </div>
 
-          <div class="bg-slate-900 border border-slate-800 text-slate-300 rounded-2xl p-4.5 space-y-3 text-xs leading-relaxed">
-            <h4 class="font-bold text-white flex items-center gap-1.5 font-display">
-              <span>💡 Como funciona o fluxo de entrega (Passo a Passo):</span>
-            </h4>
-            <ol class="space-y-2.5 list-decimal list-inside text-slate-300 font-medium pl-1">
-              <li>Clique em <strong class="text-green-400">"Enviar via WhatsApp"</strong> ou copie o link e repasse para os seus entregadores do dia.</li>
-              <li>O entregador acessa o portal pelo celular, digita apenas os <strong class="text-amber-400">últimos 4 dígitos</strong> do pedido que ele pegou e clica em Despachar.</li>
-              <li>Ao sair, ele clica nos status do trajeto (<em class="not-italic text-amber-300">"No caminho", "Quase Chegando"</em>) e o cliente acompanha em tempo real na tela dele com a motinha (🛵) deslizando!</li>
-              <li>No local, o cliente informa o <strong class="text-red-400 font-semibold">PIN de segurança de 4 dígitos</strong> exclusivo e invisível para o motoboy (aparece apenas no painel do cliente).</li>
-              <li>O motoboy digita o PIN correto e o sistema finaliza e arquiva o pedido de forma segura!</li>
+          <div class="bg-[#0f172a] border border-slate-800 text-slate-300 rounded-2xl p-5 space-y-3 text-xs leading-relaxed">
+            <h4 class="font-bold text-white font-display text-sm">Como funciona o fluxo de entrega</h4>
+            <ol class="space-y-2 list-decimal list-inside text-slate-300 font-normal">
+              <li>Envie o link pelo WhatsApp ou copie para os entregadores do turno.</li>
+              <li>O entregador acessa pelo celular, digita os <strong class="text-amber-400">últimos 4 dígitos</strong> do pedido e clica em Despachar.</li>
+              <li>Ao sair, ele atualiza para <em class="not-italic text-amber-300">"No caminho"</em> ou <em class="not-italic text-amber-300">"Quase chegando"</em> para o cliente acompanhar ao vivo.</li>
+              <li>No local, o cliente informa o <strong class="text-red-400 font-semibold">PIN de segurança de 4 dígitos</strong> para finalizar e arquivar com segurança.</li>
             </ol>
           </div>
         </div>
       </div>
 
       <!-- TAB: NOTIFICAÇÕES PUSH -->
-      <div id="tab-notificacoes" class="space-y-6 hidden">
-        <!-- HEADER CARD -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4 text-left">
-          <div class="flex items-center justify-between flex-wrap gap-4 border-b border-gray-100 pb-4">
-            <div class="flex items-center gap-2.5">
-              <span class="text-2xl animate-bounce">🔔</span>
-              <div>
-                <h3 class="font-display font-bold text-sm text-gray-800">Notificações Push / Campanhas</h3>
-                <p class="text-[10px] text-gray-400 font-medium">Dispare anúncios e promoções em tempo real direto na tela dos seus clientes</p>
-              </div>
+      <div id="tab-notificacoes" class="space-y-5 hidden">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5 text-left">
+          <div class="flex items-center justify-between flex-wrap gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Notificações Push / Campanhas</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Dispare mensagens instantâneas para clientes que instalaram o app</p>
             </div>
-            <button onclick="toggleNotificationModal(true)" class="bg-brand-primary hover:bg-orange-600 text-white font-bold py-2.5 px-4 text-xs rounded-xl shadow-md transition-all cursor-pointer active:scale-95 flex items-center gap-1.5">
-              <span>➕ Criar Campanha</span>
+            <button onclick="toggleNotificationModal(true)" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2.5 px-4 text-xs rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5">
+              <span>+ Criar Campanha</span>
             </button>
           </div>
 
-          <!-- SUMMARY CARD -->
-          <div class="grid grid-cols-1 gap-4">
-            <div class="p-4 bg-slate-900 text-slate-300 rounded-2xl border border-slate-800 flex items-center gap-3">
-              <span class="text-3xl">💡</span>
-              <div class="text-[10px] leading-relaxed">
-                <p class="font-bold text-white font-display">Dica de Sucesso:</p>
-                <p class="font-medium">Use mensagens curtas, instigantes e com emojis (como 🍕, 🍔, 🤑) para aumentar as vendas em feriados ou horários de pico!</p>
-              </div>
+          <div class="p-4 bg-[#0f172a] text-slate-300 rounded-2xl border border-slate-800 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-slate-800 text-amber-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            </div>
+            <div class="text-xs leading-relaxed">
+              <p class="font-bold text-white font-display">Dica de Sucesso</p>
+              <p class="text-slate-300">Use mensagens curtas e diretas nos horários de pico (11h30 e 19h00) para aumentar os pedidos.</p>
             </div>
           </div>
 
           <!-- SCHEDULED CAMPAIGNS -->
-          <div id="scheduled-notifications-section" class="pt-2 hidden border-b border-gray-100 pb-4 mb-4">
-            <h4 class="font-display font-bold text-xs text-gray-700">Campanhas Agendadas 📅</h4>
-            <p class="text-[9px] text-gray-400 mb-2">Mensagens programadas para disparo automático no futuro</p>
+          <div id="scheduled-notifications-section" class="pt-1 hidden border-b border-slate-100 pb-4">
+            <h4 class="font-display font-bold text-sm text-slate-800">Campanhas Agendadas</h4>
+            <p class="text-xs text-slate-500 mb-2">Mensagens programadas para disparo automático no futuro</p>
             <div id="scheduled-notifications-parent" class="grid grid-cols-1 gap-3 pt-1">
               <!-- Scheduled cards will be appended here -->
             </div>
           </div>
 
-          <!-- HISTORY TITLE -->
-          <div class="pt-2">
-            <h4 class="font-display font-bold text-xs text-gray-700">Histórico de Campanhas Enviadas</h4>
-            <p class="text-[9px] text-gray-400">Suas últimas mensagens enviadas para os clientes</p>
+          <div>
+            <h4 class="font-display font-bold text-sm text-slate-800">Histórico de Campanhas Enviadas</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Suas últimas mensagens enviadas para os clientes</p>
           </div>
 
-          <!-- CARDS PARENT -->
-          <div id="notifications-card-parent" class="grid grid-cols-1 gap-3 pt-1">
-            <div class="text-center py-6 text-xs text-gray-400">Carregando histórico...</div>
+          <div id="notifications-card-parent" class="grid grid-cols-1 gap-3">
+            <div class="text-center py-6 text-xs text-slate-400">Carregando histórico...</div>
           </div>
         </div>
       </div>
@@ -1017,233 +1072,182 @@ window.copyStoreLink = function() {
       <!-- TAB: PEDIDO RÁPIDO & TOUCH (TOTEM E QR CODES MESAS) -->
       <div id="tab-rapido" class="space-y-6 hidden text-left">
         <!-- HEADER CARD -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-4 border-b border-gray-100 pb-4">
-            <div class="flex items-center gap-3">
-              <span class="text-3xl">📱</span>
-              <div>
-                <h2 class="font-display font-black text-xl text-slate-900">Totem Pedido Rápido & Mesas Touch</h2>
-                <p class="text-xs text-gray-500 font-medium">Autoatendimento para clientes no balcão, totens e QR Codes individuais para as mesas.</p>
-              </div>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900">Totem Pedido Rápido & Mesas Touch</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Autoatendimento para clientes no balcão, totens e QR Codes</p>
             </div>
-            <a id="btn-open-rapido-header" href="rapido.html" target="_blank" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs py-2.5 px-5 rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2">
-              <span>🚀 Abrir Pedido Rápido Live</span>
+            <a id="btn-open-rapido-header" href="rapido.html" target="_blank" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs transition-colors flex items-center gap-2">
+              <span>Abrir Pedido Rápido Live</span>
             </a>
           </div>
 
           <!-- HIGHLIGHT ACTIONS -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
             <!-- 1. Pedido Rápido -->
-            <div class="bg-gradient-to-br from-purple-900 to-indigo-950 text-white p-5 rounded-2xl shadow-md space-y-3 flex flex-col justify-between">
+            <div class="bg-[#026aa7] text-white p-4.5 rounded-2xl space-y-3 flex flex-col justify-between">
               <div class="space-y-1.5">
-                <span class="text-2xl">📱</span>
-                <h3 class="font-display font-black text-base text-white">Pedido Rápido (Totem)</h3>
-                <p class="text-[11px] text-purple-200 leading-relaxed font-medium">Interface touch otimizada para tablets, totens ou balcão para o cliente ou atendente realizar pedidos em segundos.</p>
+                <svg class="w-5 h-5 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <h3 class="font-display font-bold text-sm text-white">Pedido Rápido</h3>
+                <p class="text-[11px] text-sky-100 leading-relaxed">Interface touch para tablets e totens.</p>
               </div>
-              <a id="btn-card-open-rapido" href="rapido.html" target="_blank" class="w-full bg-white hover:bg-purple-50 text-purple-950 font-black text-xs py-2.5 px-4 rounded-xl text-center transition-transform active:scale-95 block shadow-xs">
-                Acessar Tela de Autoatendimento ➔
+              <a id="btn-card-open-rapido" href="rapido.html" target="_blank" class="w-full bg-white hover:bg-sky-50 text-[#026aa7] font-bold text-xs py-2 px-3 rounded-xl text-center transition-colors block">
+                Acessar Tela
               </a>
             </div>
 
             <!-- 2. Link Pedido Rápido -->
-            <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-5 rounded-2xl shadow-md space-y-3 flex flex-col justify-between">
+            <div class="bg-[#b43d00] text-white p-4.5 rounded-2xl space-y-3 flex flex-col justify-between">
               <div class="space-y-1.5">
-                <span class="text-2xl">⚡</span>
-                <h3 class="font-display font-black text-base text-white">Link do Pedido Rápido</h3>
-                <p class="text-[11px] text-amber-100 leading-relaxed font-medium">Copie a URL direta para configurar seus dispositivos fixos, totens de atendimento ou compartilhar com sua equipe.</p>
+                <svg class="w-5 h-5 text-orange-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                <h3 class="font-display font-bold text-sm text-white">Link do Totem</h3>
+                <p class="text-[11px] text-orange-100 leading-relaxed">URL direta para configurar dispositivos.</p>
               </div>
-              <div class="space-y-2">
-                <button onclick="window.copyRapidoLink()" class="w-full bg-slate-950 hover:bg-slate-900 text-white font-black text-xs py-2.5 px-4 rounded-xl text-center transition-transform active:scale-95 flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
-                  <span>📋 Copiar Link do Totem</span>
-                </button>
-              </div>
+              <button onclick="window.copyRapidoLink()" class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-xs py-2 px-3 rounded-xl text-center transition-colors cursor-pointer">
+                Copiar Link
+              </button>
             </div>
 
             <!-- 3. Portal do Atendente / Garçons -->
-            <div class="bg-gradient-to-br from-emerald-700 to-teal-900 text-white p-5 rounded-2xl shadow-md space-y-3 flex flex-col justify-between">
+            <div class="bg-[#15803d] text-white p-4.5 rounded-2xl space-y-3 flex flex-col justify-between">
               <div class="space-y-1.5">
-                <span class="text-2xl">🧑‍🍳</span>
-                <h3 class="font-display font-black text-base text-white">Portal do Atendente</h3>
-                <p class="text-[11px] text-emerald-100 leading-relaxed font-medium">Mapa de mesas em tempo real para garçons abrirem mesas ou lançarem itens em qualquer mesa aberta (mesmo aberta por QR Code).</p>
+                <svg class="w-5 h-5 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <h3 class="font-display font-bold text-sm text-white">Portal Atendente</h3>
+                <p class="text-[11px] text-emerald-100 leading-relaxed">Mapa de mesas para garçons.</p>
               </div>
-              <a id="btn-card-open-atendente" href="rapido.html?modo=atendente" target="_blank" class="w-full bg-white hover:bg-emerald-50 text-emerald-950 font-black text-xs py-2.5 px-4 rounded-xl text-center transition-transform active:scale-95 block shadow-xs">
-                🧑‍🍳 Abrir Portal das Mesas ➔
+              <a id="btn-card-open-atendente" href="rapido.html?modo=atendente" target="_blank" class="w-full bg-white hover:bg-emerald-50 text-[#15803d] font-bold text-xs py-2 px-3 rounded-xl text-center transition-colors block">
+                Abrir Mesas
               </a>
             </div>
 
             <!-- 4. QR Codes Mesas -->
-            <div class="bg-gradient-to-br from-slate-900 to-slate-950 text-white p-5 rounded-2xl shadow-md space-y-3 flex flex-col justify-between">
+            <div class="bg-[#0f172a] text-white p-4.5 rounded-2xl space-y-3 flex flex-col justify-between">
               <div class="space-y-1.5">
-                <span class="text-2xl">🔲</span>
-                <h3 class="font-display font-black text-base text-white">QR Codes das Mesas</h3>
-                <p class="text-[11px] text-slate-300 leading-relaxed font-medium">Gere e imprima cartões exclusivos para cada mesa. O cliente escaneia e os pedidos entram diretamente na comanda da mesa.</p>
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                <h3 class="font-display font-bold text-sm text-white">QR Codes Mesas</h3>
+                <p class="text-[11px] text-slate-300 leading-relaxed">Imprima cartões para cada mesa.</p>
               </div>
-              <button onclick="window.openMesaQrCodeModal()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs py-2.5 px-4 rounded-xl text-center transition-transform active:scale-95 flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
-                <span>🔲 Gerar e Imprimir QR Codes</span>
+              <button onclick="window.openMesaQrCodeModal()" class="w-full bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold text-xs py-2 px-3 rounded-xl text-center transition-colors cursor-pointer">
+                Gerar QR Codes
               </button>
             </div>
           </div>
         </div>
 
         <!-- PORTAL DO ATENDENTE & TAXA DE SERVIÇO (10% MESAS) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <!-- Portal do Atendente Link Box -->
-          <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
-            <div class="border-b border-gray-100 pb-3">
-              <h3 class="font-display font-bold text-sm text-gray-800 flex items-center gap-2">
-                <span>🧑‍🍳</span> Portal do Atendente / Garçons (Mesas)
-              </h3>
-              <p class="text-[10px] text-gray-400 font-medium">Envie este link para os celulares/tablets dos garçons acessarem o mapa de mesas e lançarem pedidos sem bloqueio.</p>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="font-display font-bold text-base text-slate-900">Portal do Atendente / Garçons (Mesas)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Envie este link para os celulares/tablets dos garçons lançarem nas mesas.</p>
             </div>
 
             <div class="space-y-2.5">
-              <input type="text" id="tab-atendente-link-input" readonly class="w-full text-xs p-3 border border-gray-200 rounded-xl bg-gray-50 text-gray-700 font-mono focus:outline-none select-all" value="" />
+              <input type="text" id="tab-atendente-link-input" readonly class="w-full text-xs px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 text-slate-700 font-mono focus:outline-none select-all" value="" />
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="window.copyAtendenteLink()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
-                  <span>📋 Copiar Link</span>
+                <button type="button" onclick="window.copyAtendenteLink()" class="flex-1 bg-[#15803d] hover:bg-emerald-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                  <span>Copiar Link</span>
                 </button>
-                <a id="btn-open-atendente-link" href="rapido.html?modo=atendente" target="_blank" class="bg-slate-900 hover:bg-black text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm">
-                  <span>🔗 Abrir Portal</span>
+                <a id="btn-open-atendente-link" href="rapido.html?modo=atendente" target="_blank" class="bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                  <span>Abrir Portal</span>
                 </a>
-                <button type="button" onclick="window.shareAtendenteLinkWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
-                  <span>💬 WhatsApp</span>
+                <button type="button" onclick="window.shareAtendenteLinkWhatsApp()" class="bg-emerald-50 hover:bg-emerald-100 text-[#15803d] border border-emerald-200 font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span>WhatsApp</span>
                 </button>
               </div>
             </div>
 
             <div class="pt-1 space-y-1.5">
-              <label for="attendant-portal-pin" class="block text-xs font-bold text-gray-700">🔒 PIN de Acesso do Atendente (Opcional)</label>
-              <input type="text" id="attendant-portal-pin" maxlength="10" placeholder="Ex: 1234 (deixe vazio para acesso direto)" class="w-full text-xs p-2.5 border border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:outline-none focus:border-emerald-500 font-mono" />
-              <p class="text-[10px] text-gray-400">Se preenchido, quem abrir o Portal do Atendente precisará digitar este PIN para ver e lançar nas mesas.</p>
+              <label for="attendant-portal-pin" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">PIN de Acesso do Atendente (Opcional)</label>
+              <input type="text" id="attendant-portal-pin" maxlength="10" placeholder="Ex: 1234 (deixe vazio para acesso direto)" class="w-full text-sm px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-[#b43d00] font-mono tabular-nums" />
+              <p class="text-[11px] text-slate-500">Se preenchido, quem abrir o Portal do Atendente precisará digitar este PIN.</p>
             </div>
           </div>
 
           <!-- Taxa de Serviço (10% Mesas) Box -->
-          <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4 flex flex-col justify-between">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4 flex flex-col justify-between">
             <div class="space-y-4">
-              <div class="border-b border-gray-100 pb-3">
-                <h3 class="font-display font-bold text-sm text-gray-800 flex items-center gap-2">
-                  <span>🍽️</span> Taxa de Serviço (10%) Apenas nas Mesas
-                </h3>
-                <p class="text-[10px] text-gray-400 font-medium">Quando ativada, a taxa é calculada automaticamente somente para pedidos em <strong>Mesa</strong> (nunca aplicada em Delivery ou Balcão).</p>
+              <div class="border-b border-slate-100 pb-3">
+                <h3 class="font-display font-bold text-base text-slate-900">Taxa de Serviço (10%)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Aplicada automaticamente somente para pedidos em <strong>Mesa</strong>.</p>
               </div>
 
-              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 cursor-pointer select-none">
-                <input type="checkbox" id="mesa-service-fee-enabled" class="w-4 h-4 mt-0.5 text-amber-600 border-gray-300 rounded focus:ring-amber-500 cursor-pointer" />
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer select-none">
+                <input type="checkbox" id="mesa-service-fee-enabled" class="w-4 h-4 mt-0.5 accent-[#b43d00] border-slate-300 rounded cursor-pointer" />
                 <div>
-                  <span class="block text-xs font-extrabold text-gray-800">Ativar Taxa de Serviço nas Mesas</span>
-                  <span class="block text-[10px] text-gray-500 mt-0.5">O valor aparece discriminado na conta do cliente, no painel de pedidos e na impressão da comanda.</span>
+                  <span class="block text-xs font-bold text-slate-900">Ativar Taxa de Serviço nas Mesas</span>
+                  <span class="block text-[11px] text-slate-500 mt-0.5">Exibida na conta do cliente, no painel e na impressão da comanda.</span>
                 </div>
               </label>
 
               <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1">
-                  <label for="mesa-service-fee-percent" class="block text-xs font-bold text-gray-700">Percentual da Taxa (%)</label>
-                  <input type="number" id="mesa-service-fee-percent" value="10" min="0" max="100" step="0.5" class="w-full text-xs font-bold p-2.5 border border-gray-200 rounded-xl focus:outline-none focus:border-amber-500" />
+                  <label for="mesa-service-fee-percent" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Percentual (%)</label>
+                  <input type="number" id="mesa-service-fee-percent" value="10" min="0" max="100" step="0.5" class="w-full text-sm font-semibold px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] tabular-nums" />
                 </div>
                 <div class="space-y-1">
-                  <label class="block text-xs font-bold text-gray-700">Qtd. de Mesas no Mapa</label>
-                  <input type="number" id="tab-totem-tables-qty" value="10" min="1" max="100" oninput="document.getElementById('input-qr-tables-qty-tab').value = this.value; document.getElementById('input-qr-tables-qty').value = this.value;" class="w-full text-xs font-bold p-2.5 border border-gray-200 rounded-xl focus:outline-none focus:border-amber-500" />
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Qtd. Mesas</label>
+                  <input type="number" id="tab-totem-tables-qty" value="10" min="1" max="100" oninput="document.getElementById('input-qr-tables-qty-tab').value = this.value; document.getElementById('input-qr-tables-qty').value = this.value;" class="w-full text-sm font-semibold px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] tabular-nums" />
                 </div>
               </div>
             </div>
 
-            <button type="button" id="btn-save-mesa-totem-config" onclick="window.saveMesaTotemSettings()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs py-3 px-4 rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer">
-              💾 Salvar Configurações de Mesas & Taxa
+            <button type="button" id="btn-save-mesa-totem-config" onclick="window.saveMesaTotemSettings()" class="w-full bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold text-xs py-3 px-4 rounded-xl shadow-xs transition-colors cursor-pointer">
+              Salvar Configurações de Mesas
             </button>
           </div>
         </div>
 
         <!-- LINK PEDIDO RÁPIDO DETAILS BOX -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-5">
-          <div class="border-b border-gray-100 pb-3">
-            <h3 class="font-display font-bold text-sm text-gray-800 flex items-center gap-2">
-              <span>⚡</span> Link Direto do Pedido Rápido (Totem)
-            </h3>
-            <p class="text-[10px] text-gray-400 font-medium">Use este link no navegador do seu tablet, totem ou computador do caixa em modo tela cheia.</p>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="font-display font-bold text-base text-slate-900">Link Direto do Pedido Rápido (Totem)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Use este link no tablet, totem ou computador do caixa em modo tela cheia.</p>
           </div>
 
           <div class="space-y-3">
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="tab-rapido-link-input" readonly class="flex-grow text-xs p-3 border border-gray-200 rounded-xl bg-gray-50 text-gray-700 font-mono focus:outline-none select-all" value="" />
-              <button onclick="window.copyRapidoLink()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-5 py-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0 shadow-sm">
-                <span>📋 Copiar Link</span>
+              <input type="text" id="tab-rapido-link-input" readonly class="flex-grow text-xs px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 text-slate-700 font-mono focus:outline-none select-all" value="" />
+              <button onclick="window.copyRapidoLink()" class="bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition-colors cursor-pointer shrink-0">
+                Copiar Link
               </button>
-              <a id="btn-open-rapido-link" href="rapido.html" target="_blank" class="bg-slate-900 hover:bg-black text-white font-bold text-xs px-4 py-3 rounded-xl transition-all flex items-center justify-center gap-2 shrink-0 shadow-sm">
-                <span>🔗 Abrir</span>
+              <a id="btn-open-rapido-link" href="rapido.html" target="_blank" class="bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors flex items-center justify-center shrink-0">
+                Abrir
               </a>
-              <button onclick="window.shareRapidoLinkWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-3 rounded-xl transition-all flex items-center justify-center gap-2 shrink-0 shadow-sm cursor-pointer">
-                <span>💬 WhatsApp</span>
+              <button onclick="window.shareRapidoLinkWhatsApp()" class="bg-[#15803d] hover:bg-emerald-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors shrink-0 cursor-pointer">
+                WhatsApp
               </button>
-            </div>
-
-            <div class="p-3 bg-purple-50 rounded-xl border border-purple-100 flex items-start gap-2.5 text-xs text-purple-900">
-              <span class="text-base shrink-0">💡</span>
-              <div class="space-y-1 text-[11px] leading-relaxed">
-                <p><strong>Dica para Totens e Tablets físicos:</strong> Abra o link acima no navegador Google Chrome do seu tablet e pressione <strong>F11</strong> (ou ative "Adicionar à tela inicial" no tablet) para fixar em <strong>Modo Tela Cheia Kiosk</strong>.</p>
-              </div>
             </div>
           </div>
         </div>
 
         <!-- QR CODES MESAS GENERATOR IN-TAB -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-5">
-          <div class="flex items-center justify-between flex-wrap gap-4 border-b border-gray-100 pb-3">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-4 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="font-display font-bold text-sm text-gray-800 flex items-center gap-2">
-                <span>🔲</span> Gerador de Cartões e QR Codes das Mesas
-              </h3>
-              <p class="text-[10px] text-gray-400 font-medium">Defina a quantidade de mesas do seu estabelecimento para gerar os cartões prontos para impressão.</p>
+              <h3 class="font-display font-bold text-base text-slate-900">QR Codes das Mesas</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Gere e imprima os cartões prontos para cada mesa do estabelecimento.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="window.printTableQrCodesTab()" class="bg-slate-900 hover:bg-black text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95 flex items-center gap-1.5 shadow-md">
-                <span>𖤓 Imprimir Todos os Cartões</span>
-              </button>
-            </div>
+            <button onclick="window.printTableQrCodesTab()" class="bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-colors">
+              Imprimir Todos os Cartões
+            </button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
             <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-gray-700">Quantidade de Mesas:</label>
-              <input type="number" id="input-qr-tables-qty-tab" value="10" min="1" max="100" class="w-20 p-2 text-xs font-black border border-gray-300 rounded-xl text-center focus:outline-none focus:border-purple-500 bg-white" />
+              <label class="text-xs font-semibold text-slate-700">Quantidade de Mesas:</label>
+              <input type="number" id="input-qr-tables-qty-tab" value="10" min="1" max="100" class="w-20 p-2 text-xs font-bold border border-slate-200 rounded-xl text-center focus:outline-none focus:border-[#b43d00] bg-white tabular-nums" />
             </div>
-            <button onclick="window.generateTableQrCodesTab()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-5 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95 shadow-xs">
-              ⚡ Gerar / Atualizar QR Codes
+            <button onclick="window.generateTableQrCodesTab()" class="bg-[#fff1ea] hover:bg-[#fed7c3] text-[#b43d00] border border-[#fed7c3] font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer transition-colors">
+              Gerar / Atualizar QR Codes
             </button>
           </div>
 
           <!-- Preview Grid in Tab -->
-          <div id="tab-qr-codes-printable-grid" class="p-4 bg-gray-50 rounded-2xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-h-[550px] overflow-y-auto">
+          <div id="tab-qr-codes-printable-grid" class="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-h-[550px] overflow-y-auto">
             <!-- Will be populated dynamically -->
-          </div>
-        </div>
-
-        <!-- COMO FUNCIONA O FLUXO TOUCH / MESAS -->
-        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
-          <h3 class="font-display font-bold text-sm text-gray-800 flex items-center gap-2">
-            <span>⚙️</span> Como funciona o Fluxo Inteligente Touch & Mesas
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-left">
-              <span class="text-xl">1️⃣ 🔲</span>
-              <h4 class="font-bold text-xs text-slate-800">QR Code na Mesa</h4>
-              <p class="text-[10px] text-gray-500 leading-relaxed font-medium">O cliente aponta a câmera do celular para a mesa e o cardápio touch abre já identificado com o número da mesa.</p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-left">
-              <span class="text-xl">2️⃣ ⚡</span>
-              <h4 class="font-bold text-xs text-slate-800">Comanda Aberta</h4>
-              <p class="text-[10px] text-gray-500 leading-relaxed font-medium">O primeiro pedido abre a comanda daquela mesa no painel. O cliente pode continuar pedindo mais itens a qualquer momento.</p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-left">
-              <span class="text-xl">3️⃣ 🖨️</span>
-              <h4 class="font-bold text-xs text-slate-800">Impressão na Cozinha</h4>
-              <p class="text-[10px] text-gray-500 leading-relaxed font-medium">Quando o cliente adiciona novos itens, a impressora térmica emite a comanda somente com as novidades para a cozinha preparar.</p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-left">
-              <span class="text-xl">4️⃣ 💵</span>
-              <h4 class="font-bold text-xs text-slate-800">Baixa e Receber</h4>
-              <p class="text-[10px] text-gray-500 leading-relaxed font-medium">No painel de Meus Pedidos, você clica no botão "💵 Receber" para dar baixa e fechar a mesa com o valor total acumulado.</p>
-            </div>
           </div>
         </div>
       </div>
@@ -1255,153 +1259,151 @@ window.copyStoreLink = function() {
   </div> <!-- Closing layout container -->
 
   <!-- MODAL: QR CODES DE MESAS -->
-  <div id="mesa-qrcode-modal" class="fixed inset-0 bg-black/70 z-[70] flex items-center justify-center p-4 hidden backdrop-blur-xs">
-    <div class="bg-white rounded-3xl w-full max-w-2xl p-6 shadow-2xl flex flex-col relative text-left space-y-4 max-h-[90vh] overflow-hidden">
-      <button onclick="document.getElementById('mesa-qrcode-modal').classList.add('hidden')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
+  <div id="mesa-qrcode-modal" class="fixed inset-0 bg-slate-950/60 z-[70] flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-2xl p-6 shadow-2xl flex flex-col relative text-left space-y-4 max-h-[90vh] overflow-hidden border border-slate-200">
+      <button onclick="document.getElementById('mesa-qrcode-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-900 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
 
       <div class="space-y-1">
-        <h3 class="font-display font-black text-lg text-gray-900 flex items-center gap-2">
-          <span>🔲 Gerador de QR Codes de Mesas</span>
-        </h3>
-        <p class="text-xs text-gray-500 font-medium">Gere e imprima cartões com QR Code para colar nas mesas do estabelecimento. O cliente escaneia e faz o pedido direto na comanda da mesa!</p>
+        <h3 class="font-display font-bold text-lg text-slate-900">Gerador de QR Codes de Mesas</h3>
+        <p class="text-xs text-slate-500">Gere e imprima cartões com QR Code para colar nas mesas do estabelecimento.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
         <div class="flex items-center gap-2">
-          <label class="text-xs font-bold text-gray-700">Qtd. Mesas:</label>
-          <input type="number" id="input-qr-tables-qty" value="10" min="1" max="100" class="w-16 p-2 text-xs font-black border border-gray-300 rounded-lg text-center focus:outline-none focus:border-amber-500" />
+          <label class="text-xs font-semibold text-slate-700">Qtd. Mesas:</label>
+          <input type="number" id="input-qr-tables-qty" value="10" min="1" max="100" class="w-16 p-2 text-xs font-bold border border-slate-200 rounded-xl text-center focus:outline-none focus:border-[#b43d00] bg-white tabular-nums" />
         </div>
-        <button onclick="window.generateTableQrCodes()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-2 rounded-xl cursor-pointer transition-all active:scale-95 shadow-xs">
-          ⚡ Gerar QR Codes
+        <button onclick="window.generateTableQrCodes()" class="bg-[#fff1ea] hover:bg-[#fed7c3] text-[#b43d00] border border-[#fed7c3] font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer transition-colors">
+          Gerar QR Codes
         </button>
-        <button onclick="window.printTableQrCodes()" class="bg-slate-900 hover:bg-black text-white font-black text-xs px-4 py-2 rounded-xl cursor-pointer transition-all active:scale-95 flex items-center gap-1.5 ml-auto shadow-md">
-          <span>𖤓 Imprimir Cartões de Mesa</span>
+        <button onclick="window.printTableQrCodes()" class="bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer transition-colors ml-auto">
+          Imprimir Cartões de Mesa
         </button>
       </div>
 
       <!-- Container that will be printed -->
-      <div id="qr-codes-printable-grid" class="flex-grow overflow-y-auto p-4 bg-gray-100 rounded-2xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div id="qr-codes-printable-grid" class="flex-grow overflow-y-auto p-4 bg-slate-50 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         <!-- Generated Cards with QR Codes -->
       </div>
     </div>
   </div>
 
   <!-- MODAL: ADD/EDIT PROMOTIONAL COUPONS -->
-  <div id="coupon-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
-    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden flex flex-col relative transform scale-95 duration-200 transition-transform">
-      <button onclick="toggleCouponModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
+  <div id="coupon-modal" class="fixed inset-0 bg-slate-950/60 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden flex flex-col relative transform scale-95 duration-200 transition-transform border border-slate-200">
+      <button onclick="toggleCouponModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-slate-900 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
 
-      <div class="p-6 border-b border-gray-100">
-        <h2 id="coupon-modal-title" class="font-display font-bold text-md text-gray-800 leading-tight">Criar Cupom de Desconto</h2>
-        <p class="text-[10px] text-gray-400 mt-0.5">Defina as validações e percentuais de desconto</p>
+      <div class="p-6 border-b border-slate-100">
+        <h2 id="coupon-modal-title" class="font-display font-bold text-base text-slate-900 leading-tight">Criar Cupom de Desconto</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Defina as validações e percentuais de desconto</p>
       </div>
 
       <form id="coupon-modal-form" class="p-6 space-y-4 flex-grow">
         <input type="hidden" id="coupon-form-id">
 
         <div class="space-y-1">
-          <label class="block text-[10px] font-bold text-gray-500 uppercase">Código do Cupom *</label>
-          <input type="text" id="coupon-form-code" required placeholder="Ex: POP10" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none uppercase">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Código do Cupom *</label>
+          <input type="text" id="coupon-form-code" required placeholder="Ex: POP10" class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] uppercase font-mono">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
-            <label class="block text-[10px] font-bold text-gray-500 uppercase">Tipo</label>
-            <select id="coupon-form-type" required class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tipo</label>
+            <select id="coupon-form-type" required class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] bg-white">
               <option value="percentual">Percentual (%)</option>
               <option value="fixo">Crédito Fixo (R$)</option>
             </select>
           </div>
           <div class="space-y-1">
-            <label class="block text-[10px] font-bold text-gray-500 uppercase">Valor de Abatimento *</label>
-            <input type="number" step="0.01" id="coupon-form-value" required placeholder="Ex: 10" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Valor Abatimento *</label>
+            <input type="number" step="0.01" id="coupon-form-value" required placeholder="Ex: 10" class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] tabular-nums">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
-            <label class="block text-[10px] font-bold text-gray-500 uppercase">Min. de Compra (R$)</label>
-            <input type="number" step="0.01" id="coupon-form-min-value" placeholder="Opcional. Ex: 50" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Min. Compra (R$)</label>
+            <input type="number" step="0.01" id="coupon-form-min-value" placeholder="Opcional" class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] tabular-nums">
           </div>
           <div class="space-y-1">
-            <label class="block text-[10px] font-bold text-gray-500 uppercase">Validade/Expiração *</label>
-            <input type="date" id="coupon-form-expiry" required class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Expiração *</label>
+            <input type="date" id="coupon-form-expiry" required class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 py-1">
-          <input type="checkbox" id="coupon-form-active" checked class="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500">
-          <label for="coupon-form-active" class="text-xs font-semibold text-gray-700 select-none cursor-pointer">Cupom ativo para uso?</label>
-        </div>
-
-        <div class="flex items-center gap-1.5 py-1">
-          <input type="checkbox" id="coupon-form-first-order" class="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500">
-          <label for="coupon-form-first-order" class="text-xs font-semibold text-gray-700 select-none cursor-pointer">Válido apenas no primeiro pedido</label>
-        </div>
-
-        <div class="flex items-center gap-1.5 py-1">
-          <input type="checkbox" id="coupon-form-automatic" class="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500">
-          <label for="coupon-form-automatic" class="text-xs font-semibold text-gray-700 select-none cursor-pointer">Aplicar desconto automaticamente no carrinho?</label>
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 select-none cursor-pointer">
+            <input type="checkbox" id="coupon-form-active" checked class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+            <span>Cupom ativo para uso?</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 select-none cursor-pointer">
+            <input type="checkbox" id="coupon-form-first-order" class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+            <span>Válido apenas no primeiro pedido</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 select-none cursor-pointer">
+            <input type="checkbox" id="coupon-form-automatic" class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
+            <span>Aplicar desconto automaticamente no carrinho?</span>
+          </label>
         </div>
 
         <div class="pt-2 flex gap-3">
-          <button type="button" onclick="toggleCouponModal(false)" class="flex-1 border border-gray-200 py-3 rounded-xl text-xs text-gray-500 hover:bg-gray-50 font-semibold cursor-pointer">Cancelar</button>
-          <button type="submit" class="flex-1 bg-brand-primary hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-xs shadow-md transition-all cursor-pointer">Salvar</button>
+          <button type="button" onclick="toggleCouponModal(false)" class="flex-1 border border-slate-200 py-2.5 rounded-xl text-xs text-slate-600 hover:bg-slate-50 font-semibold cursor-pointer">Cancelar</button>
+          <button type="submit" class="flex-1 bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2.5 rounded-xl text-xs shadow-xs transition-colors cursor-pointer">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: ENVIAR CAMPANHA DE NOTIFICAÇÃO PUSH -->
-  <div id="notification-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
-    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden flex flex-col relative transform scale-95 duration-200 transition-transform">
-      <button onclick="toggleNotificationModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
+  <div id="notification-modal" class="fixed inset-0 bg-slate-950/60 z-50 flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden flex flex-col relative transform scale-95 duration-200 transition-transform border border-slate-200">
+      <button onclick="toggleNotificationModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-slate-900 p-2 text-sm font-bold z-10 cursor-pointer">✕</button>
 
-      <div class="p-6 border-b border-gray-100">
-        <h2 class="font-display font-bold text-md text-gray-800 leading-tight">Disparar Nova Campanha</h2>
-        <p class="text-[10px] text-gray-400 mt-0.5">Sua mensagem aparecerá em tempo real na tela do celular ou computador dos seus clientes.</p>
+      <div class="p-6 border-b border-slate-100">
+        <h2 class="font-display font-bold text-base text-slate-900 leading-tight">Disparar Nova Campanha</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Sua mensagem aparecerá na tela dos seus clientes.</p>
       </div>
 
       <form id="notification-modal-form" class="p-6 space-y-4 flex-grow">
         <div class="space-y-1">
-          <label class="block text-[10px] font-bold text-gray-500 uppercase">Título da Notificação *</label>
-          <input type="text" id="notification-form-title" required placeholder="Ex: Pizza em Dobro hoje! 🍕" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Título da Notificação *</label>
+          <input type="text" id="notification-form-title" required placeholder="Ex: Pizza em Dobro hoje!" class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
         </div>
 
         <div class="space-y-1">
-          <label class="block text-[10px] font-bold text-gray-500 uppercase">Mensagem / Texto *</label>
-          <textarea id="notification-form-body" required rows="3" placeholder="Ex: Compre qualquer Pizza Grande hoje e ganhe uma mini pizza doce totalmente grátis! Aproveite..." class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none resize-none"></textarea>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Mensagem / Texto *</label>
+          <textarea id="notification-form-body" required rows="3" placeholder="Escreva uma oferta curta e direta..." class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] resize-none"></textarea>
         </div>
 
         <div class="space-y-1">
-          <label class="block text-[10px] font-bold text-gray-500 uppercase">Link de Destino (Opcional)</label>
-          <input type="url" id="notification-form-link" placeholder="Ex: https://seusite.com.br/promo" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none">
-          <p class="text-[9px] text-gray-400">Por padrão, clicar na notificação abrirá o seu cardápio.</p>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Link de Destino (Opcional)</label>
+          <input type="url" id="notification-form-link" placeholder="Ex: https://seusite.com.br/promo" class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00]">
+          <p class="text-[11px] text-slate-400">Por padrão, clicar na notificação abrirá o seu cardápio.</p>
         </div>
 
         <div class="space-y-1.5 pt-1">
-          <label class="block text-[10px] font-bold text-gray-500 uppercase">Quando enviar? *</label>
-          <div class="flex items-center gap-4 bg-gray-50 p-2.5 rounded-xl border border-gray-150">
-            <label class="inline-flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer font-semibold select-none">
-              <input type="radio" name="send_time_type" value="now" checked class="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500 accent-orange-600">
-              <span>Enviar Agora 🚀</span>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quando enviar? *</label>
+          <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer font-semibold select-none">
+              <input type="radio" name="send_time_type" value="now" checked class="w-4 h-4 accent-[#b43d00]">
+              <span>Enviar Agora</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer font-semibold select-none">
-              <input type="radio" name="send_time_type" value="scheduled" class="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500 accent-orange-600">
-              <span>Agendar Envio 📅</span>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer font-semibold select-none">
+              <input type="radio" name="send_time_type" value="scheduled" class="w-4 h-4 accent-[#b43d00]">
+              <span>Agendar Envio</span>
             </label>
           </div>
         </div>
 
         <div id="schedule-datetime-container" class="space-y-1 hidden">
-          <label class="block text-[10px] font-bold text-gray-500 uppercase">Data e Hora do Envio *</label>
-          <input type="datetime-local" id="notification-form-datetime" class="w-full text-xs p-2.5 border border-gray-200 rounded-lg focus:outline-none bg-white">
-          <p class="text-[9px] text-gray-400">Selecione uma data e horário futuro para o disparo.</p>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Data e Hora do Envio *</label>
+          <input type="datetime-local" id="notification-form-datetime" class="w-full text-sm px-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none bg-white">
+          <p class="text-[11px] text-slate-400">Selecione uma data e horário futuro para o disparo.</p>
         </div>
 
         <div class="pt-2 flex gap-3">
-          <button type="button" onclick="toggleNotificationModal(false)" class="flex-1 border border-gray-200 py-3 rounded-xl text-xs text-gray-500 hover:bg-gray-50 font-semibold cursor-pointer">Cancelar</button>
-          <button type="submit" id="notification-submit-btn" class="flex-1 bg-brand-primary hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-xs shadow-md transition-all cursor-pointer">Disparar Agora 🚀</button>
+          <button type="button" onclick="toggleNotificationModal(false)" class="flex-1 border border-slate-200 py-2.5 rounded-xl text-xs text-slate-600 hover:bg-slate-50 font-semibold cursor-pointer">Cancelar</button>
+          <button type="submit" id="notification-submit-btn" class="flex-1 bg-[#b43d00] hover:bg-[#9a3412] text-white font-semibold py-2.5 rounded-xl text-xs shadow-xs transition-colors cursor-pointer">Disparar Agora</button>
         </div>
       </form>
     </div>
@@ -1667,13 +1669,13 @@ window.copyStoreLink = function() {
 
         if (btn) {
           btn.textContent = "✅ Configurações Salvas!";
-          btn.classList.remove('bg-brand-primary', 'hover:bg-orange-600');
-          btn.classList.add('bg-green-500', 'hover:bg-green-600');
+          btn.classList.remove('bg-[#b43d00]', 'hover:bg-[#9a3412]', 'bg-brand-primary', 'hover:bg-orange-600');
+          btn.classList.add('bg-[#15803d]', 'hover:bg-emerald-800');
           setTimeout(() => {
             btn.disabled = false;
             btn.textContent = 'Salvar Mensagens do Robô 💾';
-            btn.classList.remove('bg-green-500', 'hover:bg-green-600');
-            btn.classList.add('bg-brand-primary', 'hover:bg-orange-600');
+            btn.classList.remove('bg-[#15803d]', 'hover:bg-emerald-800');
+            btn.classList.add('bg-[#b43d00]', 'hover:bg-[#9a3412]');
           }, 3000);
         }
         
@@ -1701,15 +1703,46 @@ window.copyStoreLink = function() {
     // Switch tab handler
     window.switchTab = function(tabId) {
       const tabs = ['cadastro', 'banners', 'taxa-entrega', 'cupons', 'pagamentos', 'assinatura', 'motoboy', 'notificacoes', 'whatsapp', 'rapido'];
+      const subtitles = {
+        'cadastro': 'Perfil da loja, taxas de entrega, pagamentos e autoatendimento',
+        'banners': 'Aparência do cardápio digital e banners promocionais',
+        'taxa-entrega': 'Coordenadas GPS e cálculo de frete por quilometragem',
+        'cupons': 'Programa de fidelidade automática e cupons promocionais',
+        'pagamentos': 'Recebimento offline na entrega e gateway online PIX/Cartão',
+        'assinatura': 'Controle de acesso, renovação e ciclo de faturamento',
+        'motoboy': 'Acesso exclusivo para entregadores acompanharem rotas em tempo real',
+        'notificacoes': 'Dispare anúncios e promoções direto na tela dos clientes',
+        'whatsapp': 'Atendimento automático e integração via WhatsApp',
+        'rapido': 'Totem Pedido Rápido, Portal do Atendente e QR Codes das Mesas'
+      };
+
+      const subtitleEl = document.getElementById('perfil-header-subtitle');
+      if (subtitleEl && subtitles[tabId]) {
+        subtitleEl.textContent = subtitles[tabId];
+      }
+
       tabs.forEach(id => {
         const tabEl = document.getElementById(`tab-${id}`);
         if (tabEl) tabEl.classList.add('hidden');
         
         const btn = document.getElementById(`menu-btn-${id}`);
         if (btn) {
-          btn.className = "w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 text-gray-700 hover:bg-gray-50 border-l-4 border-transparent";
+          btn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all text-slate-700 hover:bg-slate-50";
+          const icon = btn.querySelector('svg');
+          if (icon) icon.classList.remove('text-[#b43d00]', 'text-emerald-700');
+          if (icon) icon.classList.add('text-slate-500');
+          const titleP = btn.querySelector('p:first-child');
+          if (titleP) {
+            titleP.classList.remove('text-[#b43d00]', 'text-[#9a3412]', 'text-emerald-800');
+            titleP.classList.add('text-slate-800');
+          }
+          const subP = btn.querySelector('p:last-child');
+          if (subP) {
+            subP.classList.remove('text-[#b43d00]/80');
+            subP.classList.add('text-slate-400');
+          }
           const arrow = btn.querySelector('span:last-child');
-          if (arrow) arrow.className = "text-gray-400 font-bold transition-transform";
+          if (arrow) arrow.className = "text-slate-400 text-xs transition-transform";
         }
       });
       
@@ -1718,27 +1751,24 @@ window.copyStoreLink = function() {
       
       const activeBtn = document.getElementById(`menu-btn-${tabId}`);
       if (activeBtn) {
-        if (tabId === 'motoboy') {
-          activeBtn.className = "w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-amber-50 text-amber-700 border-l-4 border-amber-500 pl-2.5";
-          const arrow = activeBtn.querySelector('span:last-child');
-          if (arrow) arrow.className = "text-amber-600 font-bold translate-x-1 transition-transform";
-        } else if (tabId === 'assinatura') {
-          activeBtn.className = "w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-green-50 text-green-700 border-l-4 border-green-500 pl-2.5";
-          const arrow = activeBtn.querySelector('span:last-child');
-          if (arrow) arrow.className = "text-green-600 font-bold translate-x-1 transition-transform";
-        } else if (tabId === 'whatsapp') {
-          activeBtn.className = "w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-emerald-50 text-emerald-700 border-l-4 border-emerald-500 pl-2.5";
-          const arrow = activeBtn.querySelector('span:last-child');
-          if (arrow) arrow.className = "text-emerald-600 font-bold translate-x-1 transition-transform";
-        } else if (tabId === 'rapido') {
-          activeBtn.className = "w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-purple-50 text-purple-700 border-l-4 border-purple-600 pl-2.5";
-          const arrow = activeBtn.querySelector('span:last-child');
-          if (arrow) arrow.className = "text-purple-600 font-bold translate-x-1 transition-transform";
-        } else {
-          activeBtn.className = "w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all duration-205 bg-orange-50 text-brand-primary border-l-4 border-brand-primary pl-2.5";
-          const arrow = activeBtn.querySelector('span:last-child');
-          if (arrow) arrow.className = "text-brand-primary font-bold translate-x-1 transition-transform";
+        activeBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold cursor-pointer transition-all bg-[#fff1ea] text-[#9a3412]";
+        const icon = activeBtn.querySelector('svg');
+        if (icon) {
+          icon.classList.remove('text-slate-500');
+          icon.classList.add('text-[#b43d00]');
         }
+        const titleP = activeBtn.querySelector('p:first-child');
+        if (titleP) {
+          titleP.classList.remove('text-slate-800');
+          titleP.classList.add('text-[#9a3412]');
+        }
+        const subP = activeBtn.querySelector('p:last-child');
+        if (subP) {
+          subP.classList.remove('text-slate-400');
+          subP.classList.add('text-[#b43d00]/80');
+        }
+        const arrow = activeBtn.querySelector('span:last-child');
+        if (arrow) arrow.className = "text-[#b43d00] font-bold text-sm translate-x-0.5 transition-transform";
       }
       
       localStorage.setItem('popfood_admin_last_tab', tabId);
@@ -2051,13 +2081,13 @@ window.copyStoreLink = function() {
 
         if (btn) {
           btn.textContent = '✅ Configurações Salvas!';
-          btn.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'text-slate-950');
-          btn.classList.add('bg-emerald-600', 'text-white');
+          btn.classList.remove('bg-[#b43d00]', 'hover:bg-[#9a3412]');
+          btn.classList.add('bg-[#15803d]', 'hover:bg-emerald-800');
           setTimeout(() => {
             btn.textContent = origText;
             btn.disabled = false;
-            btn.classList.remove('bg-emerald-600', 'text-white');
-            btn.classList.add('bg-amber-500', 'hover:bg-amber-400', 'text-slate-950');
+            btn.classList.remove('bg-[#15803d]', 'hover:bg-emerald-800');
+            btn.classList.add('bg-[#b43d00]', 'hover:bg-[#9a3412]');
           }, 2500);
         }
       } catch (err) {
@@ -2105,25 +2135,25 @@ window.copyStoreLink = function() {
         const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(targetUrl)}`;
 
         const card = document.createElement('div');
-        card.className = "bg-white p-4 rounded-2xl border-2 border-slate-900 shadow-md flex flex-col items-center justify-center text-center space-y-2 break-inside-avoid print:border-2 print:border-black";
+        card.className = "bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 flex flex-col items-center justify-center text-center space-y-2.5 break-inside-avoid print:border print:border-black print:bg-white";
         card.innerHTML = `
-          <div class="text-slate-900 font-display font-black text-xs uppercase tracking-wider truncate max-w-full">
+          <div class="text-slate-900 font-display font-bold text-xs uppercase tracking-wider truncate max-w-full">
             ${storeName}
           </div>
-          <div class="bg-amber-500 text-slate-950 px-4 py-1 rounded-full font-display font-black text-sm tracking-wide shadow-xs">
+          <div class="bg-[#fff1ea] border border-[#fed7c3] text-[#b43d00] px-3.5 py-1 rounded-full font-display font-bold text-xs tracking-wide">
             MESA ${tableNum}
           </div>
-          <div class="p-2 bg-white rounded-xl border border-slate-200 shadow-inner my-1">
+          <div class="p-2 bg-white rounded-xl border border-slate-200 shadow-xs my-1">
             <img src="${qrImgUrl}" alt="QR Code Mesa ${tableNum}" class="w-28 h-28 object-contain" />
           </div>
-          <p class="text-[10px] font-extrabold text-slate-700 leading-tight">
-            📱 Escaneie para pedir!
+          <p class="text-[11px] font-semibold text-slate-600 leading-tight">
+            Escaneie para pedir
           </p>
           <div class="flex items-center gap-1.5 pt-1 print:hidden w-full">
-            <button onclick="navigator.clipboard.writeText('${targetUrl}').then(() => alert('Link da Mesa ${tableNum} copiado!'))" class="flex-1 text-[9px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 py-1.5 px-2 rounded-lg transition-colors cursor-pointer">
+            <button onclick="navigator.clipboard.writeText('${targetUrl}').then(() => alert('Link da Mesa ${tableNum} copiado!'))" class="flex-1 text-[10px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 py-1.5 px-2 rounded-lg transition-colors cursor-pointer">
               Copiar Link
             </button>
-            <a href="${targetUrl}" target="_blank" class="text-[9px] font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 py-1.5 px-2 rounded-lg transition-colors">
+            <a href="${targetUrl}" target="_blank" class="text-[10px] font-semibold bg-[#e0f2fe]/80 hover:bg-[#bae6fd] text-[#026aa7] py-1.5 px-2.5 rounded-lg transition-colors">
               Abrir
             </a>
           </div>
@@ -2247,6 +2277,10 @@ window.copyStoreLink = function() {
         if (snap.exists()) {
           profileData = snap.data();
           
+          const sidebarSub = document.getElementById('sidebar-store-subtitle');
+          if (sidebarSub && profileData.name) sidebarSub.textContent = profileData.name;
+          const logoDisplayName = document.getElementById('logo-store-display-name');
+          if (logoDisplayName && profileData.name) logoDisplayName.textContent = profileData.name;
           (document.getElementById('store-name') || {}).value = profileData.name || '';
           (document.getElementById('store-desc') || {}).value = profileData.description || '';
           (document.getElementById('store-phone') || {}).value = profileData.phone || '';
@@ -2275,6 +2309,9 @@ window.copyStoreLink = function() {
           // Cardapio display settings
           (document.getElementById('profile-destaques-ativo') || {}).checked = profileData.destaquesAtivo === true;
           (document.getElementById('profile-mostrar-indisponiveis') || {}).checked = profileData.mostrarIndisponiveis !== false; // Default to true
+          if (typeof window.setThemeColorSelection === 'function') {
+            window.setThemeColorSelection(profileData.themeColor || '#9a4407');
+          }
           (document.getElementById('whatsapp-bot-active') || {}).checked = profileData.whatsappBotPaused !== true;
           
           // Populate custom whatsapp bot settings
@@ -2731,8 +2768,16 @@ window.copyStoreLink = function() {
       if (!parent) return;
       parent.innerHTML = '';
 
+      const uplRow = document.getElementById('banner-uploader-row');
       if (bannersList.length === 0) {
-        parent.innerHTML = `<div class="text-center py-4 text-xs text-gray-400 bg-gray-50 border border-dashed rounded-xl border-gray-250">Nenhum banner ativo</div>`;
+        if (uplRow) uplRow.classList.remove('hidden');
+        parent.innerHTML = `
+          <div class="text-center py-10 px-4 bg-slate-50/70 border border-dashed rounded-2xl border-slate-200 flex flex-col items-center justify-center gap-1.5">
+            <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <p class="text-xs font-bold text-slate-800">Nenhum banner ativo</p>
+            <p class="text-[11px] text-slate-500">Envie imagens 1280x720 para destacar combos e promoções</p>
+          </div>
+        `;
         return;
       }
 
@@ -2741,26 +2786,27 @@ window.copyStoreLink = function() {
         let linkUrl = typeof item === 'string' ? '' : (item.linkUrl || '');
 
         const row = document.createElement('div');
-        row.className = "flex flex-col gap-2 p-3 bg-gray-50 rounded-xl border border-gray-150";
+        row.className = "flex flex-col gap-2.5 p-3.5 bg-slate-50/70 rounded-xl border border-slate-200/80";
         row.innerHTML = `
-          <div class="relative rounded-xl overflow-hidden border shadow-sm aspect-video group">
+          <div class="relative rounded-xl overflow-hidden border border-slate-200 shadow-xs aspect-video group">
             <img src="${b64}" class="w-full h-full object-cover">
-            <button onclick="removeBannerByIndex(${idx})" class="absolute bottom-2 right-2 bg-black/60 hover:bg-brand-danger text-white p-1 rounded-md text-[10px] font-bold cursor-pointer transition-colors">Remover banner</button>
+            <button onclick="removeBannerByIndex(${idx})" class="absolute bottom-2.5 right-2.5 bg-slate-900/80 hover:bg-[#dc2626] text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors">Remover banner</button>
           </div>
           <div class="flex items-center gap-2">
-            <label class="text-[10px] font-bold text-gray-500 uppercase whitespace-nowrap">Link:</label>
-            <input type="url" id="banner-link-${idx}" value="${linkUrl}" placeholder="Ex: https://instagram.com/..." class="w-full text-xs p-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-brand-primary" onchange="updateBannerLink(${idx}, this.value)">
+            <label class="text-[11px] font-bold text-slate-500 uppercase whitespace-nowrap">Link:</label>
+            <input type="url" id="banner-link-${idx}" value="${linkUrl}" placeholder="Ex: https://instagram.com/..." class="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#b43d00]" onchange="updateBannerLink(${idx}, this.value)">
           </div>
         `;
         parent.appendChild(row);
       });
 
       // Exceeded limiter toggle Add button
-      const uplRow = document.getElementById('banner-uploader-row');
-      if (bannersList.length >= 3) {
-        uplRow.classList.add('hidden');
-      } else {
-        uplRow.classList.remove('hidden');
+      if (uplRow) {
+        if (bannersList.length >= 3) {
+          uplRow.classList.add('hidden');
+        } else {
+          uplRow.classList.remove('hidden');
+        }
       }
     }
 
@@ -2791,35 +2837,68 @@ window.copyStoreLink = function() {
       }
     };
 
+    window.setThemeColorSelection = function(hexColor) {
+      const normalized = /^#[0-9a-fA-F]{6}$/.test(String(hexColor || '').trim())
+        ? String(hexColor).trim().toLowerCase()
+        : '#9a4407';
+
+      const picker = document.getElementById('profile-theme-color-picker');
+      const hexLbl = document.getElementById('profile-theme-color-hex');
+      const preview = document.getElementById('profile-theme-color-preview');
+      if (picker) picker.value = normalized;
+      if (hexLbl) hexLbl.textContent = normalized.toUpperCase();
+      if (preview) preview.style.backgroundColor = normalized;
+
+      document.querySelectorAll('.theme-preset-btn').forEach((btn) => {
+        const preset = (btn.getAttribute('data-theme-preset') || '').toLowerCase();
+        if (preset === normalized) {
+          btn.classList.add('border-slate-900', 'ring-2', 'ring-slate-900/15', 'bg-slate-50');
+          btn.classList.remove('border-slate-200', 'bg-white');
+        } else {
+          btn.classList.remove('border-slate-900', 'ring-2', 'ring-slate-900/15', 'bg-slate-50');
+          btn.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+    };
+
     window.saveCardapioConfig = async function() {
       const isDestaquesAtivo = document.getElementById('profile-destaques-ativo').checked;
       const destaquesTipoElem = document.querySelector('input[name="profile-destaques-tipo"]:checked');
       const destaquesTipo = destaquesTipoElem ? destaquesTipoElem.value : 'mais_pedidos';
       const isMostrarIndisponiveis = document.getElementById('profile-mostrar-indisponiveis').checked;
+      const rawColor = document.getElementById('profile-theme-color-picker')?.value || '#9a4407';
+      const themeColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor.toLowerCase() : '#9a4407';
 
       const profileRef = doc(db, COLLECTIONS.restaurantProfile, window.currentStoreId);
       
-      const btn = event.target;
-      const originalText = btn.textContent;
-      btn.textContent = 'Salvando...';
-      btn.disabled = true;
+      const btn = (typeof event !== 'undefined' && event?.currentTarget) || document.getElementById('btn-save-cardapio-config');
+      const originalText = btn ? btn.textContent : 'Salvar Exibição';
+      if (btn) {
+        btn.textContent = 'Salvando...';
+        btn.disabled = true;
+      }
 
       try {
         await updateDoc(profileRef, {
           destaquesAtivo: isDestaquesAtivo,
           destaquesTipo: destaquesTipo,
-          mostrarIndisponiveis: isMostrarIndisponiveis
+          mostrarIndisponiveis: isMostrarIndisponiveis,
+          themeColor: themeColor
         });
-        btn.textContent = 'Salvo!';
+        if (btn) btn.textContent = 'Salvo!';
         setTimeout(() => {
-          btn.textContent = originalText;
-          btn.disabled = false;
+          if (btn) {
+            btn.textContent = originalText;
+            btn.disabled = false;
+          }
         }, 2000);
       } catch (err) {
         console.error("Error saving cardapio config:", err);
         alert("Erro ao salvar configuração de exibição.");
-        btn.textContent = originalText;
-        btn.disabled = false;
+        if (btn) {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
       }
     };
 
@@ -3099,19 +3178,20 @@ window.copyStoreLink = function() {
         await setDoc(doc(db, COLLECTIONS.restaurantProfile, window.currentStoreId), profileObj, { merge: true });
         
         // Update button text to show success state
-        const saveBtn = document.getElementById('save-profile-btn');
-        if (saveBtn) {
-          const originalText = saveBtn.textContent;
-          saveBtn.textContent = "✅ Informações salvas com sucesso!";
-          saveBtn.classList.remove('bg-brand-primary', 'hover:bg-orange-600');
-          saveBtn.classList.add('bg-green-500', 'hover:bg-green-600');
-          
-          setTimeout(() => {
-            saveBtn.textContent = originalText;
-            saveBtn.classList.remove('bg-green-500', 'hover:bg-green-600');
-            saveBtn.classList.add('bg-brand-primary', 'hover:bg-orange-600');
-          }, 3000);
-        }
+        ['save-profile-btn', 'save-payments-btn'].forEach(btnId => {
+          const saveBtn = document.getElementById(btnId);
+          if (saveBtn) {
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = "✅ Salvo com sucesso!";
+            saveBtn.classList.remove('bg-[#b43d00]', 'hover:bg-[#9a3412]');
+            saveBtn.classList.add('bg-[#15803d]', 'hover:bg-emerald-800');
+            setTimeout(() => {
+              saveBtn.textContent = originalText;
+              saveBtn.classList.remove('bg-[#15803d]', 'hover:bg-emerald-800');
+              saveBtn.classList.add('bg-[#b43d00]', 'hover:bg-[#9a3412]');
+            }, 3000);
+          }
+        });
         
         loadRestaurantProfileData();
       } catch (err) {
@@ -3131,27 +3211,27 @@ window.copyStoreLink = function() {
         const val = existingRates[km] !== undefined ? existingRates[km] : 5.00; // default to 5.00 BRL
         const timeVal = existingTimes && existingTimes[km] !== undefined ? existingTimes[km] : (15 + km * 5); // default estimate: 15 + km * 5 mins
         const inputDiv = document.createElement('div');
-        inputDiv.className = "p-3 bg-gray-50 border border-gray-150 rounded-xl shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        inputDiv.className = "px-4 py-3 bg-slate-50/70 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3";
 
         inputDiv.innerHTML = `
-          <div class="min-w-[80px]">
-            <span class="text-xs font-bold text-gray-700">Raio até ${km} km</span>
+          <div class="min-w-[110px]">
+            <span class="text-xs font-bold text-slate-800">Raio até ${km} km</span>
           </div>
-          <div class="flex items-center gap-3 flex-grow">
+          <div class="flex items-center gap-4 flex-grow sm:justify-end">
             <!-- Rate row -->
-            <div class="flex-1 space-y-0.5">
-              <label class="block text-[8px] font-bold text-gray-400 uppercase">Taxa de Entrega</label>
-              <div class="flex items-center gap-1 font-semibold text-xs text-gray-600 bg-white border border-gray-200 px-2 py-1 rounded-lg">
-                <span class="text-[10px] text-gray-400">R$</span>
-                <input type="number" step="0.10" id="rate-km-${km}" value="${val.toFixed(2)}" class="w-full bg-transparent focus:outline-none font-bold text-gray-700 text-right">
+            <div class="flex items-center gap-2">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Taxa</label>
+              <div class="flex items-center gap-1.5 text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-lg w-28">
+                <span class="text-[11px] font-semibold text-slate-400">R$</span>
+                <input type="number" step="0.10" id="rate-km-${km}" value="${val.toFixed(2)}" class="w-full bg-transparent focus:outline-none font-bold text-slate-800 text-right tabular-nums">
               </div>
             </div>
             <!-- Time row -->
-            <div class="flex-1 space-y-0.5">
-              <label class="block text-[8px] font-bold text-gray-400 uppercase">Tempo Estimado</label>
-              <div class="flex items-center gap-1 font-semibold text-xs text-gray-600 bg-white border border-gray-200 px-2 py-1 rounded-lg">
-                <input type="number" step="1" id="time-km-${km}" value="${timeVal}" class="w-full bg-transparent focus:outline-none font-bold text-gray-700 text-right">
-                <span class="text-[9px] text-gray-400">min</span>
+            <div class="flex items-center gap-2">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Tempo</label>
+              <div class="flex items-center gap-1.5 text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-lg w-24">
+                <input type="number" step="1" id="time-km-${km}" value="${timeVal}" class="w-full bg-transparent focus:outline-none font-bold text-slate-800 text-right tabular-nums">
+                <span class="text-[11px] font-semibold text-slate-400">min</span>
               </div>
             </div>
           </div>
@@ -3201,12 +3281,12 @@ window.copyStoreLink = function() {
         if (btn) {
           const orig = btn.textContent;
           btn.textContent = "✅ Salvo com Sucesso!";
-          btn.classList.remove('bg-gray-800', 'hover:bg-gray-950');
-          btn.classList.add('bg-green-500', 'hover:bg-green-600');
+          btn.classList.remove('bg-[#b43d00]', 'hover:bg-[#9a3412]');
+          btn.classList.add('bg-[#15803d]', 'hover:bg-emerald-800');
           setTimeout(() => {
             btn.textContent = orig;
-            btn.classList.remove('bg-green-500', 'hover:bg-green-600');
-            btn.classList.add('bg-gray-800', 'hover:bg-gray-950');
+            btn.classList.remove('bg-[#15803d]', 'hover:bg-emerald-800');
+            btn.classList.add('bg-[#b43d00]', 'hover:bg-[#9a3412]');
           }, 3000);
         }
       } catch (err) {
@@ -3234,12 +3314,12 @@ window.copyStoreLink = function() {
         if (btn) {
           const orig = btn.textContent;
           btn.textContent = "✅ Configuração Salva!";
-          btn.classList.remove('bg-brand-primary', 'hover:bg-orange-600');
-          btn.classList.add('bg-green-500', 'hover:bg-green-600');
+          btn.classList.remove('bg-[#b43d00]', 'hover:bg-[#9a3412]');
+          btn.classList.add('bg-[#15803d]', 'hover:bg-emerald-800');
           setTimeout(() => {
             btn.textContent = orig;
-            btn.classList.remove('bg-green-500', 'hover:bg-green-600');
-            btn.classList.add('bg-brand-primary', 'hover:bg-orange-600');
+            btn.classList.remove('bg-[#15803d]', 'hover:bg-emerald-800');
+            btn.classList.add('bg-[#b43d00]', 'hover:bg-[#9a3412]');
           }, 3000);
         }
       } catch (err) {
@@ -3262,39 +3342,39 @@ window.copyStoreLink = function() {
         });
 
         if (couponsList.length === 0) {
-          parent.innerHTML =`<div class="text-center py-6 text-xs text-gray-400">Nenhum cupom promocional cadastrado.</div>`;
+          parent.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 bg-slate-50/70 rounded-xl border border-dashed border-slate-200">Nenhum cupom promocional cadastrado.</div>`;
           return;
         }
 
         couponsList.forEach(coupon => {
           const card = document.createElement('div');
-          card.className = "bg-gray-50 p-3.5 border border-gray-150 rounded-2xl flex flex-col justify-between items-start gap-3 shadow-xs";
+          card.className = "bg-slate-50/70 p-4 border border-slate-200/80 rounded-2xl flex flex-col justify-between items-start gap-3";
           
           const discountStr = coupon.type === "percentual" ? `${coupon.value}% de desconto` : `R$ ${coupon.value.toFixed(2)} de desconto`;
           const validityDate = new Date(coupon.expiry).toLocaleDateString('pt-BR');
-          const isAtvPill = coupon.active ? 'bg-green-150 text-brand-secondary font-bold' : 'bg-red-150 text-brand-danger font-bold';
-          const isFirstOrderPill = coupon.firstOrderOnly ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-purple-150 text-purple-700 font-bold ml-1">1º Pedido</span>' : '';
-          const isAutomaticPill = coupon.automatic ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-blue-150 text-blue-700 font-bold ml-1">⚡ Automático</span>' : '';
-          const minValStr = coupon.minValue ? `<span class="text-[9px] px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 font-bold ml-1">Min: R$ ${parseFloat(coupon.minValue).toFixed(2)}</span>` : '';
+          const isAtvPill = coupon.active ? 'bg-emerald-50 text-[#15803d] border border-emerald-200 font-bold' : 'bg-red-50 text-[#dc2626] border border-red-200 font-bold';
+          const isFirstOrderPill = coupon.firstOrderOnly ? '<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-semibold">1º Pedido</span>' : '';
+          const isAutomaticPill = coupon.automatic ? '<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#e0f2fe] text-[#026aa7] font-semibold">Automático</span>' : '';
+          const minValStr = coupon.minValue ? `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-700 font-semibold tabular-nums">Mín: R$ ${parseFloat(coupon.minValue).toFixed(2)}</span>` : '';
 
           card.innerHTML = `
             <div class="space-y-1.5 w-full">
-              <div class="flex items-center justify-between">
-                <div class="flex flex-wrap items-center gap-1">
-                  <span class="font-mono text-xs font-bold text-gray-800 tracking-wider">🏷️ ${coupon.code}</span>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-xs font-bold text-slate-900 tracking-wider uppercase">${coupon.code}</span>
                   ${isFirstOrderPill}
                   ${isAutomaticPill}
                   ${minValStr}
                 </div>
-                <span class="text-[9px] px-2 py-0.5 rounded-full ${isAtvPill}">${coupon.active ? 'Ativo' : 'Inativo'}</span>
+                <span class="text-[10px] px-2.5 py-0.5 rounded-full ${isAtvPill}">${coupon.active ? 'Ativo' : 'Inativo'}</span>
               </div>
-              <p class="text-xs font-semibold text-brand-primary">${discountStr}</p>
-              <p class="text-[10px] text-gray-400">Expira em: ${validityDate}</p>
+              <p class="text-xs font-semibold text-[#b43d00] tabular-nums">${discountStr}</p>
+              <p class="text-[11px] text-slate-400">Expira em: ${validityDate}</p>
             </div>
             
-            <div class="flex items-center gap-1.5 self-end">
-              <button onclick="triggerCouponEditionTrigger('${coupon.id}')" class="text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 py-1 px-2.5 rounded transition-transform hover:scale-105">Editar</button>
-              <button onclick="deletePromotionalCouponAction('${coupon.id}')" class="text-[10px] font-bold text-brand-danger bg-red-50 hover:bg-red-100 py-1 px-2.5 rounded transition-transform hover:scale-105">✕ Excluir</button>
+            <div class="flex items-center gap-2 self-end">
+              <button onclick="triggerCouponEditionTrigger('${coupon.id}')" class="text-[11px] font-semibold text-[#026aa7] bg-[#e0f2fe]/80 hover:bg-[#bae6fd] py-1.5 px-3 rounded-lg transition-colors cursor-pointer">Editar</button>
+              <button onclick="deletePromotionalCouponAction('${coupon.id}')" class="text-[11px] font-semibold text-[#dc2626] bg-red-50 hover:bg-red-100 py-1.5 px-3 rounded-lg transition-colors cursor-pointer">Excluir</button>
             </div>
           `;
           parent.appendChild(card);
@@ -3476,21 +3556,21 @@ window.copyStoreLink = function() {
               
               scheduledList.forEach(sched => {
                 const card = document.createElement('div');
-                card.className = "bg-orange-50/40 p-4 border border-orange-100 rounded-2xl flex flex-col justify-between items-start gap-2 shadow-xs";
+                card.className = "bg-[#fff1ea]/60 p-4 border border-[#fed7c3] rounded-2xl flex flex-col justify-between items-start gap-2";
                 
                 const runDate = new Date(sched.scheduledFor).toLocaleString('pt-BR');
                 
                 card.innerHTML = `
                   <div class="w-full space-y-1.5 text-left">
                     <div class="flex items-center justify-between">
-                      <span class="text-xs font-bold text-gray-800">📅 ${sched.title}</span>
-                      <span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-600 font-bold">Agendado</span>
+                      <span class="text-xs font-bold text-slate-900">${sched.title}</span>
+                      <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Agendado</span>
                     </div>
-                    <p class="text-xs text-gray-650 leading-relaxed font-medium">${sched.body}</p>
-                    <div class="flex items-center justify-between text-[10px] text-gray-400 pt-1">
-                      <span class="text-orange-600 font-semibold">Enviar em: ${runDate}</span>
-                      <button onclick="cancelScheduledNotification('${sched.id}')" class="text-red-500 hover:text-red-700 transition-colors font-bold cursor-pointer ml-2" title="Cancelar Agendamento">
-                        Cancelar ❌
+                    <p class="text-xs text-slate-600 leading-relaxed font-medium">${sched.body}</p>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                      <span class="text-[#b43d00] font-semibold">Enviar em: ${runDate}</span>
+                      <button onclick="cancelScheduledNotification('${sched.id}')" class="text-[#dc2626] hover:underline font-semibold cursor-pointer ml-2" title="Cancelar Agendamento">
+                        Cancelar
                       </button>
                     </div>
                   </div>
@@ -3511,29 +3591,29 @@ window.copyStoreLink = function() {
         campaignsList.sort((a, b) => new Date(b.sentAt) - new Date(a.sentAt));
 
         if (campaignsList.length === 0) {
-          parent.innerHTML = `<div class="text-center py-6 text-xs text-gray-400">Nenhuma campanha de notificação push disparada ainda.</div>`;
+          parent.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 bg-slate-50/70 rounded-xl border border-dashed border-slate-200">Nenhuma campanha de notificação push disparada ainda.</div>`;
           return;
         }
 
         campaignsList.forEach(camp => {
           const card = document.createElement('div');
-          card.className = "bg-gray-50 p-4 border border-gray-150 rounded-2xl flex flex-col justify-between items-start gap-2 shadow-xs";
+          card.className = "bg-slate-50/70 p-4 border border-slate-200/80 rounded-2xl flex flex-col justify-between items-start gap-2";
           
           const sentDate = new Date(camp.sentAt).toLocaleString('pt-BR');
           
           card.innerHTML = `
             <div class="w-full space-y-1.5 text-left">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-gray-800">📣 ${camp.title}</span>
-                <span class="text-[9px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 font-bold">${camp.targetCount || 0} envios</span>
+                <span class="text-xs font-bold text-slate-900">${camp.title}</span>
+                <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#fff1ea] border border-[#fed7c3] text-[#b43d00] font-semibold tabular-nums">${camp.targetCount || 0} envios</span>
               </div>
-              <p class="text-xs text-gray-650 leading-relaxed font-medium">${camp.body}</p>
-              <div class="flex items-center justify-between text-[10px] text-gray-400 pt-1">
+              <p class="text-xs text-slate-600 leading-relaxed font-medium">${camp.body}</p>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
                 <span>Disparado em: ${sentDate}</span>
-                <div class="flex items-center gap-2">
-                  ${camp.link ? `<a href="${camp.link}" target="_blank" class="text-orange-500 hover:underline font-bold">Ver Link ↗</a>` : ''}
-                  <button onclick="deleteCampaign('${camp.sentAt}')" class="text-red-500 hover:text-red-700 transition-colors ml-2 font-bold cursor-pointer" title="Excluir Histórico">
-                    Excluir 🗑️
+                <div class="flex items-center gap-3">
+                  ${camp.link ? `<a href="${camp.link}" target="_blank" class="text-[#026aa7] hover:underline font-semibold">Ver Link ↗</a>` : ''}
+                  <button onclick="deleteCampaign('${camp.sentAt}')" class="text-[#dc2626] hover:underline font-semibold cursor-pointer" title="Excluir Histórico">
+                    Excluir
                   </button>
                 </div>
               </div>

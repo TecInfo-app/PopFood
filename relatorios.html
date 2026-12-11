@@ -49,22 +49,25 @@ window.openMesaQrCodeModal = function() {
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
             display: ['Outfit', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
             brand: {
-              primary: '#f97316',
-              secondary: '#22c55e',
-              danger: '#ef4444',
-              light: '#f3f4f6',
+              primary: '#b43d00',
+              hover: '#9a3412',
+              peach: '#fff1ea',
+              secondary: '#15803d',
+              danger: '#dc2626',
+              light: '#f8fafc',
             }
           }
         }
@@ -72,7 +75,6 @@ window.openMesaQrCodeModal = function() {
     }
   </script>
   <style>
-    /* Collapsable Sidebar Styles */
     #main-sidebar {
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -91,36 +93,41 @@ window.openMesaQrCodeModal = function() {
         transform: translateX(0) !important;
       }
     }
-    /* Side navigation active state indicators */
     .menu-active {
-      background-color: #1e293b !important; /* bg-slate-800 */
-      color: #f97316 !important; /* text-brand-primary */
-      border-left: 4px solid #f97316 !important;
+      background: linear-gradient(90deg, rgba(180, 61, 0, 0.16) 0%, rgba(30, 41, 59, 0.72) 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(180, 61, 0, 0.55) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
+    .menu-active svg {
+      color: #fb923c !important;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-brand-light font-sans text-gray-800 min-h-screen flex flex-col">
+<body class="bg-[#f8fafc] font-sans text-slate-900 min-h-screen flex flex-col antialiased selection:bg-[#fff1ea] selection:text-[#b43d00]">
 
   <!-- Authenticated Layout container -->
-  <div class="flex-grow flex flex-col lg:flex-row min-h-screen relative bg-slate-50">
+  <div class="flex-grow flex flex-col lg:flex-row min-h-screen relative bg-[#f8fafc]">
     
     <!-- Mobile Sidebar overlay backdrop -->
-    <div id="sidebar-overlay" onclick="window.toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/40 z-40"></div>
+    <div id="sidebar-overlay" onclick="window.toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] z-40"></div>
 
     <!-- MAIN SIDEBAR MENU -->
-    <aside id="main-sidebar" class="bg-slate-900 text-white w-64 flex-shrink-0 fixed lg:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between transition-all duration-300">
+    <aside id="main-sidebar" class="bg-[#0f172a] text-slate-300 w-[236px] flex-shrink-0 fixed lg:sticky top-0 left-0 h-screen z-50 flex flex-col justify-between transition-all duration-300 border-r border-slate-800/80">
       
       <!-- Top Branding Section -->
-      <div class="p-5 border-b border-slate-800">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="text-3xl">🍔</span>
-            <div>
-              <h2 class="font-display font-black text-sm tracking-wide text-orange-500 uppercase">PopFood</h2>
-              <p class="text-[9px] text-slate-400">Painel Administrativo</p>
+      <div class="px-5 pt-5 pb-4 border-b border-slate-800/80">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#b43d00] flex items-center justify-center text-white shadow-sm shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14a1 1 0 011 1v3H4V7a1 1 0 011-1zm0 4v8a2 2 0 002 2h10a2 2 0 002-2v-8M9 14h6"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-display font-bold text-sm tracking-tight text-white uppercase leading-tight">PopFood</h2>
+              <p id="sidebar-store-subtitle" class="text-[11px] text-slate-400 truncate mt-0.5">Painel Administrativo</p>
             </div>
           </div>
-          <!-- Close button for mobile -->
           <button onclick="window.toggleSidebar(false)" class="lg:hidden p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -130,125 +137,108 @@ window.openMesaQrCodeModal = function() {
       </div>
 
       <!-- Scrollable Menu Items -->
-      <div class="flex-grow overflow-y-auto px-3.5 py-5 space-y-1.5 font-sans">
-        
-        <!-- Link: Cardápio / Painel -->
-        <a href="index.html" id="menu-link-cardapio" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">🍔</span>
+      <div class="flex-grow overflow-y-auto px-3 py-4 space-y-1 font-sans">
+        <a href="index.html" id="menu-link-cardapio" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v7a3 3 0 003 3h1v8m4-18v18m6-18v6a3 3 0 01-3 3h0v9"/></svg>
           <span>Cardápio / Painel</span>
         </a>
 
-        <!-- Link: Meus Pedidos -->
-        <a href="pedidos.html" id="menu-link-pedidos" class="flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
+        <a href="pedidos.html" id="menu-link-pedidos" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group">
           <div class="flex items-center gap-3">
-            <span class="text-base group-hover:scale-110 transition-transform">🛵</span>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
             <span>Meus Pedidos</span>
           </div>
         </a>
 
-        <!-- Link: Editar Perfil -->
-        <a href="perfil.html" id="menu-link-perfil" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">⚙️</span>
+        <a href="perfil.html" id="menu-link-perfil" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span>Editar Perfil</span>
         </a>
 
-        <!-- Link: Clientes -->
-        <a href="clientes.html" id="menu-link-clientes" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group">
-          <span class="text-base group-hover:scale-110 transition-transform">👥</span>
+        <a href="clientes.html" id="menu-link-clientes" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
           <span>Clientes</span>
         </a>
 
-        <!-- Link: Relatórios -->
-        <a href="relatorios.html" id="menu-link-relatorios" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all hover:bg-slate-800 hover:text-orange-500 group menu-active">
-          <span class="text-base group-hover:scale-110 transition-transform">📊</span>
+        <a href="relatorios.html" id="menu-link-relatorios" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white border border-transparent group menu-active">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           <span>Relatórios</span>
         </a>
 
-        <!-- Divider -->
-        <div class="border-t border-slate-800 my-4"></div>
+        <div class="border-t border-slate-800/80 my-4"></div>
 
-        <!-- Copiar Link Cliente Button -->
-        <button onclick="window.copyStoreLink()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-slate-355 hover:bg-slate-800 hover:text-white text-left cursor-pointer">
-          <span class="text-base">🔗</span>
+        <button onclick="window.copyStoreLink()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white text-left cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
           <span>Copiar Link Cliente</span>
         </button>
 
-        <!-- Ver Cardápio Live Link -->
-        <a id="btn-view-cardapio-sidebar" href="cliente.html" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-slate-355 hover:bg-slate-800 hover:text-white">
-          <span class="text-base">👁️</span>
+        <a id="btn-view-cardapio-sidebar" href="cliente.html" target="_blank" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all text-slate-400 hover:bg-slate-800/70 hover:text-white">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
           <span>Ver Cardápio Live</span>
         </a>
-
       </div>
 
-      <!-- Sair e logout bar at bottom -->
-      <div class="p-4 border-t border-slate-850">
-        <button onclick="window.logoutAdmin()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all bg-red-950/30 text-red-400 hover:bg-red-900/40 hover:text-white cursor-pointer" id="btn-logout-sidebar">
-          <span class="text-base">🚪</span>
+      <div class="p-3.5 border-t border-slate-800/80">
+        <button onclick="window.logoutAdmin()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition-all bg-red-950/30 text-red-400 hover:bg-red-900/40 hover:text-white cursor-pointer" id="btn-logout-sidebar">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           <span>Sair e Deslogar</span>
         </button>
       </div>
-
     </aside>
 
     <!-- CONTENT WRAPPER FOR SIDEBAR LAYOUT -->
     <div class="flex-grow flex flex-col min-w-0">
 
       <!-- Admin Top Header Bar -->
-      <header class="bg-white border-b border-gray-200 sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
-        
-        <!-- Left details and menu toggle -->
-        <div class="flex items-center gap-2.5">
-          <!-- Toggle Menu Button -->
-          <button onclick="window.toggleSidebar()" class="p-2 -ml-2 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-all cursor-pointer" title="Mostrar/Ocultar Menu Lateral">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
+      <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 px-4 lg:px-7 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="window.toggleSidebar()" class="p-2 -ml-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer" title="Mostrar/Ocultar Menu Lateral">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <div class="flex items-center gap-3">
-            <span class="text-2xl hidden sm:inline">📊</span>
-            <div>
-              <h1 class="font-display font-bold text-base text-gray-800 leading-none">Relatórios Financeiros</h1>
-              <p class="text-xs text-gray-400 mt-1 leading-none font-medium">Visão geral do faturamento, comissões de entrega, taxa de serviço (10%) e cupons</p>
-            </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#15803d] hidden sm:flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-lg text-slate-900 leading-tight">Relatórios Financeiros</h1>
+            <p class="text-xs text-slate-500 mt-0.5 leading-none font-medium">Visão geral de faturamento, comissões de entrega, taxa de serviço e cupons</p>
           </div>
         </div>
 
-        <!-- Quick actions -->
         <div class="flex items-center gap-2">
-          <button onclick="window.copyStoreLink()" class="text-[11px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-            <span class="hidden md:inline font-bold">Copiar Link</span>
+          <button onclick="window.copyStoreLink()" class="text-xs font-semibold text-[#026aa7] bg-[#e0f2fe]/80 hover:bg-[#bae6fd] px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span class="hidden md:inline">Copiar Link</span>
           </button>
         </div>
       </header>
 
-      <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+      <main class="flex-grow max-w-[1360px] w-full mx-auto px-4 lg:px-7 py-6 space-y-6">
     
     <!-- TIME FILTER SELECTORS BAR -->
-    <section class="bg-white rounded-2xl p-4.5 border border-gray-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-      <!-- Quick Ranges -->
-      <div class="flex items-center gap-1.5 flex-wrap w-full sm:w-auto">
-        <button onclick="selectTimeRangeFilter('hoje')" class="range-btn text-xs font-bold py-2 px-4 rounded-xl border border-orange-500 bg-orange-500 text-white cursor-pointer transition-colors" data-range="hoje">Hoje</button>
-        <button onclick="selectTimeRangeFilter('7d')" class="range-btn text-xs font-bold py-2 px-4 rounded-xl border border-gray-200 bg-white text-gray-650 hover:bg-gray-50 cursor-pointer transition-colors" data-range="7d">Últimos 7 dias</button>
-        <button onclick="selectTimeRangeFilter('30d')" class="range-btn text-xs font-bold py-2 px-4 rounded-xl border border-gray-200 bg-white text-gray-650 hover:bg-gray-50 cursor-pointer transition-colors" data-range="30d">Últimos 30 dias</button>
-        <button onclick="selectTimeRangeFilter('custom')" class="range-btn text-xs font-bold py-2 px-4 rounded-xl border border-gray-200 bg-white text-gray-650 hover:bg-gray-50 cursor-pointer transition-colors" data-range="custom">Customizado</button>
+    <section class="flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+        <button onclick="selectTimeRangeFilter('hoje')" class="range-btn text-xs font-semibold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer transition-colors" data-range="hoje">Hoje</button>
+        <button onclick="selectTimeRangeFilter('7d')" class="range-btn text-xs font-semibold py-2 px-4 rounded-full border border-[#b43d00] bg-[#b43d00] text-white cursor-pointer transition-colors" data-range="7d">Últimos 7 dias</button>
+        <button onclick="selectTimeRangeFilter('30d')" class="range-btn text-xs font-semibold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer transition-colors" data-range="30d">Últimos 30 dias</button>
+        <button onclick="selectTimeRangeFilter('custom')" class="range-btn text-xs font-semibold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer transition-colors" data-range="custom">Customizado</button>
       </div>
 
       <!-- Custom Date Pick Range Inputs (Only visible when 'custom' is picked) -->
       <div id="custom-date-selectors" class="flex items-center gap-2 w-full sm:w-auto hidden transition-all">
-        <input type="date" id="date-start" class="text-xs p-2 border border-gray-200 rounded-lg focus:outline-none">
-        <span class="text-xs text-gray-400">até</span>
-        <input type="date" id="date-end" class="text-xs p-2 border border-gray-200 rounded-lg focus:outline-none">
-        <button onclick="executeCustomDateFilterQuery()" class="bg-gray-800 text-white py-2 px-3 hover:bg-gray-900 rounded-lg text-xs font-semibold cursor-pointer">Filtrar</button>
+        <input type="date" id="date-start" class="text-xs px-3 py-2 border border-slate-200 bg-white rounded-xl focus:outline-none focus:border-[#b43d00] tabular-nums">
+        <span class="text-xs text-slate-400">até</span>
+        <input type="date" id="date-end" class="text-xs px-3 py-2 border border-slate-200 bg-white rounded-xl focus:outline-none focus:border-[#b43d00] tabular-nums">
+        <button onclick="executeCustomDateFilterQuery()" class="bg-[#0f172a] text-white py-2 px-3.5 hover:bg-slate-800 rounded-xl text-xs font-semibold cursor-pointer">Filtrar</button>
       </div>
 
       <div class="flex items-center gap-2 self-end sm:self-auto w-full sm:w-auto justify-end">
-        <button onclick="loadMasterReportingRegisters(true)" class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 font-bold py-2.5 px-3.5 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors" title="Atualizar dados do banco agora">
-          <span>🔄 Atualizar</span>
+        <button onclick="loadMasterReportingRegisters(true)" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold py-2 px-3.5 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors" title="Atualizar dados do banco agora">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Atualizar</span>
         </button>
-        <button onclick="exportTransactionsReportToCsv()" class="bg-gray-800 hover:bg-gray-950 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer flex-1 sm:flex-initial">
-          <span>📥 Exportar Vendas CSV</span>
+        <button onclick="exportTransactionsReportToCsv()" class="bg-[#0f172a] hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer flex-1 sm:flex-initial transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Exportar Vendas CSV</span>
         </button>
       </div>
     </section>
@@ -256,85 +246,83 @@ window.openMesaQrCodeModal = function() {
     <!-- CORE ANALYTICS METRIC STATUSES STRIP -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
       <!-- Faturamento -->
-      <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-2">
-        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Faturamento Bruto</span>
-        <h3 id="lbl-rep-gross" class="text-xl font-display font-bold text-gray-800">R$ 0,00</h3>
-        <p class="text-[9px] text-gray-400 font-medium">Pedidos com status <span class="text-brand-secondary font-bold">Entregue</span></p>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-1.5">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Faturamento Bruto</span>
+        <h3 id="lbl-rep-gross" class="text-2xl font-display font-bold text-slate-900 tabular-nums">R$ 0,00</h3>
+        <p class="text-[11px] text-[#15803d] font-semibold">Pedidos entregues</p>
       </div>
       <!-- Ticket -->
-      <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-2">
-        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Ticket Médio</span>
-        <h3 id="lbl-rep-avg" class="text-xl font-display font-bold text-gray-800">R$ 0,00</h3>
-        <p id="lbl-rep-orders-count" class="text-[9px] text-gray-400 font-medium">Dividido por 0 pedidos</p>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-1.5">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Ticket Médio</span>
+        <h3 id="lbl-rep-avg" class="text-2xl font-display font-bold text-slate-900 tabular-nums">R$ 0,00</h3>
+        <p id="lbl-rep-orders-count" class="text-[11px] text-slate-500 font-medium tabular-nums">Dividido por 0 pedidos</p>
       </div>
       <!-- Comission -->
-      <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-2">
-        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Comissões de Entrega</span>
-        <h3 id="lbl-rep-delivery" class="text-xl font-display font-bold text-gray-800">R$ 0,00</h3>
-        <p class="text-[9px] text-gray-400 font-medium">Fundos repassados a moto-boys</p>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-1.5">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Comissões Entrega</span>
+        <h3 id="lbl-rep-delivery" class="text-2xl font-display font-bold text-slate-900 tabular-nums">R$ 0,00</h3>
+        <p class="text-[11px] text-slate-500 font-medium">Repasse a motoboys</p>
       </div>
       <!-- Taxa de Serviço (10% Mesas) -->
-      <div class="bg-white rounded-2xl p-5 border border-indigo-200 shadow-sm space-y-2">
-        <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-widest block">Taxa de Serviço (10%)</span>
-        <h3 id="lbl-rep-service-fee" class="text-xl font-display font-bold text-indigo-700">R$ 0,00</h3>
-        <p id="lbl-rep-service-fee-count" class="text-[9px] text-gray-400 font-medium">Recebido em 0 mesas</p>
+      <div class="bg-white rounded-2xl p-5 border border-sky-300 shadow-xs space-y-1.5">
+        <span class="text-[11px] font-bold text-[#026aa7] uppercase tracking-wider block">Taxa de Serviço (10%)</span>
+        <h3 id="lbl-rep-service-fee" class="text-2xl font-display font-bold text-[#026aa7] tabular-nums">R$ 0,00</h3>
+        <p id="lbl-rep-service-fee-count" class="text-[11px] text-slate-500 font-medium tabular-nums">Recebido em 0 mesas</p>
       </div>
       <!-- Coupons metrics -->
-      <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-2">
-        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Cupons Utilizados</span>
-        <h3 id="lbl-rep-coupons" class="text-xl font-display font-bold text-gray-800">R$ 0,00</h3>
-        <p id="lbl-rep-coupons-count" class="text-[9px] text-gray-400 font-medium">Total de 0 cupons aplicados</p>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-1.5">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Cupons Utilizados</span>
+        <h3 id="lbl-rep-coupons" class="text-2xl font-display font-bold text-slate-900 tabular-nums">R$ 0,00</h3>
+        <p id="lbl-rep-coupons-count" class="text-[11px] text-slate-500 font-medium tabular-nums">Total de 0 cupons aplicados</p>
       </div>
     </section>
 
     <!-- CHARTS GRID MATRIX -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- Chart 1: Daily Revenue evolution -->
-      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4 flex flex-col h-fit">
+      <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4 flex flex-col">
         <div>
-          <h3 class="font-display font-bold text-sm text-gray-800">📅 Evolução Diária de Vendas</h3>
-          <p class="text-[10px] text-gray-400">Picos de faturamento no período selecionado (Faturamento em R$)</p>
+          <h3 class="font-display font-bold text-base text-slate-900">Evolução Diária de Vendas</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Picos de faturamento no período selecionado (R$)</p>
         </div>
 
-        <!-- Render interactive custom SVG chart -->
-        <div id="revenue-chart-parent" class="w-full flex justify-center items-center py-4 bg-gray-50/50 rounded-xl relative overflow-hidden min-h-[220px]">
+        <div id="revenue-chart-parent" class="w-full flex justify-center items-center py-2 relative overflow-hidden min-h-[210px]">
           <!-- Interactive canvas drawing overlay SVG -->
         </div>
       </div>
 
       <!-- Chart 2: Category volume distribution -->
-      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4 flex flex-col h-fit">
+      <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4 flex flex-col">
         <div>
-          <h3 class="font-display font-bold text-sm text-gray-800">📁 Distribuição por Categorias</h3>
-          <p class="text-[10px] text-gray-400">Total de pratos/bebidas solicitados por grupo de categoria</p>
+          <h3 class="font-display font-bold text-base text-slate-900">Distribuição por Categorias</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Itens vendidos por grupo do cardápio</p>
         </div>
 
-        <div id="category-chart-parent" class="w-full flex flex-col justify-center gap-3.5 py-4 px-2 bg-gray-50/50 rounded-xl min-h-[220px]">
+        <div id="category-chart-parent" class="w-full flex flex-col justify-center gap-4 py-2 min-h-[210px]">
           <!-- Rendered programmatically -->
         </div>
       </div>
     </section>
 
     <!-- HIGHLIGHTED SOLDS: TOP BEST SELLING DISHES -->
-    <section class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
+    <section class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
       <div>
-        <h3 class="font-display font-bold text-sm text-gray-800">⭐ TOP 5 - Mais Vendidos da Casa</h3>
-        <p class="text-[10px] text-gray-400">Os pratos mais pedidos com maior faturamento bruto totalizado</p>
+        <h3 class="font-display font-bold text-base text-slate-900">TOP 5 — Mais Vendidas da Casa</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Os pratos mais pedidos com maior faturamento bruto totalizado</p>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="min-w-full text-xs text-left divide-y divide-gray-150">
-          <thead class="bg-gray-50 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+        <table class="min-w-full text-xs text-left divide-y divide-slate-100">
+          <thead class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
             <tr>
-              <th scope="col" class="px-5 py-3">Produto</th>
-              <th scope="col" class="px-5 py-3">Unidades Despachadas</th>
-              <th scope="col" class="px-5 py-3">Faturamento Relativo</th>
+              <th scope="col" class="px-4 py-3">Produto</th>
+              <th scope="col" class="px-4 py-3">Unidades Despachadas</th>
+              <th scope="col" class="px-4 py-3 text-right">Faturamento Relativo</th>
             </tr>
           </thead>
-          <tbody id="top-products-tbody" class="divide-y divide-gray-100 font-medium text-gray-650">
-            <!-- Dynamic poplars -->
+          <tbody id="top-products-tbody" class="divide-y divide-slate-100 font-medium text-slate-700">
             <tr>
-              <td colspan="3" class="text-center py-8 text-gray-400 text-xs">Aguardando dados de vendas...</td>
+              <td colspan="3" class="text-center py-8 text-slate-400 text-xs">Aguardando dados de vendas...</td>
             </tr>
           </tbody>
         </table>
@@ -438,6 +426,11 @@ window.openMesaQrCodeModal = function() {
                </div>
              `;
              return;
+          }
+          if (docSnap.exists()) {
+            const pName = docSnap.data().name;
+            const sub = document.getElementById('sidebar-store-subtitle');
+            if (sub && pName) sub.textContent = pName;
           }
           if (docSnap.exists() && docSnap.data().suspended === true && !overrideStoreId) {
              document.body.innerHTML = `
@@ -577,9 +570,9 @@ window.openMesaQrCodeModal = function() {
       btns.forEach(btn => {
         const itemRange = btn.getAttribute('data-range');
         if (itemRange === rangeType) {
-          btn.className = "range-btn text-xs font-bold py-2 px-4 rounded-xl border border-orange-500 bg-orange-500 text-white cursor-pointer transition-colors";
+          btn.className = "range-btn text-xs font-semibold py-2 px-4 rounded-full border border-[#b43d00] bg-[#b43d00] text-white cursor-pointer transition-colors";
         } else {
-          btn.className = "range-btn text-xs font-bold py-2 px-4 rounded-xl border border-gray-200 bg-white text-gray-650 hover:bg-gray-50 cursor-pointer transition-colors";
+          btn.className = "range-btn text-xs font-semibold py-2 px-4 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer transition-colors";
         }
       });
 
@@ -715,23 +708,22 @@ window.openMesaQrCodeModal = function() {
       if (sorted.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="3" class="text-center py-10 text-gray-400 font-medium">Nenhum produto faturado no período.</td>
+            <td colspan="3" class="text-center py-10 text-slate-400 font-medium">Nenhum produto faturado no período.</td>
           </tr>
         `;
         return;
       }
 
       sorted.forEach((item, idx) => {
-        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "⭐";
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-gray-50 border-b border-gray-100 transition-colors";
+        tr.className = "hover:bg-slate-50/80 border-b border-slate-100 transition-colors";
         
         tr.innerHTML = `
-          <td class="px-5 py-4 flex items-center gap-2">
-            <span class="text-xs font-bold">${medal} ${item.name}</span>
+          <td class="px-4 py-3.5">
+            <span class="text-[13px] font-bold text-slate-900">${item.name}</span>
           </td>
-          <td class="px-5 py-4 text-xs font-bold text-gray-500">${item.qty} unidades</td>
-          <td class="px-5 py-4 text-xs font-extrabold text-brand-secondary">R$ ${item.subRevenue.toFixed(2).replace('.', ',')}</td>
+          <td class="px-4 py-3.5 text-xs font-semibold text-slate-600 tabular-nums">${item.qty} unidades</td>
+          <td class="px-4 py-3.5 text-right text-[13px] font-bold text-[#15803d] tabular-nums">R$ ${item.subRevenue.toFixed(2).replace('.', ',')}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -802,32 +794,30 @@ window.openMesaQrCodeModal = function() {
       arrDataPoints.forEach((pt, idx) => {
         const xCoord = chartPaddingLeft + (idx * columnSpacing) + (columnSpacing - colWidth) / 2;
         const normalizedYPercent = pt.profit / maxProfit;
-        const barHeight = graphHeight * normalizedYPercent;
+        const barHeight = Math.max(graphHeight * normalizedYPercent, 4);
         const yCoord = graphHeight - barHeight + 5;
+        const fillColor = normalizedYPercent >= 0.45 ? '#b43d00' : '#fed7c3';
 
         columnsHtml += `
           <!-- Bar -->
-          <rect x="${xCoord}" y="${yCoord}" width="${colWidth}" height="${barHeight}" rx="4" fill="#f97316" class="hover:fill-orange-600 transition-colors" opacity="0.85">
+          <rect x="${xCoord}" y="${yCoord}" width="${colWidth}" height="${barHeight}" rx="6" fill="${fillColor}" class="hover:opacity-85 transition-opacity">
             <title>${pt.label}: R$ ${pt.profit.toFixed(2)}</title>
           </rect>
           <!-- Text label -->
-          <text x="${xCoord + colWidth/2}" y="${svgHeight - 8}" font-size="8" font-family="sans-serif" font-weight="bold" fill="#9ca3af" text-anchor="middle">${pt.label}</text>
+          <text x="${xCoord + colWidth/2}" y="${svgHeight - 6}" font-size="9" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" fill="#94a3b8" text-anchor="middle">${pt.label}</text>
         `;
       });
 
       parent.innerHTML = `
-        <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-full max-h-52">
-          <!-- Horizontal guides axes -->
+        <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-full max-h-56">
           <line x1="${chartPaddingLeft}" y1="5" x2="${svgWidth - 10}" y2="5" stroke="#f1f5f9" stroke-width="1"></line>
           <line x1="${chartPaddingLeft}" y1="${graphHeight/2 + 5}" x2="${svgWidth - 10}" y2="${graphHeight/2 + 5}" stroke="#f1f5f9" stroke-dasharray="3,3"></line>
-          <line x1="${chartPaddingLeft}" y1="${graphHeight + 5}" x2="${svgWidth - 10}" y2="${graphHeight + 5}" stroke="#e2e8f0" stroke-width="1.5"></line>
+          <line x1="${chartPaddingLeft}" y1="${graphHeight + 5}" x2="${svgWidth - 10}" y2="${graphHeight + 5}" stroke="#e2e8f0" stroke-width="1.2"></line>
 
-          <!-- Lateral coordinates indicators text values -->
-          <text x="${chartPaddingLeft - 8}" y="10" font-size="8" font-family="sans-serif" fill="#9b9fb3" font-weight="bold" text-anchor="end">R$ ${Math.round(maxProfit)}</text>
-          <text x="${chartPaddingLeft - 8}" y="${graphHeight/2 + 8}" font-size="8" font-family="sans-serif" fill="#9b9fb3" font-weight="bold" text-anchor="end">R$ ${Math.round(maxProfit/2)}</text>
-          <text x="${chartPaddingLeft - 8}" y="${graphHeight + 8}" font-size="8" font-family="sans-serif" fill="#9b9fb3" font-weight="bold" text-anchor="end">R$ 0</text>
+          <text x="${chartPaddingLeft - 8}" y="10" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#94a3b8" font-weight="600" text-anchor="end">R$ ${Math.round(maxProfit)}</text>
+          <text x="${chartPaddingLeft - 8}" y="${graphHeight/2 + 8}" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#94a3b8" font-weight="600" text-anchor="end">R$ ${Math.round(maxProfit/2)}</text>
+          <text x="${chartPaddingLeft - 8}" y="${graphHeight + 8}" font-size="8.5" font-family="JetBrains Mono, monospace" fill="#94a3b8" font-weight="600" text-anchor="end">R$ 0</text>
 
-          <!-- Inject bars columns -->
           ${columnsHtml}
         </svg>
       `;
@@ -857,27 +847,31 @@ window.openMesaQrCodeModal = function() {
         resultArr.push({ name: cat.name, count: volumetricQty });
       });
 
-      const maxCount = Math.max(...resultArr.map(r => r.count), 1);
+      const activeCats = resultArr.filter(r => r.count > 0).sort((a, b) => b.count - a.count);
+      const totalItemsCount = activeCats.reduce((acc, r) => acc + r.count, 0) || 1;
+      const maxCount = Math.max(...activeCats.map(r => r.count), 1);
       
-      if (resultArr.filter(r => r.count > 0).length === 0) {
-        parentList.innerHTML = `<div class="text-center py-10 text-gray-400 text-xs">Sem categorias demandadas no período.</div>`;
+      if (activeCats.length === 0) {
+        parentList.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs">Sem categorias demandadas no período.</div>`;
         return;
       }
 
-      resultArr.forEach(item => {
-        if (item.count === 0) return; // Hide empty ones to save space elegantly
+      const barColors = ['#b43d00', '#026aa7', '#15803d', '#d97706', '#6366f1'];
 
+      activeCats.forEach((item, idx) => {
         const widthPercentage = (item.count / maxCount) * 100;
+        const sharePct = Math.round((item.count / totalItemsCount) * 100);
+        const barColor = barColors[idx % barColors.length];
         const containerRow = document.createElement('div');
-        containerRow.className = "space-y-1 text-xs px-2";
+        containerRow.className = "space-y-1.5 text-xs";
 
         containerRow.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] font-bold text-gray-700">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-800">
             <span class="capitalize">${item.name}</span>
-            <span class="text-brand-primary font-extrabold">${item.count} un</span>
+            <span class="text-slate-600 font-bold tabular-nums">${sharePct}% <span class="text-slate-400 font-normal">(${item.count} un)</span></span>
           </div>
-          <div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-orange-400 to-orange-500 rounded-full" style="width: ${widthPercentage}%;"></div>
+          <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all" style="width: ${widthPercentage}%; background-color: ${barColor};"></div>
           </div>
         `;
         parentList.appendChild(containerRow);
