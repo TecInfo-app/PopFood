@@ -1,0 +1,294 @@
+const FIREBASE_PROJECT_ID = "topfood-9ff42";
+const FIREBASE_API_KEY = "AIzaSyCtz-4cniRtbA_rdxAE26-uOA_ji3Xz4RU";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Accept",
+};
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+async function getStoreAsaasConfig(storeId, env) {
+  const safeStoreId = storeId || "main";
+
+  // 1) Prioridade: Segredos configurados no proprio Cloudflare Worker (nao expostos no front nem no Firestore)
+  if (env && env.ASAAS_KEYS_JSON) {
+    try {
+      const map = JSON.parse(env.ASAAS_KEYS_JSON);
+      const entry = map[safeStoreId];
+      if (typeof entry === "string" && entry.trim()) {
+        return { apiKey: entry.trim(), env: env.ASAAS_ENV || "production" };
+      }
+      if (entry && entry.apiKey) {
+        return { apiKey: String(entry.apiKey).trim(), env: entry.env || env.ASAAS_ENV || "production" };
+      }
+    } catch (e) {}
+  }
+
+  if (env && env.ASAAS_API_KEY) {
+    return {
+      apiKey: String(env.ASAAS_API_KEY).trim(),
+      env: env.ASAAS_ENV || "production",
+    };
+  }
+
+  // 2) Fallback compativel com multi-lojas: busca no Firestore pelo backend do Worker
+  const fsUrl = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/restaurantProfile/${encodeURIComponent(safeStoreId)}?key=${FIREBASE_API_KEY}`;
+  const fsRes = await fetch(fsUrl, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!fsRes.ok) {
+    throw new Error(`Falha ao buscar perfil da loja (${fsRes.status}).`);
+  }
+
+  const docData = await fsRes.json();
+  const fields = docData.fields || {};
+  const apiKey = fields.asaasApiKey?.stringValue?.trim() || "";
+  const asaasEnv = fields.asaasEnv?.stringValue || "production";
+
+  return { apiKey, env: asaasEnv };
+}
+
+async function callAsaas(baseUrl, apiKey, endpoint, method = "GET", bodyData = null) {
+  const res = await fetch(`${baseUrl}${endpoint}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "access_token": apiKey,
+      "User-Agent": "PopFood-Backend/1.0",
+    },
+    body: bodyData ? JSON.stringify(bodyData) : undefined,
+  });
+
+  const data = await res.json();
+  if (!res.ok || data.errors) {
+    const msg =
+      data.errors && data.errors[0]
+        ? data.errors[0].description
+        : JSON.stringify(data);
+    const err = new Error(`Erro Asaas (${endpoint}): ${msg}`);
+    err.statusCode = res.status >= 400 && res.status < 500 ? 400 : 502;
+    throw err;
+  }
+
+  return data;
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    const url = new URL(request.url);
+
+    try {
+      if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
+        return jsonResponse({ ok: true, service: "PopFood Asaas Backend" });
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/create-payment") {
+        const payload = await request.json();
+        const storeId = payload.storeId || "main";
+        const amount = Number(payload.amount);
+        const paymentMethodType = payload.paymentMethodType || "pix";
+        const description = payload.description || "Pedido PopFood";
+        const orderId = payload.orderId || "";
+
+        if (!amount || amount <= 0) {
+          return jsonResponse({ error: "Valor do pagamento inválido." }, 400);
+        }
+
+        const { apiKey, env: asaasEnv } = await getStoreAsaasConfig(storeId, env);
+        if (!apiKey) {
+          return jsonResponse(
+            { error: "Chave de API do Asaas não configurada para esta loja." },
+            400,
+          );
+        }
+
+        const baseUrl =
+          asaasEnv === "sandbox"
+            ? "https://sandbox.asaas.com/api/v3"
+            : "https://www.asaas.com/api/v3";
+
+        let customerId = null;
+        const custPhone = String(payload.customerPhone || payload.phone || "").replace(/\D/g, "");
+        const custName = payload.customerName || "Cliente PopFood";
+        const custEmail = payload.customerEmail || payload.email || "cliente@popfood.com";
+        const cpfCnpj =
+          payload.cpfCnpj ||
+          (payload.asaasCardData ? payload.asaasCardData.cpfCnpj : "");
+
+        if (custPhone) {
+          try {
+            const searchRes = await callAsaas(
+              baseUrl,
+              apiKey,
+              `/customers?mobilePhone=${encodeURIComponent(custPhone)}`,
+            );
+            if (searchRes.data && searchRes.data.length > 0) {
+              customerId = searchRes.data[0].id;
+            }
+          } catch (e) {}
+        }
+
+        if (!customerId) {
+          const newCust = await callAsaas(baseUrl, apiKey, "/customers", "POST", {
+            name: custName,
+            email: custEmail,
+            mobilePhone: custPhone || "81999999999",
+            cpfCnpj: cpfCnpj || undefined,
+            notificationDisabled: true,
+          });
+          customerId = newCust.id;
+        } else if (cpfCnpj) {
+          try {
+            await callAsaas(baseUrl, apiKey, `/customers/${customerId}`, "POST", {
+              cpfCnpj,
+            });
+          } catch (e) {}
+        }
+
+        const dueDateIso = new Date().toISOString().split("T")[0];
+
+        if (paymentMethodType === "pix") {
+          const payRes = await callAsaas(baseUrl, apiKey, "/payments", "POST", {
+            customer: customerId,
+            billingType: "PIX",
+            value: amount,
+            dueDate: dueDateIso,
+            description,
+            externalReference: orderId || `ord_${Date.now()}`,
+          });
+
+          const pixQr = await callAsaas(
+            baseUrl,
+            apiKey,
+            `/payments/${payRes.id}/pixQrCode`,
+          );
+          let qrImg = pixQr.encodedImage || "";
+          if (qrImg && !qrImg.startsWith("data:")) {
+            qrImg = "data:image/png;base64," + qrImg;
+          }
+
+          return jsonResponse({
+            provider: "asaas",
+            method: "pix",
+            qrCode: pixQr.payload,
+            qrCodeBase64: qrImg,
+            paymentId: payRes.id,
+            status: payRes.status || "PENDING",
+          });
+        }
+
+        if (payload.asaasCardData) {
+          const card = payload.asaasCardData;
+          const payRes = await callAsaas(baseUrl, apiKey, "/payments", "POST", {
+            customer: customerId,
+            billingType: "CREDIT_CARD",
+            value: amount,
+            dueDate: dueDateIso,
+            description,
+            externalReference: orderId || `ord_${Date.now()}`,
+            creditCard: {
+              holderName: card.holderName,
+              number: card.number,
+              expiryMonth: card.expiryMonth,
+              expiryYear: card.expiryYear,
+              ccv: card.ccv,
+            },
+            creditCardHolderInfo: {
+              name: card.holderName,
+              email: card.email,
+              cpfCnpj: card.cpfCnpj,
+              postalCode: card.postalCode,
+              addressNumber: card.addressNumber,
+              phone: custPhone || "81999999999",
+              mobilePhone: custPhone || "81999999999",
+            },
+          });
+
+          return jsonResponse({
+            provider: "asaas",
+            method: "card",
+            status: payRes.status || "CONFIRMED",
+            paymentId: payRes.id,
+          });
+        }
+
+        const payRes = await callAsaas(baseUrl, apiKey, "/payments", "POST", {
+          customer: customerId,
+          billingType: "CREDIT_CARD",
+          value: amount,
+          dueDate: dueDateIso,
+          description,
+          externalReference: orderId || `ord_${Date.now()}`,
+        });
+
+        return jsonResponse({
+          provider: "asaas",
+          method: "checkout",
+          url: payRes.invoiceUrl || payRes.bankSlipUrl,
+          paymentId: payRes.id,
+        });
+      }
+
+      if (request.method === "GET" && url.pathname === "/api/check-payment") {
+        const paymentId = url.searchParams.get("paymentId");
+        const storeId = url.searchParams.get("storeId") || "main";
+
+        if (!paymentId) {
+          return jsonResponse({ error: "Parâmetro paymentId ausente." }, 400);
+        }
+
+        const { apiKey, env: asaasEnv } = await getStoreAsaasConfig(storeId, env);
+        if (!apiKey) {
+          return jsonResponse(
+            { error: "Chave de API do Asaas não configurada para esta loja." },
+            400,
+          );
+        }
+
+        const baseUrl =
+          asaasEnv === "sandbox"
+            ? "https://sandbox.asaas.com/api/v3"
+            : "https://www.asaas.com/api/v3";
+
+        const payStatusData = await callAsaas(
+          baseUrl,
+          apiKey,
+          `/payments/${encodeURIComponent(paymentId)}`,
+        );
+
+        const rawStatus = payStatusData.status || "PENDING";
+        const isPaid = ["RECEIVED", "CONFIRMED", "DUNNING_RECEIVED"].includes(rawStatus);
+
+        return jsonResponse({
+          status: isPaid ? "PAID" : rawStatus,
+          provider: "asaas",
+          isPaid,
+        });
+      }
+
+      return jsonResponse({ error: "Rota não encontrada." }, 404);
+    } catch (err) {
+      return jsonResponse(
+        { error: err.message || "Erro interno no backend de pagamento." },
+        err.statusCode || 500,
+      );
+    }
+  },
+};

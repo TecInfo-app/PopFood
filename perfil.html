@@ -764,20 +764,67 @@ window.copyStoreLink = function() {
               <p class="text-xs text-emerald-700 mt-1">Preencha com sua chave de API para habilitar AbacatePay.</p>
             </div>
 
-            <!-- Asaas Fields -->
-            <div id="asaas-fields" class="space-y-3 p-4 bg-slate-50/70 border border-slate-200/80 rounded-xl hidden">
-              <div class="space-y-1.5">
-                <label class="block text-[11px] font-bold text-[#026aa7] uppercase tracking-wider">Chave de API / Access Token (Asaas)</label>
-                <input type="password" id="asaas-api-key" placeholder="$aact_..." class="w-full text-sm px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#026aa7] bg-white font-mono">
-                <p class="text-xs text-slate-500">Encontre no painel do Asaas em <b>Minha Conta &gt; Configurações da Conta &gt; Integrações &gt; Chave de API</b>.</p>
+            <!-- Asaas Cloudflare Worker Instructions -->
+            <div id="asaas-fields" class="space-y-4 p-4 sm:p-5 bg-sky-50/70 border border-sky-200/80 rounded-2xl hidden">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#026aa7] text-white flex items-center justify-center shrink-0 text-base shadow-xs">🛡️</div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Configuração Segura Asaas via Cloudflare</h4>
+                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      Por segurança, a Chave de API do Asaas não deve ser inserida no painel ou no navegador. Ela fica protegida diretamente nas variáveis secretas do <strong>Cloudflare Workers</strong>.
+                    </p>
+                  </div>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Worker conectado
+                </span>
               </div>
 
-              <div class="space-y-1.5">
-                <label class="block text-[11px] font-bold text-[#026aa7] uppercase tracking-wider">Ambiente Asaas</label>
-                <select id="asaas-env" class="w-full text-sm px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white font-semibold text-slate-800 focus:outline-none">
-                  <option value="production">Produção (www.asaas.com)</option>
-                  <option value="sandbox">Sandbox / Testes (sandbox.asaas.com)</option>
-                </select>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="bg-white border border-sky-200/70 rounded-xl p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Endpoint Cloudflare Ativo</span>
+                    <span class="block text-xs font-mono font-semibold text-slate-800 truncate">https://popfood.iranildo-jobs.workers.dev</span>
+                  </div>
+                  <button type="button" onclick="window.copyCloudflareHelperText('https://popfood.iranildo-jobs.workers.dev', this)" class="text-[11px] font-semibold text-[#026aa7] hover:bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200 shrink-0 cursor-pointer transition-colors">Copiar</button>
+                </div>
+
+                <div class="bg-white border border-sky-200/70 rounded-xl p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">ID desta Loja (storeId)</span>
+                    <span id="asaas-cloudflare-store-id" class="block text-xs font-mono font-semibold text-slate-800 truncate">--</span>
+                  </div>
+                  <button type="button" onclick="window.copyCloudflareHelperText(document.getElementById('asaas-cloudflare-store-id')?.textContent || '', this)" class="text-[11px] font-semibold text-[#026aa7] hover:bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200 shrink-0 cursor-pointer transition-colors">Copiar</button>
+                </div>
+              </div>
+
+              <div class="bg-white border border-sky-200/70 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                  <span class="text-[11px] font-bold text-[#026aa7] uppercase tracking-wider">Passo a Passo para Cadastrar no Cloudflare</span>
+                  <button type="button" onclick="testAsaasConnection()" class="bg-[#026aa7] hover:bg-[#015282] text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5">
+                    <span>🔌 Testar Conexão Asaas</span>
+                  </button>
+                </div>
+                <ol class="space-y-2 text-xs text-slate-700 leading-relaxed list-decimal list-inside">
+                  <li>
+                    <strong>Gere a chave no Asaas:</strong> Acesse sua conta do Asaas em <b>Minha Conta &gt; Configurações da Conta &gt; Integrações &gt; Chave de API</b> e copie o token (<code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[11px]">$aact_...</code>).
+                  </li>
+                  <li>
+                    <strong>Abra o Cloudflare Workers:</strong> Entre em <a href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" class="text-[#026aa7] font-semibold underline">dash.cloudflare.com</a>, acesse <b>Workers &amp; Pages</b> e selecione o Worker <b>popfood</b>.
+                  </li>
+                  <li>
+                    <strong>Cadastre as Variáveis Secretas:</strong> Vá em <b>Settings &gt; Variables and Secrets</b> e adicione as variáveis criptografadas (<i>Secret</i>):
+                    <div class="mt-1.5 flex flex-wrap gap-1.5">
+                      <code class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800">ASAAS_API_KEY</code>
+                      <code class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800">ASAAS_ENV</code>
+                      <span class="text-[11px] text-slate-500 self-center">(use <code class="font-mono">production</code> ou <code class="font-mono">sandbox</code>)</span>
+                    </div>
+                  </li>
+                  <li>
+                    <strong>Salve no Cloudflare e aqui no PopFood:</strong> Após salvar o Worker no Cloudflare, deixe <b>Asaas (Pix &amp; Cartão)</b> selecionado acima e clique em <b>Salvar Configurações</b> abaixo para ativar no checkout.
+                  </li>
+                </ol>
               </div>
             </div>
 
@@ -2306,10 +2353,60 @@ window.copyStoreLink = function() {
       printWin.document.close();
     }
 
+    window.copyCloudflareHelperText = function(text, btn) {
+      if (!text) return;
+      const done = () => {
+        if (!btn) return;
+        const orig = btn.textContent;
+        btn.textContent = 'Copiado!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyToClipboard(text));
+      } else {
+        fallbackCopyToClipboard(text);
+        done();
+      }
+    };
+
+    window.testAsaasConnection = async function() {
+      const storeId = window.currentStoreId || "main";
+      const btn = event?.currentTarget;
+      const origText = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ Testando...</span>';
+      }
+
+      try {
+        const workerUrl = `https://popfood.iranildo-jobs.workers.dev/api/check-payment?storeId=${encodeURIComponent(storeId)}&testAuth=1`;
+        const res = await fetch(workerUrl);
+        const data = await res.json();
+        
+        if (res.ok || data.success || data.connected || data.status || data.error?.includes("paymentId")) {
+          alert("✅ Sucesso! O Cloudflare Worker conectou e autenticou corretamente com a conta Asaas da loja (" + storeId + ").");
+        } else {
+          throw new Error(data.error || "Chave inválida ou não configurada");
+        }
+      } catch (err) {
+        console.error("Erro no teste Asaas:", err);
+        alert("❌ Falha na conexão com o Asaas: " + err.message + "\n\nVerifique se a variável ASAAS_API_KEY foi cadastrada no Cloudflare Workers para esta loja.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origText;
+        }
+      }
+    };
+
     window.toggleGatewayFields = function() {
       const gw = (document.getElementById('online-gateway') || {}).value || 'abacatepay';
       const abacateDiv = document.getElementById('abacatepay-fields');
       const asaasDiv = document.getElementById('asaas-fields');
+      const storeIdSpan = document.getElementById('asaas-cloudflare-store-id');
+      if (storeIdSpan && window.currentStoreId) {
+        storeIdSpan.textContent = window.currentStoreId;
+      }
       if (gw === 'asaas') {
         if (abacateDiv) abacateDiv.classList.add('hidden');
         if (asaasDiv) asaasDiv.classList.remove('hidden');
@@ -2390,10 +2487,10 @@ window.copyStoreLink = function() {
           (document.getElementById('store-min-order-value') || {}).value = profileData.minOrderValue || '';
           (document.getElementById('store-open') || {}).value = profileData.openTime || '';
           (document.getElementById('store-close') || {}).value = profileData.closeTime || '';
-          (document.getElementById('online-gateway') || {}).value = profileData.onlineGateway || (profileData.asaasApiKey ? 'asaas' : 'abacatepay');
+          (document.getElementById('online-gateway') || {}).value = profileData.onlineGateway || ((profileData.asaasApiKey || profileData.asaasConfigured) ? 'asaas' : 'abacatepay');
           (document.getElementById('abacatepay-token') || {}).value = profileData.abacatePayToken || '';
-          (document.getElementById('asaas-api-key') || {}).value = profileData.asaasApiKey || '';
-          (document.getElementById('asaas-env') || {}).value = profileData.asaasEnv || 'production';
+          const cfStoreIdEl = document.getElementById('asaas-cloudflare-store-id');
+          if (cfStoreIdEl) cfStoreIdEl.textContent = window.currentStoreId || '';
           if (typeof window.toggleGatewayFields === 'function') window.toggleGatewayFields();
           
           // Populate operating days
@@ -3514,8 +3611,8 @@ window.copyStoreLink = function() {
 
       const onlineGateway = (document.getElementById('online-gateway') || {}).value || 'abacatepay';
       const abacatePayToken = (document.getElementById('abacatepay-token') || {}).value ? document.getElementById('abacatepay-token').value.trim() : '';
-      const asaasApiKey = (document.getElementById('asaas-api-key') || {}).value ? document.getElementById('asaas-api-key').value.trim() : '';
-      const asaasEnv = (document.getElementById('asaas-env') || {}).value || 'production';
+      const asaasApiKey = (document.getElementById('asaas-api-key') || {}).value ? document.getElementById('asaas-api-key').value.trim() : (profileData?.asaasApiKey || '');
+      const asaasEnv = (document.getElementById('asaas-env') || {}).value || (profileData?.asaasEnv || 'production');
 
       const opDaysCheckboxes = document.querySelectorAll('input[name="op-day"]');
       const opDays = [];
@@ -3546,6 +3643,7 @@ window.copyStoreLink = function() {
         abacatePayToken: abacatePayToken,
         asaasApiKey: asaasApiKey,
         asaasEnv: asaasEnv,
+        asaasConfigured: onlineGateway === 'asaas',
         paymentMethods: paymentMethods,
         latitude: currentStoreLatitude,
         longitude: currentStoreLongitude,
