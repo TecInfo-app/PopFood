@@ -776,14 +776,19 @@ window.copyStoreLink = function() {
                     </p>
                   </div>
                 </div>
-                <button type="button" onclick="testAsaasConnection()" class="bg-[#026aa7] hover:bg-[#015282] text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="testAsaasConnection(this)" class="bg-[#026aa7] hover:bg-[#015282] text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5 shrink-0">
                   <span>🔌 Testar Conexão</span>
                 </button>
               </div>
 
               <div class="space-y-1.5">
                 <label class="block text-[11px] font-bold text-[#026aa7] uppercase tracking-wider">Chave de API / Access Token (Asaas)</label>
-                <input type="password" id="asaas-api-key" placeholder="$aact_..." class="w-full text-sm px-3.5 py-2.5 border border-sky-200 rounded-xl focus:outline-none focus:border-[#026aa7] bg-white font-mono text-slate-800">
+                <div class="relative">
+                  <input type="password" id="asaas-api-key" autocomplete="off" placeholder="$aact_..." class="w-full text-sm pl-3.5 pr-20 py-2.5 border border-sky-200 rounded-xl focus:outline-none focus:border-[#026aa7] bg-white font-mono text-slate-800">
+                  <button type="button" id="toggle-asaas-key-btn" onclick="toggleAsaasKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#026aa7] hover:text-[#015282] px-2 py-1 rounded-md hover:bg-sky-50 transition-colors cursor-pointer">
+                    Mostrar
+                  </button>
+                </div>
                 <p class="text-xs text-slate-500">Encontre no painel do Asaas em <b>Minha Conta &gt; Configurações da Conta &gt; Integrações &gt; Chave de API</b>.</p>
               </div>
 
@@ -2337,28 +2342,52 @@ window.copyStoreLink = function() {
       }
     };
 
-    window.testAsaasConnection = async function() {
+    window.toggleAsaasKeyVisibility = function() {
+      const input = document.getElementById('asaas-api-key');
+      const btn = document.getElementById('toggle-asaas-key-btn');
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (btn) btn.textContent = 'Ocultar';
+      } else {
+        input.type = 'password';
+        if (btn) btn.textContent = 'Mostrar';
+      }
+    };
+
+    window.testAsaasConnection = async function(btnEl) {
       const storeId = window.currentStoreId || "main";
-      const btn = event?.currentTarget;
+      const btn = btnEl || (typeof event !== 'undefined' ? event?.currentTarget : null);
       const origText = btn ? btn.innerHTML : '';
+
+      const keyInputVal = (document.getElementById('asaas-api-key')?.value || '').trim();
+      const savedKeyVal = (profileData?.asaasApiKey || '').trim();
+      if (keyInputVal && keyInputVal !== savedKeyVal) {
+        alert("⚠️ Você digitou ou alterou a chave no campo acima, mas ainda não salvou.\n\nClique primeiro no botão 'Salvar Configurações' abaixo para gravar no banco de dados e depois teste a conexão.");
+        return;
+      }
+
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = '<span>⏳ Testando...</span>';
       }
 
       try {
-        const workerUrl = `https://popfood.iranildo-jobs.workers.dev/api/check-payment?storeId=${encodeURIComponent(storeId)}&testAuth=1`;
+        const workerUrl = `https://popfood.iranildo-jobs.workers.dev/api/check-payment?storeId=${encodeURIComponent(storeId)}&paymentId=pay_000000000000`;
         const res = await fetch(workerUrl);
         const data = await res.json();
-        
-        if (res.ok || data.success || data.connected || data.status || data.error?.includes("paymentId")) {
+        const errMsg = String(data.error || '').toLowerCase();
+
+        // When the API key authenticates with Asaas, checking a non-existent paymentId returns "Cobrança não encontrada" (404 from Asaas).
+        const authenticatedAsaas = res.ok || data.success || data.connected || data.status || errMsg.includes('não encontrad') || errMsg.includes('not found') || errMsg.includes('cobrança');
+        if (authenticatedAsaas) {
           alert("✅ Sucesso! O Cloudflare Worker conectou e autenticou corretamente com a conta Asaas da loja (" + storeId + ").");
         } else {
           throw new Error(data.error || "Chave inválida ou não configurada");
         }
       } catch (err) {
         console.error("Erro no teste Asaas:", err);
-        alert("❌ Falha na conexão com o Asaas: " + err.message + "\n\nVerifique se a variável ASAAS_API_KEY foi cadastrada no Cloudflare Workers para esta loja.");
+        alert("❌ Falha na conexão com o Asaas: " + err.message + "\n\nVerifique se a Chave de API ($aact_...) e o Ambiente (Produção/Sandbox) estão corretos, e se não há uma variável global ASAAS_API_KEY antiga sobrescrevendo no Cloudflare Workers.");
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -2371,10 +2400,6 @@ window.copyStoreLink = function() {
       const gw = (document.getElementById('online-gateway') || {}).value || 'abacatepay';
       const abacateDiv = document.getElementById('abacatepay-fields');
       const asaasDiv = document.getElementById('asaas-fields');
-      const storeIdSpan = document.getElementById('asaas-cloudflare-store-id');
-      if (storeIdSpan && window.currentStoreId) {
-        storeIdSpan.textContent = window.currentStoreId;
-      }
       if (gw === 'asaas') {
         if (abacateDiv) abacateDiv.classList.add('hidden');
         if (asaasDiv) asaasDiv.classList.remove('hidden');
@@ -2457,8 +2482,10 @@ window.copyStoreLink = function() {
           (document.getElementById('store-close') || {}).value = profileData.closeTime || '';
           (document.getElementById('online-gateway') || {}).value = profileData.onlineGateway || ((profileData.asaasApiKey || profileData.asaasConfigured) ? 'asaas' : 'abacatepay');
           (document.getElementById('abacatepay-token') || {}).value = profileData.abacatePayToken || '';
-          const cfStoreIdEl = document.getElementById('asaas-cloudflare-store-id');
-          if (cfStoreIdEl) cfStoreIdEl.textContent = window.currentStoreId || '';
+          const asaasKeyInput = document.getElementById('asaas-api-key');
+          if (asaasKeyInput) asaasKeyInput.value = profileData.asaasApiKey || '';
+          const asaasEnvSelect = document.getElementById('asaas-env');
+          if (asaasEnvSelect) asaasEnvSelect.value = profileData.asaasEnv || 'production';
           if (typeof window.toggleGatewayFields === 'function') window.toggleGatewayFields();
           
           // Populate operating days
@@ -3564,93 +3591,113 @@ window.copyStoreLink = function() {
     async function saveRestaurantProfileDetails(e) {
       e.preventDefault();
 
-      const name = document.getElementById('store-name').value.trim();
-      const desc = document.getElementById('store-desc').value.trim();
-      const phone = document.getElementById('store-phone').value.trim();
-      const cep = document.getElementById('store-cep').value.trim().replace(/\D/g, '');
-      const address = document.getElementById('store-address').value.trim();
+      const name = (document.getElementById('store-name')?.value || '').trim();
+      const desc = (document.getElementById('store-desc')?.value || '').trim();
+      const phone = (document.getElementById('store-phone')?.value || '').trim();
+      const cep = (document.getElementById('store-cep')?.value || '').trim().replace(/\D/g, '');
+      const address = (document.getElementById('store-address')?.value || '').trim();
 
-      if (address && (!hasStoreSavedCoords || (!window._storeCoordsManuallyPinned && address !== window._lastGeocodedAddress))) {
-        await window.lookupGeoCoordinates({ silent: true });
-      }
-      const minOrderValue = parseFloat(document.getElementById('store-min-order-value').value) || 0;
-      const open = document.getElementById('store-open').value;
-      const close = document.getElementById('store-close').value;
-
-      const onlineGateway = (document.getElementById('online-gateway') || {}).value || 'abacatepay';
-      const abacatePayToken = (document.getElementById('abacatepay-token') || {}).value ? document.getElementById('abacatepay-token').value.trim() : '';
-      const asaasApiKey = (document.getElementById('asaas-api-key') || {}).value ? document.getElementById('asaas-api-key').value.trim() : (profileData?.asaasApiKey || '');
-      const asaasEnv = (document.getElementById('asaas-env') || {}).value || (profileData?.asaasEnv || 'production');
-
-      const opDaysCheckboxes = document.querySelectorAll('input[name="op-day"]');
-      const opDays = [];
-      opDaysCheckboxes.forEach(cb => {
-        if (cb.checked) opDays.push(parseInt(cb.value));
+      const btnOriginals = {};
+      ['save-profile-btn', 'save-payments-btn'].forEach(btnId => {
+        const b = document.getElementById(btnId);
+        if (b) {
+          btnOriginals[btnId] = b.textContent;
+          b.disabled = true;
+          b.textContent = 'Salvando...';
+        }
       });
 
-      const paymentMethods = {
-        offlinePix: document.getElementById('pay-offline-pix').checked,
-        offlineCard: document.getElementById('pay-offline-card').checked,
-        offlineMoney: document.getElementById('pay-offline-money').checked,
-        onlinePix: document.getElementById('pay-online-pix').checked,
-        onlineCard: document.getElementById('pay-online-card').checked
-      };
-
-      const profileObj = {
-        id: window.currentStoreId,
-        name: name,
-        description: desc,
-        phone: phone,
-        cep: cep,
-        address: address,
-        minOrderValue: minOrderValue,
-        openTime: open,
-        closeTime: close,
-        operatingDays: opDays,
-        onlineGateway: onlineGateway,
-        abacatePayToken: abacatePayToken,
-        asaasApiKey: asaasApiKey,
-        asaasEnv: asaasEnv,
-        asaasConfigured: onlineGateway === 'asaas',
-        paymentMethods: paymentMethods,
-        latitude: currentStoreLatitude,
-        longitude: currentStoreLongitude,
-        show: true,
-        // Include loyalty fields to ensure they are synchronized
-        loyaltyActive: document.getElementById('loyalty-active').checked,
-        loyaltyType: document.getElementById('loyalty-type').value,
-        loyaltyValue: parseFloat(document.getElementById('loyalty-value').value || 0),
-        loyaltyMinOrders: parseInt(document.getElementById('loyalty-min-orders').value || 3),
-        // Preserve Mesas & Service Fee settings
-        mesaServiceFeeEnabled: document.getElementById('mesa-service-fee-enabled')?.checked === true,
-        mesaServiceFeePercent: parseFloat(document.getElementById('mesa-service-fee-percent')?.value || '10') || 10,
-        totemTablesQty: parseInt(document.getElementById('tab-totem-tables-qty')?.value || '10', 10) || 10,
-        attendantPortalPin: (document.getElementById('attendant-portal-pin')?.value || '').trim(),
-        storeId: window.currentStoreId
-      };
-
       try {
+        if (address && (!hasStoreSavedCoords || (!window._storeCoordsManuallyPinned && address !== window._lastGeocodedAddress))) {
+          await window.lookupGeoCoordinates({ silent: true });
+        }
+        const minOrderValue = parseFloat(document.getElementById('store-min-order-value')?.value || '0') || 0;
+        const open = document.getElementById('store-open')?.value || '';
+        const close = document.getElementById('store-close')?.value || '';
+
+        const onlineGateway = document.getElementById('online-gateway')?.value || 'abacatepay';
+        const abacatePayToken = (document.getElementById('abacatepay-token')?.value || '').trim();
+        const asaasKeyInput = document.getElementById('asaas-api-key');
+        const asaasEnvSelect = document.getElementById('asaas-env');
+        const asaasApiKey = asaasKeyInput ? asaasKeyInput.value.trim() : (profileData?.asaasApiKey || '');
+        const asaasEnv = asaasEnvSelect ? (asaasEnvSelect.value || 'production') : (profileData?.asaasEnv || 'production');
+
+        const opDaysCheckboxes = document.querySelectorAll('input[name="op-day"]');
+        const opDays = [];
+        opDaysCheckboxes.forEach(cb => {
+          if (cb.checked) opDays.push(parseInt(cb.value));
+        });
+
+        const paymentMethods = {
+          offlinePix: document.getElementById('pay-offline-pix')?.checked ?? true,
+          offlineCard: document.getElementById('pay-offline-card')?.checked ?? true,
+          offlineMoney: document.getElementById('pay-offline-money')?.checked ?? true,
+          onlinePix: document.getElementById('pay-online-pix')?.checked ?? true,
+          onlineCard: document.getElementById('pay-online-card')?.checked ?? true
+        };
+
+        const profileObj = {
+          id: window.currentStoreId,
+          name: name,
+          description: desc,
+          phone: phone,
+          cep: cep,
+          address: address,
+          minOrderValue: minOrderValue,
+          openTime: open,
+          closeTime: close,
+          operatingDays: opDays,
+          onlineGateway: onlineGateway,
+          abacatePayToken: abacatePayToken,
+          asaasApiKey: asaasApiKey,
+          asaasEnv: asaasEnv,
+          asaasConfigured: onlineGateway === 'asaas',
+          paymentMethods: paymentMethods,
+          latitude: currentStoreLatitude,
+          longitude: currentStoreLongitude,
+          show: true,
+          // Include loyalty fields to ensure they are synchronized
+          loyaltyActive: document.getElementById('loyalty-active')?.checked === true,
+          loyaltyType: document.getElementById('loyalty-type')?.value || 'percent',
+          loyaltyValue: parseFloat(document.getElementById('loyalty-value')?.value || 0),
+          loyaltyMinOrders: parseInt(document.getElementById('loyalty-min-orders')?.value || 3),
+          // Preserve Mesas & Service Fee settings
+          mesaServiceFeeEnabled: document.getElementById('mesa-service-fee-enabled')?.checked === true,
+          mesaServiceFeePercent: parseFloat(document.getElementById('mesa-service-fee-percent')?.value || '10') || 10,
+          totemTablesQty: parseInt(document.getElementById('tab-totem-tables-qty')?.value || '10', 10) || 10,
+          attendantPortalPin: (document.getElementById('attendant-portal-pin')?.value || '').trim(),
+          storeId: window.currentStoreId
+        };
+
         await setDoc(doc(db, COLLECTIONS.restaurantProfile, window.currentStoreId), profileObj, { merge: true });
-        
+        profileData = { ...(profileData || {}), ...profileObj };
+
         // Update button text to show success state
         ['save-profile-btn', 'save-payments-btn'].forEach(btnId => {
           const saveBtn = document.getElementById(btnId);
           if (saveBtn) {
-            const originalText = saveBtn.textContent;
+            saveBtn.disabled = false;
             saveBtn.textContent = "✅ Salvo com sucesso!";
             saveBtn.classList.remove('bg-[#b43d00]', 'hover:bg-[#9a3412]');
             saveBtn.classList.add('bg-[#15803d]', 'hover:bg-emerald-800');
             setTimeout(() => {
-              saveBtn.textContent = originalText;
+              saveBtn.textContent = btnOriginals[btnId] || 'Salvar Configurações';
               saveBtn.classList.remove('bg-[#15803d]', 'hover:bg-emerald-800');
               saveBtn.classList.add('bg-[#b43d00]', 'hover:bg-[#9a3412]');
             }, 3000);
           }
         });
-        
+
         loadRestaurantProfileData();
       } catch (err) {
         console.error("Saving store profile error: ", err);
+        ['save-profile-btn', 'save-payments-btn'].forEach(btnId => {
+          const b = document.getElementById(btnId);
+          if (b) {
+            b.disabled = false;
+            b.textContent = btnOriginals[btnId] || 'Salvar Configurações';
+          }
+        });
         alert("Erro ao salvar perfil: " + err.message);
       }
     }
