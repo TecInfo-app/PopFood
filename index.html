@@ -313,18 +313,28 @@
         </button>
       </div>
 
-      <!-- SUB-TOOLBAR: Filters & Export/Import -->
-      <div class="max-w-7xl w-full mx-auto px-4 lg:px-7 pt-5 pb-1 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <!-- Filter Pills -->
+      <!-- SUB-TOOLBAR: Filters, View Mode & Export/Import -->
+      <div class="max-w-7xl w-full mx-auto px-4 lg:px-7 pt-5 pb-1 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <!-- Filter Pills + Category Filter -->
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="applyCatalogFilter('all')" class="catalog-filter-btn px-4 py-1.5 rounded-full bg-[#b43d00] text-white text-xs font-bold transition-all cursor-pointer" id="filter-all">Todos</button>
           <button onclick="applyCatalogFilter('paused')" class="catalog-filter-btn px-4 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold transition-all hover:bg-slate-50 cursor-pointer" id="filter-paused">Pausados</button>
           <button onclick="applyCatalogFilter('lowstock')" class="catalog-filter-btn px-4 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold transition-all hover:bg-slate-50 cursor-pointer" id="filter-lowstock">Estoque Baixo</button>
           <button onclick="applyCatalogFilter('exclusive')" class="catalog-filter-btn px-4 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold transition-all hover:bg-slate-50 cursor-pointer" id="filter-exclusive">Exclusivos</button>
+          <select id="filter-category-select" onchange="applyCategoryFilter(this.value)" class="px-3 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#b43d00] cursor-pointer max-w-[200px]">
+            <option value="all">Todas Categorias</option>
+          </select>
         </div>
 
-        <!-- Export / Import Buttons -->
-        <div class="flex items-center gap-2 self-end md:self-auto">
+        <!-- View Mode & Export/Import Buttons -->
+        <div class="flex flex-wrap items-center gap-2 self-end xl:self-auto">
+          <div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/80" role="group" aria-label="Modo de visualização">
+            <button type="button" id="view-mode-cards-btn" onclick="setCatalogViewMode('cards')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white text-[#b43d00] shadow-xs">⊞ Cards</button>
+            <button type="button" id="view-mode-table-btn" onclick="setCatalogViewMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900">▤ Planilha</button>
+          </div>
+          <button type="button" id="toggle-collapse-all-btn" onclick="toggleCollapseAllCategories()" class="text-xs font-bold text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl transition-all cursor-pointer">
+            Recolher tudo
+          </button>
           <button onclick="exportMenu()" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Exportar Cardápio
@@ -334,13 +344,14 @@
             Importar Cardápio
           </button>
           <input type="file" id="import-menu-file" accept=".json" onchange="importMenuFileLoaded(event)" class="hidden">
+          <input type="file" id="quick-product-image-file" accept="image/*" onchange="handleQuickProductImageSelected(event)" class="hidden">
         </div>
       </div>
 
       <main class="flex-grow max-w-7xl w-full mx-auto px-4 lg:px-7 py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" id="dashboard-main-content">
       
       <!-- COLUMN 1: CATEGORIES MANAGER BLOCK -->
-      <section class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4 h-fit text-left">
+      <section id="categories-manager-section" class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4 h-fit text-left">
         <div>
           <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
             <span>Categorias</span>
@@ -375,18 +386,20 @@
       </section>
 
       <!-- COLUMN 2: PRODUCTS MANAGER CATALOG -->
-      <section class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4 flex flex-col h-fit text-left">
+      <section id="products-catalog-section" class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4 flex flex-col h-fit text-left">
         <!-- Mass Actions Toolbar -->
-        <div id="mass-actions-toolbar" class="hidden bg-[#fff1ea] border border-[#b43d00]/25 rounded-2xl p-3 flex items-center justify-between transition-all">
+        <div id="mass-actions-toolbar" class="hidden bg-[#fff1ea] border border-[#b43d00]/25 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 transition-all">
           <div class="flex items-center gap-3">
             <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
               <input type="checkbox" id="select-all-products" onchange="toggleSelectAllProducts(this)" class="w-4 h-4 accent-[#b43d00] rounded border-slate-300">
               <span id="selected-products-count" class="tabular-nums">0 itens selecionados</span>
             </label>
           </div>
-          <div class="flex gap-2">
-             <button onclick="massActionPause()" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">Pausar/Ativar</button>
-             <button onclick="massActionDelete()" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors cursor-pointer">Deletar</button>
+          <div class="flex flex-wrap gap-1.5">
+             <button type="button" onclick="massActionOpenPriceAdjust()" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[#b43d00] hover:bg-orange-50 transition-colors cursor-pointer">Reajustar Preços</button>
+             <button type="button" onclick="massActionOpenMoveCategory()" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">Mover Categoria</button>
+             <button type="button" onclick="massActionPause()" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">Pausar/Ativar</button>
+             <button type="button" onclick="massActionDelete()" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors cursor-pointer">Deletar</button>
           </div>
         </div>
 
@@ -565,7 +578,26 @@
         <p id="comp-lbl-product-name" class="text-xs text-[#b43d00] font-bold mt-1 uppercase">Carregando...</p>
       </div>
 
-      <div class="p-6 space-y-6 flex-grow text-left">
+      <div class="p-6 space-y-5 flex-grow text-left">
+        <!-- Copy Complements from Another Product -->
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Copiar complementos de outro produto</h4>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="comp-copy-source-select" class="flex-grow min-w-0 text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] text-slate-800 font-medium">
+              <option value="">Selecione um produto de origem...</option>
+            </select>
+            <select id="comp-copy-mode-select" class="text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] text-slate-700 font-semibold shrink-0">
+              <option value="append">Somar aos atuais</option>
+              <option value="replace">Substituir atuais</option>
+            </select>
+            <button type="button" onclick="copyComplementsFromSelectedProduct()" class="bg-[#0f172a] hover:bg-slate-800 text-white py-2.5 px-4 text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0">
+              Copiar Grupos
+            </button>
+          </div>
+        </div>
+
         <!-- New Group Creation block -->
         <div class="bg-[#fff1ea]/60 rounded-2xl p-4 border border-[#b43d00]/15 space-y-3.5">
           <h4 class="text-xs font-bold text-[#9a3412] uppercase tracking-widest block">Criar Grupo Adicional</h4>
@@ -719,6 +751,59 @@
     </div>
   </div>
 
+  <!-- MODAL: MASS MOVE CATEGORY -->
+  <div id="mass-move-category-modal" class="fixed inset-0 bg-slate-900/50 z-[70] flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-slate-200 flex flex-col relative text-left space-y-4">
+      <button type="button" onclick="document.getElementById('mass-move-category-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 p-2 text-xs font-bold cursor-pointer">✕</button>
+      <div class="space-y-1">
+        <h3 class="font-display font-bold text-base text-slate-900">Mover Produtos de Categoria</h3>
+        <p id="mass-move-subtitle" class="text-xs text-slate-500">Escolha a nova categoria para os itens marcados.</p>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Categoria de Destino</label>
+        <select id="mass-move-cat-select" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] font-semibold text-slate-800"></select>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="document.getElementById('mass-move-category-modal').classList.add('hidden')" class="flex-1 border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold py-2.5 rounded-xl text-xs cursor-pointer">Cancelar</button>
+        <button type="button" onclick="executeMassMoveCategory()" class="flex-1 bg-[#b43d00] hover:bg-[#9a3412] text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Mover Agora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MASS PRICE ADJUSTMENT -->
+  <div id="mass-price-modal" class="fixed inset-0 bg-slate-900/50 z-[70] flex items-center justify-center p-4 hidden backdrop-blur-xs">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-slate-200 flex flex-col relative text-left space-y-4">
+      <button type="button" onclick="document.getElementById('mass-price-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 p-2 text-xs font-bold cursor-pointer">✕</button>
+      <div class="space-y-1">
+        <h3 class="font-display font-bold text-base text-slate-900">Reajustar Preços em Massa</h3>
+        <p id="mass-price-subtitle" class="text-xs text-slate-500">Aplique aumento ou desconto nos itens selecionados.</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tipo de Reajuste</label>
+          <select id="mass-price-type" onchange="updateMassPricePreview()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] font-semibold text-slate-800">
+            <option value="pct_inc">Aumentar em % (Percentual)</option>
+            <option value="pct_dec">Diminuir em % (Percentual)</option>
+            <option value="fix_inc">Somar valor fixo (R$)</option>
+            <option value="fix_dec">Subtrair valor fixo (R$)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Valor</label>
+          <input type="number" step="0.01" min="0" id="mass-price-value" oninput="updateMassPricePreview()" placeholder="Ex: 10" class="w-full text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b43d00] font-mono font-bold text-slate-900">
+        </div>
+        <div id="mass-price-preview-box" class="bg-[#fff1ea]/70 border border-[#b43d00]/20 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+          <span class="block text-[10px] font-bold text-[#9a3412] uppercase tracking-wider">Prévia</span>
+          <div id="mass-price-preview-text" class="text-xs font-medium text-slate-700">Digite um valor acima para ver o exemplo.</div>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="document.getElementById('mass-price-modal').classList.add('hidden')" class="flex-1 border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold py-2.5 rounded-xl text-xs cursor-pointer">Cancelar</button>
+        <button type="button" onclick="executeMassPriceAdjust()" class="flex-1 bg-[#b43d00] hover:bg-[#9a3412] text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Aplicar Reajuste</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { db, auth, Timestamp, COLLECTIONS, collection, query, where, limit, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail, increment } from './firebase-config.js';
 
@@ -751,10 +836,40 @@
     let activeComplementsMap = {}; 
     let imageBase64Data = "";
     let activeCatalogFilter = 'all';
+    let activeCategoryFilter = 'all';
+    let catalogViewMode = localStorage.getItem('popfood_catalog_view_mode') || 'cards';
+    let collapsedCategories = new Set();
+    let quickImageTargetProductId = null;
     let activeComplementProduct = null;
     let productsFiltered = [];
     let currentImportData = null;
     let complementSearchQuery = "";
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showQuickSavedBadge(targetEl) {
+      if (!targetEl) return;
+      targetEl.classList.add('ring-2', 'ring-emerald-500');
+      setTimeout(() => {
+        targetEl.classList.remove('ring-2', 'ring-emerald-500');
+      }, 1100);
+    }
+
+    function redrawCatalogPreservingScroll() {
+      const prevScrollY = window.scrollY;
+      const searchVal = (document.getElementById('product-search-bar') || {}).value || '';
+      drawProductsCatalogViewer(searchVal.trim().toLowerCase());
+      requestAnimationFrame(() => {
+        window.scrollTo(0, prevScrollY);
+      });
+    }
 
     window.exportMenu = async function() {
       try {
@@ -1446,6 +1561,9 @@ storeId: window.currentStoreId
         
         renderCategoriesManager();
         fillProductFormCategorySelect();
+        if (activeProducts.length > 0) {
+          triggerProductsSearchFilter();
+        }
       });
 
       // Listen to Products
@@ -1562,17 +1680,68 @@ storeId: window.currentStoreId
       }
     };
 
-    window.editCategoryNameModal = async function(catId) {
+    window.editCategoryNameModal = async function(catId, inlineTriggerEl = null) {
       const cat = activeCategories.find(c => c.id === catId);
       if (!cat) return;
+
+      // If triggered from a label element, switch to inline input
+      if (inlineTriggerEl && inlineTriggerEl.parentElement) {
+        const host = inlineTriggerEl.parentElement;
+        if (host.querySelector('.inline-cat-name-input')) return;
+        const originalHtml = host.innerHTML;
+        host.innerHTML = `
+          <div class="flex items-center gap-1 w-full">
+            <input type="text" value="${escapeHtml(cat.name)}" class="inline-cat-name-input flex-grow min-w-0 text-xs font-bold text-slate-900 px-2 py-1 border border-[#b43d00] rounded-lg bg-white focus:outline-none uppercase">
+            <button type="button" class="inline-cat-save px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-lg cursor-pointer">✓</button>
+            <button type="button" class="inline-cat-cancel px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold rounded-lg cursor-pointer">✕</button>
+          </div>
+        `;
+        const inp = host.querySelector('.inline-cat-name-input');
+        const saveBtn = host.querySelector('.inline-cat-save');
+        const cancelBtn = host.querySelector('.inline-cat-cancel');
+        inp.focus();
+        inp.select();
+
+        const commitRename = async () => {
+          const trimmed = inp.value.trim();
+          if (!trimmed || trimmed === cat.name) {
+            host.innerHTML = originalHtml;
+            return;
+          }
+          try {
+            cat.name = trimmed;
+            await updateDoc(doc(db, COLLECTIONS.categories, catId), { name: trimmed });
+            bumpMenuVersion();
+            renderCategoriesManager();
+            fillProductFormCategorySelect();
+            redrawCatalogPreservingScroll();
+          } catch (err) {
+            console.error("Error renaming category:", err);
+            alert("Erro ao renomear categoria: " + err.message);
+            host.innerHTML = originalHtml;
+          }
+        };
+
+        saveBtn.onclick = commitRename;
+        cancelBtn.onclick = () => { host.innerHTML = originalHtml; };
+        inp.onkeydown = (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); commitRename(); }
+          if (ev.key === 'Escape') { ev.preventDefault(); host.innerHTML = originalHtml; }
+        };
+        return;
+      }
+
       const newName = prompt("Digite o novo nome da categoria:", cat.name);
       if (newName && newName.trim() && newName.trim() !== cat.name) {
         try {
+          cat.name = newName.trim();
           await updateDoc(doc(db, COLLECTIONS.categories, catId), {
             name: newName.trim()
           });
           bumpMenuVersion();
-          refreshManagementDatabases();
+          renderCategoriesManager();
+          fillProductFormCategorySelect();
+          redrawCatalogPreservingScroll();
         } catch(err) {
           console.error("Error renaming category:", err);
         }
@@ -1605,13 +1774,15 @@ storeId: window.currentStoreId
               </div>
             </div>
             <div class="flex-grow min-w-0">
-              <span class="text-xs font-bold text-slate-900 block uppercase tracking-tight truncate">${cat.name}</span>
+              <div id="sidebar-cat-name-wrap-${cat.id}">
+                <span class="text-xs font-bold text-slate-900 block uppercase tracking-tight truncate">${escapeHtml(cat.name)}</span>
+              </div>
               <span class="block text-[10px] text-slate-400 font-medium font-mono tabular-nums">Ordem: ${cat.order || 0}</span>
             </div>
           </div>
           <div class="flex items-center gap-1 flex-shrink-0">
             <button onclick="triggerCategoryImageUpload('${cat.id}')" class="px-2 py-1.5 bg-white hover:bg-slate-100 text-slate-700 hover:text-[#b43d00] text-[10px] font-bold rounded-lg border border-slate-200 transition-colors cursor-pointer" title="Alterar Foto">Foto</button>
-            <button onclick="editCategoryNameModal('${cat.id}')" class="w-7 h-7 bg-white text-slate-500 hover:text-[#b43d00] hover:bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer" title="Editar Nome">
+            <button onclick="editCategoryNameModal('${cat.id}', document.getElementById('sidebar-cat-name-wrap-${cat.id}')?.firstElementChild)" class="w-7 h-7 bg-white text-slate-500 hover:text-[#b43d00] hover:bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer" title="Editar Nome">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
             </button>
             <button onclick="moveCategorySorting(${idx}, -1)" class="w-7 h-7 bg-white text-slate-500 hover:text-[#b43d00] hover:bg-slate-50 text-[10px] font-bold rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer" title="Subir">▲</button>
@@ -1698,13 +1869,41 @@ storeId: window.currentStoreId
 
     function fillProductFormCategorySelect() {
       const sel = document.getElementById('form-product-category');
-      if (sel) sel.innerHTML = `<option value="">Selecione a categoria...</option>`;
-      activeCategories.forEach(c => {
-        const option = document.createElement('option');
-        option.value = c.id;
-        option.textContent = c.name;
-        sel.appendChild(option);
-      });
+      if (sel) {
+        const curVal = sel.value;
+        sel.innerHTML = `<option value="">Selecione a categoria...</option>`;
+        activeCategories.forEach(c => {
+          const option = document.createElement('option');
+          option.value = c.id;
+          option.textContent = c.name;
+          sel.appendChild(option);
+        });
+        if (curVal) sel.value = curVal;
+      }
+
+      const filterSel = document.getElementById('filter-category-select');
+      if (filterSel) {
+        filterSel.innerHTML = `<option value="all">Todas Categorias</option>`;
+        activeCategories.forEach(c => {
+          const option = document.createElement('option');
+          option.value = c.id;
+          option.textContent = c.name;
+          filterSel.appendChild(option);
+        });
+        filterSel.insertAdjacentHTML('beforeend', `<option value="__uncategorized__">Sem Categoria</option>`);
+        filterSel.value = activeCategoryFilter || 'all';
+      }
+
+      const massSel = document.getElementById('mass-move-cat-select');
+      if (massSel) {
+        massSel.innerHTML = `<option value="">Selecione a categoria...</option>`;
+        activeCategories.forEach(c => {
+          const option = document.createElement('option');
+          option.value = c.id;
+          option.textContent = c.name;
+          massSel.appendChild(option);
+        });
+      }
     }
 
     window.toggleProductFormModal = function(show, prd = null) {
@@ -1890,11 +2089,13 @@ storeId: window.currentStoreId
 
     window.toggleProductPauseState = async function(prdId, isCurrentlyPaused) {
       try {
+        const prd = activeProducts.find(p => p.id === prdId);
+        if (prd) prd.paused = !isCurrentlyPaused;
         await updateDoc(doc(db, COLLECTIONS.products, prdId), {
           paused: !isCurrentlyPaused
         });
         bumpMenuVersion();
-        refreshManagementDatabases();
+        redrawCatalogPreservingScroll();
       } catch(err) {
         console.error("Pause toggle prd error: ", err);
       }
@@ -1957,13 +2158,38 @@ storeId: window.currentStoreId
       }
     }
 
+    let pendingCatalogSnapshotRedraw = false;
     window.triggerProductsSearchFilter = function() {
       const searchInput = document.getElementById('product-search-bar');
       if (!searchInput) return;
-      
+
+      const listEl = document.getElementById('products-catalog-list');
+      const activeEl = document.activeElement;
+      if (listEl && activeEl && listEl.contains(activeEl) && activeEl.matches('input:not([type="checkbox"]), select')) {
+        if (!pendingCatalogSnapshotRedraw) {
+          pendingCatalogSnapshotRedraw = true;
+          const onFocusOut = () => {
+            setTimeout(() => {
+              const nowActive = document.activeElement;
+              if (!listEl.contains(nowActive) || !nowActive.matches('input:not([type="checkbox"]), select')) {
+                pendingCatalogSnapshotRedraw = false;
+                listEl.removeEventListener('focusout', onFocusOut);
+                redrawCatalogPreservingScroll();
+              }
+            }, 60);
+          };
+          listEl.addEventListener('focusout', onFocusOut);
+        }
+        return;
+      }
+
+      const prevScrollY = window.scrollY;
       const barValue = searchInput.value.trim().toLowerCase();
       complementSearchQuery = barValue; // Sync with global query for modals
       drawProductsCatalogViewer(barValue);
+      requestAnimationFrame(() => {
+        window.scrollTo(0, prevScrollY);
+      });
     }
 
     window.applyCatalogFilter = function(filterType) {
@@ -1983,13 +2209,374 @@ storeId: window.currentStoreId
       drawProductsCatalogViewer(complementSearchQuery);
     }
 
+    window.applyCategoryFilter = function(catId) {
+      activeCategoryFilter = catId || 'all';
+      drawProductsCatalogViewer(complementSearchQuery);
+    };
+
+    window.applyCatalogViewLayout = function() {
+      const catSection = document.getElementById('categories-manager-section');
+      const prodSection = document.getElementById('products-catalog-section');
+      const cardsBtn = document.getElementById('view-mode-cards-btn');
+      const tableBtn = document.getElementById('view-mode-table-btn');
+
+      if (catalogViewMode === 'table') {
+        if (cardsBtn) {
+          cardsBtn.classList.remove('bg-white', 'text-[#b43d00]', 'shadow-xs');
+          cardsBtn.classList.add('text-slate-600');
+        }
+        if (tableBtn) {
+          tableBtn.classList.add('bg-white', 'text-[#b43d00]', 'shadow-xs');
+          tableBtn.classList.remove('text-slate-600');
+        }
+        if (catSection) {
+          catSection.classList.remove('lg:col-span-5');
+          catSection.classList.add('lg:col-span-12', 'order-2');
+        }
+        if (prodSection) {
+          prodSection.classList.remove('lg:col-span-7');
+          prodSection.classList.add('lg:col-span-12', 'order-1');
+        }
+      } else {
+        if (cardsBtn) {
+          cardsBtn.classList.add('bg-white', 'text-[#b43d00]', 'shadow-xs');
+          cardsBtn.classList.remove('text-slate-600');
+        }
+        if (tableBtn) {
+          tableBtn.classList.remove('bg-white', 'text-[#b43d00]', 'shadow-xs');
+          tableBtn.classList.add('text-slate-600');
+        }
+        if (catSection) {
+          catSection.classList.add('lg:col-span-5');
+          catSection.classList.remove('lg:col-span-12', 'order-2');
+        }
+        if (prodSection) {
+          prodSection.classList.add('lg:col-span-7');
+          prodSection.classList.remove('lg:col-span-12', 'order-1');
+        }
+      }
+    };
+
+    window.setCatalogViewMode = function(mode) {
+      catalogViewMode = mode === 'table' ? 'table' : 'cards';
+      localStorage.setItem('popfood_catalog_view_mode', catalogViewMode);
+      window.applyCatalogViewLayout();
+      redrawCatalogPreservingScroll();
+    };
+
+    window.toggleCategoryCollapse = function(catKey) {
+      if (collapsedCategories.has(catKey)) {
+        collapsedCategories.delete(catKey);
+      } else {
+        collapsedCategories.add(catKey);
+      }
+      redrawCatalogPreservingScroll();
+    };
+
+    window.toggleCollapseAllCategories = function() {
+      const visibleKeys = activeCategories.map(c => c.id);
+      if (activeProducts.some(p => !p.categoryId || !activeCategories.some(c => c.id === p.categoryId))) {
+        visibleKeys.push('__uncategorized__');
+      }
+      const allCollapsed = visibleKeys.length > 0 && visibleKeys.every(k => collapsedCategories.has(k));
+      if (allCollapsed) {
+        collapsedCategories.clear();
+      } else {
+        visibleKeys.forEach(k => collapsedCategories.add(k));
+      }
+      redrawCatalogPreservingScroll();
+    };
+
+    window.toggleCategoryPauseAll = async function(catId) {
+      const cat = activeCategories.find(c => c.id === catId);
+      const catProds = activeProducts.filter(p => p.categoryId === catId);
+      if (catProds.length === 0) return;
+
+      const allPaused = catProds.every(p => p.paused === true);
+      const targetPaused = !allPaused;
+      const actionLabel = targetPaused ? 'PAUSAR' : 'REATIVAR';
+      const ok = await window.customConfirm(`Deseja ${actionLabel} todos os ${catProds.length} produtos da categoria "${cat ? cat.name : ''}"?`);
+      if (!ok) return;
+
+      try {
+        for (const prd of catProds) {
+          if (Boolean(prd.paused) !== targetPaused) {
+            prd.paused = targetPaused;
+            await updateDoc(doc(db, COLLECTIONS.products, prd.id), { paused: targetPaused });
+          }
+        }
+        bumpMenuVersion();
+        redrawCatalogPreservingScroll();
+      } catch (err) {
+        console.error("Erro ao pausar/ativar categoria:", err);
+        alert("Erro ao atualizar itens da categoria: " + err.message);
+      }
+    };
+
+    // Quick inline updates for a product
+    window.quickUpdateProductFields = async function(prdId, updates, opts = {}) {
+      const prd = activeProducts.find(p => p.id === prdId);
+      if (!prd) return false;
+      try {
+        Object.assign(prd, updates);
+        await updateDoc(doc(db, COLLECTIONS.products, prdId), {
+          ...updates,
+          updatedAt: new Date().toISOString()
+        });
+        bumpMenuVersion();
+        if (opts.toastEl) showQuickSavedBadge(opts.toastEl);
+        if (opts.redraw !== false) {
+          redrawCatalogPreservingScroll();
+        }
+        return true;
+      } catch (err) {
+        console.error("Erro na edição rápida:", err);
+        alert("Erro ao salvar alteração: " + err.message);
+        return false;
+      }
+    };
+
+    window.startInlineProductNameEdit = function(prdId) {
+      const prd = activeProducts.find(p => p.id === prdId);
+      const box = document.getElementById(`prd-name-box-${prdId}`);
+      if (!prd || !box || box.querySelector('.inline-prd-name-input')) return;
+
+      const originalHtml = box.innerHTML;
+      box.innerHTML = `
+        <div class="flex items-center gap-1 w-full">
+          <input type="text" value="${escapeHtml(prd.name)}" class="inline-prd-name-input flex-grow min-w-0 text-sm font-bold text-slate-900 px-2 py-1 border border-[#b43d00] rounded-lg bg-white focus:outline-none">
+          <button type="button" class="inline-prd-save px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg cursor-pointer">✓</button>
+          <button type="button" class="inline-prd-cancel px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold rounded-lg cursor-pointer">✕</button>
+        </div>
+      `;
+      const inp = box.querySelector('.inline-prd-name-input');
+      const saveBtn = box.querySelector('.inline-prd-save');
+      const cancelBtn = box.querySelector('.inline-prd-cancel');
+      inp.focus();
+      inp.select();
+
+      const commit = async () => {
+        const val = inp.value.trim();
+        if (!val) {
+          alert("O nome do produto não pode ficar vazio.");
+          inp.focus();
+          return;
+        }
+        if (val === prd.name) {
+          box.innerHTML = originalHtml;
+          return;
+        }
+        await window.quickUpdateProductFields(prdId, { name: val });
+      };
+
+      saveBtn.onclick = commit;
+      cancelBtn.onclick = () => { box.innerHTML = originalHtml; };
+      inp.onkeydown = (ev) => {
+        if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+        if (ev.key === 'Escape') { ev.preventDefault(); box.innerHTML = originalHtml; }
+      };
+    };
+
+    window.startInlineProductPriceEdit = function(prdId) {
+      const prd = activeProducts.find(p => p.id === prdId);
+      const box = document.getElementById(`prd-price-box-${prdId}`);
+      if (!prd || !box || box.querySelector('.inline-prd-price-input')) return;
+
+      const originalHtml = box.innerHTML;
+      box.innerHTML = `
+        <div class="flex items-center gap-1 pt-0.5">
+          <span class="text-xs font-bold text-slate-500">R$</span>
+          <input type="number" step="0.01" min="0" value="${Number(prd.price || 0).toFixed(2)}" class="inline-prd-price-input w-24 text-sm font-bold text-[#b43d00] font-mono px-2 py-1 border border-[#b43d00] rounded-lg bg-white focus:outline-none">
+          <button type="button" class="inline-prd-price-save px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg cursor-pointer">✓</button>
+          <button type="button" class="inline-prd-price-cancel px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold rounded-lg cursor-pointer">✕</button>
+        </div>
+      `;
+      const inp = box.querySelector('.inline-prd-price-input');
+      const saveBtn = box.querySelector('.inline-prd-price-save');
+      const cancelBtn = box.querySelector('.inline-prd-price-cancel');
+      inp.focus();
+      inp.select();
+
+      const commit = async () => {
+        const parsed = parseFloat(String(inp.value).replace(',', '.'));
+        if (isNaN(parsed) || parsed < 0) {
+          alert("Informe um preço válido (maior ou igual a zero).");
+          inp.focus();
+          return;
+        }
+        if (parsed === Number(prd.price || 0)) {
+          box.innerHTML = originalHtml;
+          return;
+        }
+        await window.quickUpdateProductFields(prdId, { price: parsed });
+      };
+
+      saveBtn.onclick = commit;
+      cancelBtn.onclick = () => { box.innerHTML = originalHtml; };
+      inp.onkeydown = (ev) => {
+        if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+        if (ev.key === 'Escape') { ev.preventDefault(); box.innerHTML = originalHtml; }
+      };
+    };
+
+    window.startInlineProductCategoryEdit = function(prdId) {
+      const prd = activeProducts.find(p => p.id === prdId);
+      const box = document.getElementById(`prd-cat-box-${prdId}`);
+      if (!prd || !box || box.querySelector('.inline-prd-cat-select')) return;
+
+      const originalHtml = box.innerHTML;
+      const optionsHtml = activeCategories.map(c => `<option value="${c.id}" ${c.id === prd.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+      box.innerHTML = `
+        <div class="flex items-center gap-1 py-0.5">
+          <select class="inline-prd-cat-select text-[11px] font-bold text-slate-800 px-2 py-1 border border-[#b43d00] rounded-lg bg-white focus:outline-none max-w-[200px]">
+            <option value="">Sem Categoria</option>
+            ${optionsHtml}
+          </select>
+          <button type="button" class="inline-prd-cat-cancel px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold rounded-lg cursor-pointer">✕</button>
+        </div>
+      `;
+      const sel = box.querySelector('.inline-prd-cat-select');
+      const cancelBtn = box.querySelector('.inline-prd-cat-cancel');
+      sel.focus();
+
+      sel.onchange = async () => {
+        const newCatId = sel.value;
+        if (newCatId === (prd.categoryId || '')) {
+          box.innerHTML = originalHtml;
+          return;
+        }
+        await window.quickUpdateProductFields(prdId, { categoryId: newCatId });
+      };
+      cancelBtn.onclick = () => { box.innerHTML = originalHtml; };
+    };
+
+    window.toggleProductChannelInline = async function(prdId, channelKey) {
+      const prd = activeProducts.find(p => p.id === prdId);
+      if (!prd) return;
+
+      const ch = prd.channels || {};
+      const next = {
+        delivery: ch.delivery !== false,
+        totem: ch.totem !== false,
+        mesa: ch.mesa !== false
+      };
+      next[channelKey] = !next[channelKey];
+
+      if (!next.delivery && !next.totem && !next.mesa) {
+        alert("O produto precisa ficar ativo em pelo menos 1 canal (Delivery, Balcão ou Mesas).");
+        return;
+      }
+      await window.quickUpdateProductFields(prdId, { channels: next });
+    };
+
+    window.triggerQuickProductImageUpload = function(prdId) {
+      quickImageTargetProductId = prdId;
+      const input = document.getElementById('quick-product-image-file');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    };
+
+    window.handleQuickProductImageSelected = async function(e) {
+      const file = e.target.files && e.target.files[0];
+      const prdId = quickImageTargetProductId;
+      if (!file || !prdId) return;
+      try {
+        let base64;
+        if (window.optimizeAndConvertToBase64) {
+          base64 = await window.optimizeAndConvertToBase64(file, 950);
+        } else {
+          if (file.size > 950 * 1024) {
+            alert("🔒 Atenção: O arquivo da imagem excede o limite de 950KB compatível com Firestore!");
+            return;
+          }
+          base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+        await window.quickUpdateProductFields(prdId, { image: base64 });
+      } catch (err) {
+        console.error("Erro ao trocar foto rápida do produto:", err);
+        alert("Erro ao atualizar foto do produto: " + err.message);
+      } finally {
+        quickImageTargetProductId = null;
+      }
+    };
+
+    window.saveSpreadsheetCell = async function(prdId, field, rawValue, inputEl) {
+      const prd = activeProducts.find(p => p.id === prdId);
+      if (!prd) return;
+
+      let updates = null;
+      if (field === 'name') {
+        const val = String(rawValue || '').trim();
+        if (!val) {
+          alert("O nome do produto não pode ficar vazio.");
+          if (inputEl) inputEl.value = prd.name || '';
+          return;
+        }
+        if (val === prd.name) return;
+        updates = { name: val };
+      } else if (field === 'price') {
+        const num = parseFloat(String(rawValue).replace(',', '.'));
+        if (isNaN(num) || num < 0) {
+          alert("Preço inválido.");
+          if (inputEl) inputEl.value = Number(prd.price || 0).toFixed(2);
+          return;
+        }
+        if (num === Number(prd.price || 0)) return;
+        updates = { price: num };
+      } else if (field === 'originalPrice') {
+        const trimmed = String(rawValue || '').trim();
+        const num = trimmed ? parseFloat(trimmed.replace(',', '.')) : null;
+        if (trimmed && (isNaN(num) || num < 0)) {
+          alert("Preço 'De' inválido.");
+          if (inputEl) inputEl.value = prd.originalPrice ? Number(prd.originalPrice).toFixed(2) : '';
+          return;
+        }
+        if ((prd.originalPrice ?? null) === num) return;
+        updates = { originalPrice: num };
+      } else if (field === 'stock') {
+        const trimmed = String(rawValue || '').trim();
+        const num = trimmed !== '' ? parseInt(trimmed, 10) : null;
+        if (trimmed !== '' && (isNaN(num) || num < 0)) {
+          alert("Estoque inválido.");
+          if (inputEl) inputEl.value = (prd.stock !== null && prd.stock !== undefined) ? prd.stock : '';
+          return;
+        }
+        if ((prd.stock ?? null) === num) return;
+        updates = { stock: num };
+      } else if (field === 'categoryId') {
+        const val = String(rawValue || '');
+        if (val === (prd.categoryId || '')) return;
+        updates = { categoryId: val };
+      }
+
+      if (!updates) return;
+      const shouldRedraw = field === 'categoryId';
+      await window.quickUpdateProductFields(prdId, updates, { redraw: shouldRedraw, toastEl: inputEl });
+    };
+
     // No trigger needed here anymore as it syncs with main search
     window.triggerComplementsStructureFilter = function() {}
 
     function drawProductsCatalogViewer(searchQuery = "") {
+      window.applyCatalogViewLayout();
       const parent = document.getElementById('products-catalog-list');
       if (!parent) return;
       parent.innerHTML = '';
+
+      // Update collapse-all button text
+      const collapseAllBtn = document.getElementById('toggle-collapse-all-btn');
+      if (collapseAllBtn) {
+        const keys = activeCategories.map(c => c.id);
+        const allCollapsed = keys.length > 0 && keys.every(k => collapsedCategories.has(k));
+        collapseAllBtn.textContent = allCollapsed ? 'Expandir tudo' : 'Recolher tudo';
+      }
 
       // Reset mass actions state
       const selectAll = document.getElementById('select-all-products');
@@ -2001,7 +2588,7 @@ storeId: window.currentStoreId
 
       let matching = activeProducts;
       
-      // 1. Apply filter
+      // 1. Apply status filter
       if (activeCatalogFilter === 'paused') {
         matching = matching.filter(p => p.paused === true);
       } else if (activeCatalogFilter === 'lowstock') {
@@ -2010,20 +2597,29 @@ storeId: window.currentStoreId
         matching = matching.filter(p => p.exclusivo === true);
       }
 
+      // 1b. Apply category filter
+      if (activeCategoryFilter && activeCategoryFilter !== 'all') {
+        if (activeCategoryFilter === '__uncategorized__') {
+          matching = matching.filter(p => !p.categoryId || !activeCategories.some(c => c.id === p.categoryId));
+        } else {
+          matching = matching.filter(p => p.categoryId === activeCategoryFilter);
+        }
+      }
+
       // 2. Apply search
       if (searchQuery) {
         matching = matching.filter(p => {
           // 1. Search in Name/PDV
-          const basicMatch = p.name.toLowerCase().includes(searchQuery) || 
-                             p.pdvCode.toLowerCase().includes(searchQuery);
+          const basicMatch = (p.name || '').toLowerCase().includes(searchQuery) || 
+                             (p.pdvCode || '').toLowerCase().includes(searchQuery);
           if (basicMatch) return true;
 
           // 2. Search in its complements if loaded
           const prdComps = activeComplementsMap[p.id];
           if (prdComps && prdComps.groups) {
             return prdComps.groups.some(group => {
-              const groupMatches = group.name.toLowerCase().includes(searchQuery);
-              const optionsMatch = group.options.some(opt => opt.name.toLowerCase().includes(searchQuery));
+              const groupMatches = (group.name || '').toLowerCase().includes(searchQuery);
+              const optionsMatch = (group.options || []).some(opt => (opt.name || '').toLowerCase().includes(searchQuery));
               return groupMatches || optionsMatch;
             });
           }
@@ -2043,27 +2639,44 @@ storeId: window.currentStoreId
       activeCategories.forEach(cat => {
         const catProducts = matching.filter(p => p.categoryId === cat.id).sort((a, b) => (a.order || 0) - (b.order || 0));
         if (catProducts.length > 0) {
-          // Create category section container
+          const isCollapsed = !searchQuery && collapsedCategories.has(cat.id);
+          const allPaused = catProducts.every(p => p.paused === true);
+
           const catSection = document.createElement('div');
           catSection.className = "mb-6 space-y-2.5";
 
-          // Header
           const catHeader = document.createElement('div');
-          catHeader.className = "flex items-center justify-between gap-2 mb-2.5 mt-2 first:mt-0 sticky top-0 bg-white z-10 py-2 border-b border-slate-100";
+          catHeader.className = "flex items-center justify-between gap-2 mb-2.5 mt-2 first:mt-0 sticky top-0 bg-white z-10 py-2 border-b border-slate-100 flex-wrap";
           catHeader.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#b43d00] bg-[#fff1ea] px-2.5 py-1 rounded-lg">${cat.name.toUpperCase()}</span>
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <button type="button" onclick="toggleCategoryCollapse('${cat.id}')" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold flex items-center justify-center cursor-pointer transition-colors" title="${isCollapsed ? 'Expandir categoria' : 'Recolher categoria'}">
+                ${isCollapsed ? '▸' : '▾'}
+              </button>
+              <div id="main-cat-name-wrap-${cat.id}" class="inline-flex items-center gap-1">
+                <span onclick="toggleCategoryCollapse('${cat.id}')" class="text-[11px] font-bold uppercase tracking-wider text-[#b43d00] bg-[#fff1ea] px-2.5 py-1 rounded-lg cursor-pointer select-none">${escapeHtml(cat.name.toUpperCase())}</span>
+                <button type="button" onclick="editCategoryNameModal('${cat.id}', document.getElementById('main-cat-name-wrap-${cat.id}')?.firstElementChild)" class="w-6 h-6 rounded-lg text-slate-400 hover:text-[#b43d00] hover:bg-orange-50 flex items-center justify-center cursor-pointer transition-colors" title="Renomear categoria">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+              </div>
               <span class="text-[11px] font-semibold text-slate-400 tabular-nums">(${catProducts.length} ${catProducts.length === 1 ? 'item' : 'itens'})</span>
             </div>
-            <span class="hidden sm:inline text-[11px] text-slate-400 font-medium">Adicione, edite ou pause itens do catálogo</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleCategoryPauseAll('${cat.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${allPaused ? 'bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-200' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                ${allPaused ? 'Ativar Categoria' : 'Pausar Categoria'}
+              </button>
+            </div>
           `;
           catSection.appendChild(catHeader);
 
-          // Render rows
-          catProducts.forEach(prd => {
-            const row = createProductCatalogRow(prd, cat.name);
-            catSection.appendChild(row);
-          });
+          if (!isCollapsed) {
+            if (catalogViewMode === 'table') {
+              catSection.appendChild(createSpreadsheetCategoryTable(catProducts, cat.name));
+            } else {
+              catProducts.forEach(prd => {
+                catSection.appendChild(createProductCatalogRow(prd, cat.name));
+              });
+            }
+          }
 
           parent.appendChild(catSection);
         }
@@ -2072,6 +2685,7 @@ storeId: window.currentStoreId
       // Products without category (uncategorized)
       const uncategorizedProducts = matching.filter(p => !p.categoryId || !activeCategories.some(c => c.id === p.categoryId));
       if (uncategorizedProducts.length > 0) {
+        const isCollapsed = !searchQuery && collapsedCategories.has('__uncategorized__');
         const catSection = document.createElement('div');
         catSection.className = "mb-6 space-y-2.5";
 
@@ -2079,19 +2693,118 @@ storeId: window.currentStoreId
         catHeader.className = "flex items-center justify-between gap-2 mb-2.5 mt-2 sticky top-0 bg-white z-10 py-2 border-b border-slate-100";
         catHeader.innerHTML = `
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">SEM CATEGORIA</span>
+            <button type="button" onclick="toggleCategoryCollapse('__uncategorized__')" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold flex items-center justify-center cursor-pointer transition-colors">
+              ${isCollapsed ? '▸' : '▾'}
+            </button>
+            <span onclick="toggleCategoryCollapse('__uncategorized__')" class="text-[11px] font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg cursor-pointer">SEM CATEGORIA</span>
             <span class="text-[11px] font-semibold text-slate-400 tabular-nums">(${uncategorizedProducts.length} ${uncategorizedProducts.length === 1 ? 'item' : 'itens'})</span>
           </div>
         `;
         catSection.appendChild(catHeader);
 
-        uncategorizedProducts.forEach(prd => {
-          const row = createProductCatalogRow(prd, "Sem Categoria");
-          catSection.appendChild(row);
-        });
+        if (!isCollapsed) {
+          if (catalogViewMode === 'table') {
+            catSection.appendChild(createSpreadsheetCategoryTable(uncategorizedProducts, "Sem Categoria"));
+          } else {
+            uncategorizedProducts.forEach(prd => {
+              catSection.appendChild(createProductCatalogRow(prd, "Sem Categoria"));
+            });
+          }
+        }
 
         parent.appendChild(catSection);
       }
+    }
+
+    function createSpreadsheetCategoryTable(catProducts, categoryName) {
+      const wrap = document.createElement('div');
+      wrap.className = "overflow-x-auto border border-slate-200/80 rounded-2xl bg-white";
+      const catOptions = `<option value="">Sem Categoria</option>` + activeCategories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      const defaultSvg = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fff1ea'/><path d='M32 45h36M34 55h32M38 35h24a8 8 0 018 8H30a8 8 0 018-8zm-6 20h36a6 6 0 01-6 6H38a6 6 0 01-6-6z' stroke='%23b43d00' stroke-width='4' fill='none' stroke-linecap='round'/></svg>`;
+
+      const rowsHtml = catProducts.map(prd => {
+        const ch = prd.channels || {};
+        const showDel = ch.delivery !== false;
+        const showTot = ch.totem !== false;
+        const showMes = ch.mesa !== false;
+        const imgUrl = prd.image || defaultSvg;
+        const stockVal = (prd.stock !== null && prd.stock !== undefined) ? prd.stock : '';
+        const origVal = (prd.originalPrice !== null && prd.originalPrice !== undefined && prd.originalPrice !== '') ? Number(prd.originalPrice).toFixed(2) : '';
+
+        return `
+          <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/70 transition-colors ${prd.paused ? 'bg-amber-50/30' : ''}">
+            <td class="px-2.5 py-2 text-center">
+              <input type="checkbox" value="${prd.id}" onchange="updateSelectedProductsCount()" class="product-selection-checkbox w-4 h-4 accent-[#b43d00] rounded border-slate-300 cursor-pointer">
+            </td>
+            <td class="px-2 py-2">
+              <div onclick="triggerQuickProductImageUpload('${prd.id}')" class="w-9 h-9 rounded-lg overflow-hidden border border-slate-200 cursor-pointer relative group shrink-0 bg-[#fff1ea]" title="Clique para trocar foto">
+                <img src="${imgUrl}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-slate-900/45 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white text-[10px]">📷</div>
+              </div>
+            </td>
+            <td class="px-2 py-2 min-w-[180px]">
+              <input type="text" value="${escapeHtml(prd.name)}" onchange="saveSpreadsheetCell('${prd.id}', 'name', this.value, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" class="w-full text-xs font-bold text-slate-900 px-2 py-1.5 rounded-lg border border-transparent hover:border-slate-200 focus:border-[#b43d00] focus:bg-white bg-transparent focus:outline-none">
+            </td>
+            <td class="px-2 py-2 min-w-[140px]">
+              <select data-prd-cat="${prd.id}" onchange="saveSpreadsheetCell('${prd.id}', 'categoryId', this.value, this)" class="w-full text-[11px] font-semibold text-slate-700 px-2 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#b43d00] cursor-pointer">
+                ${catOptions}
+              </select>
+            </td>
+            <td class="px-2 py-2 w-24">
+              <input type="number" step="0.01" min="0" value="${Number(prd.price || 0).toFixed(2)}" onchange="saveSpreadsheetCell('${prd.id}', 'price', this.value, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" class="w-20 text-xs font-bold text-[#b43d00] font-mono tabular-nums px-2 py-1.5 rounded-lg border border-slate-200/70 hover:border-slate-300 focus:border-[#b43d00] bg-white focus:outline-none">
+            </td>
+            <td class="px-2 py-2 w-24">
+              <input type="number" step="0.01" min="0" value="${origVal}" placeholder="-" onchange="saveSpreadsheetCell('${prd.id}', 'originalPrice', this.value, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" class="w-20 text-xs text-slate-500 font-mono tabular-nums px-2 py-1.5 rounded-lg border border-slate-200/70 hover:border-slate-300 focus:border-[#b43d00] bg-white focus:outline-none">
+            </td>
+            <td class="px-2 py-2 w-20">
+              <input type="number" min="0" step="1" value="${stockVal}" placeholder="∞" onchange="saveSpreadsheetCell('${prd.id}', 'stock', this.value, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" class="w-16 text-xs text-slate-700 font-mono tabular-nums px-2 py-1.5 rounded-lg border border-slate-200/70 hover:border-slate-300 focus:border-[#b43d00] bg-white focus:outline-none text-center">
+            </td>
+            <td class="px-2 py-2 whitespace-nowrap">
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="toggleProductChannelInline('${prd.id}', 'delivery')" title="Delivery" class="w-6 h-6 rounded-md text-[10px] font-bold cursor-pointer transition-colors ${showDel ? 'bg-[#fff1ea] text-[#b43d00] border border-[#b43d00]/25' : 'bg-slate-100 text-slate-400 line-through'}">D</button>
+                <button type="button" onclick="toggleProductChannelInline('${prd.id}', 'totem')" title="Balcão / Totem" class="w-6 h-6 rounded-md text-[10px] font-bold cursor-pointer transition-colors ${showTot ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-400 line-through'}">B</button>
+                <button type="button" onclick="toggleProductChannelInline('${prd.id}', 'mesa')" title="Mesas" class="w-6 h-6 rounded-md text-[10px] font-bold cursor-pointer transition-colors ${showMes ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-400 line-through'}">M</button>
+              </div>
+            </td>
+            <td class="px-2 py-2 whitespace-nowrap text-center">
+              <button type="button" onclick="toggleProductPauseState('${prd.id}', ${!!prd.paused})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-colors ${prd.paused ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">${prd.paused ? 'Pausado' : 'Ativo'}</button>
+            </td>
+            <td class="px-2.5 py-2 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="openComplementsModal('${prd.id}')" class="px-2 py-1 bg-[#0f172a] hover:bg-slate-800 text-white text-[10px] font-bold rounded-lg cursor-pointer" title="Complementos">Comp.</button>
+                <button type="button" onclick="triggerProductEditionTrigger('${prd.id}')" class="px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 text-[10px] font-bold rounded-lg cursor-pointer" title="Editar Completo">Editar</button>
+                <button type="button" onclick="duplicateProductAction('${prd.id}')" class="px-2 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[10px] font-bold rounded-lg cursor-pointer" title="Duplicar">Dup.</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      wrap.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="px-2.5 py-2.5 w-8 text-center">Sel</th>
+              <th class="px-2 py-2.5 w-12">Foto</th>
+              <th class="px-2 py-2.5">Nome</th>
+              <th class="px-2 py-2.5">Categoria</th>
+              <th class="px-2 py-2.5">Preço R$</th>
+              <th class="px-2 py-2.5">Preço De</th>
+              <th class="px-2 py-2.5 text-center">Estoque</th>
+              <th class="px-2 py-2.5">Canais</th>
+              <th class="px-2 py-2.5 text-center">Status</th>
+              <th class="px-2.5 py-2.5 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      catProducts.forEach(prd => {
+        const sel = wrap.querySelector(`select[data-prd-cat="${prd.id}"]`);
+        if (sel) sel.value = prd.categoryId || '';
+      });
+      return wrap;
     }
 
     // Helper to render product row
@@ -2113,23 +2826,41 @@ storeId: window.currentStoreId
             <label class="cursor-pointer flex items-center shrink-0">
                <input type="checkbox" value="${prd.id}" onchange="updateSelectedProductsCount()" class="product-selection-checkbox w-4 h-4 accent-[#b43d00] rounded-full border-slate-300">
             </label>
-            <div class="w-14 h-14 bg-[#fff1ea] rounded-xl overflow-hidden border border-slate-200/80 flex items-center justify-center flex-shrink-0">
-              <img src="${imgPrvUrl}" class="w-full h-full object-cover">
+            <div onclick="triggerQuickProductImageUpload('${prd.id}')" title="Clique para alterar a foto" class="w-14 h-14 bg-[#fff1ea] rounded-xl overflow-hidden border border-slate-200/80 flex items-center justify-center flex-shrink-0 cursor-pointer relative group">
+              <img src="${imgPrvUrl}" class="w-full h-full object-cover group-hover:opacity-80 transition-opacity">
+              <div class="absolute inset-0 bg-slate-900/45 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
             </div>
             <div class="space-y-0.5 flex-grow min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h4 class="font-bold text-sm text-slate-900 leading-snug truncate">${prd.name}</h4>
+              <div id="prd-name-box-${prd.id}" class="flex items-center gap-1.5 flex-wrap">
+                <h4 onclick="startInlineProductNameEdit('${prd.id}')" title="Clique para editar o nome" class="font-bold text-sm text-slate-900 leading-snug truncate cursor-pointer hover:text-[#b43d00] transition-colors">${escapeHtml(prd.name)}</h4>
+                <button type="button" onclick="startInlineProductNameEdit('${prd.id}')" title="Editar nome rápido" class="text-slate-400 hover:text-[#b43d00] p-0.5 rounded cursor-pointer transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
                 ${prd.paused ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70">Pausado</span>' : ''}
               </div>
-              <p class="text-[11px] text-slate-400 font-medium font-mono truncate">PDV: ${prd.pdvCode || prd.id} | ${categoryName.toUpperCase()}</p>
-              <p class="text-sm font-bold text-[#b43d00] font-mono tabular-nums pt-0.5">R$ ${(prd.price).toFixed(2).replace('.', ',')}</p>
+              <div id="prd-cat-box-${prd.id}" class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-[11px] text-slate-400 font-medium font-mono truncate">
+                  PDV: ${escapeHtml(prd.pdvCode || prd.id)} | <button type="button" onclick="startInlineProductCategoryEdit('${prd.id}')" class="hover:text-[#b43d00] underline decoration-dotted underline-offset-2 cursor-pointer">${escapeHtml(categoryName.toUpperCase())}</button>
+                </p>
+                <button type="button" onclick="startInlineProductCategoryEdit('${prd.id}')" title="Trocar categoria rápida" class="text-slate-400 hover:text-[#b43d00] p-0.5 rounded cursor-pointer transition-colors">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+              </div>
+              <div id="prd-price-box-${prd.id}" class="flex items-center gap-1.5 pt-0.5">
+                <p onclick="startInlineProductPriceEdit('${prd.id}')" title="Clique para editar o preço" class="text-sm font-bold text-[#b43d00] font-mono tabular-nums cursor-pointer hover:underline">R$ ${Number(prd.price || 0).toFixed(2).replace('.', ',')}</p>
+                <button type="button" onclick="startInlineProductPriceEdit('${prd.id}')" title="Editar preço rápido" class="text-slate-400 hover:text-[#b43d00] p-0.5 rounded cursor-pointer transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+              </div>
             </div>
           </div>
 
           <div class="flex items-center gap-1 flex-wrap justify-end shrink-0 pt-0.5">
-            ${showDel ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#fff1ea] text-[#b43d00]">Delivery</span>' : ''}
-            ${showTot ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">Balcão</span>' : ''}
-            ${showMes ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Mesas</span>' : ''}
+            <button type="button" onclick="toggleProductChannelInline('${prd.id}', 'delivery')" title="${showDel ? 'Clique para desativar no Delivery' : 'Clique para ativar no Delivery'}" class="text-[10px] font-bold px-2 py-0.5 rounded-md cursor-pointer transition-colors ${showDel ? 'bg-[#fff1ea] text-[#b43d00] border border-[#b43d00]/20' : 'bg-slate-100 text-slate-400 line-through'}">Delivery</button>
+            <button type="button" onclick="toggleProductChannelInline('${prd.id}', 'totem')" title="${showTot ? 'Clique para desativar no Balcão' : 'Clique para ativar no Balcão'}" class="text-[10px] font-bold px-2 py-0.5 rounded-md cursor-pointer transition-colors ${showTot ? 'bg-blue-50 text-blue-700 border border-blue-200/70' : 'bg-slate-100 text-slate-400 line-through'}">Balcão</button>
+            <button type="button" onclick="toggleProductChannelInline('${prd.id}', 'mesa')" title="${showMes ? 'Clique para desativar nas Mesas' : 'Clique para ativar nas Mesas'}" class="text-[10px] font-bold px-2 py-0.5 rounded-md cursor-pointer transition-colors ${showMes ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-slate-100 text-slate-400 line-through'}">Mesas</button>
           </div>
         </div>
 
@@ -2140,7 +2871,7 @@ storeId: window.currentStoreId
           </div>
           <div class="flex items-center gap-1.5 flex-wrap justify-end">
             <button onclick="openComplementsModal('${prd.id}')" class="bg-[#0f172a] hover:bg-slate-800 text-white font-bold py-1.5 px-3 text-[11px] rounded-lg transition-all cursor-pointer">Complementos</button>
-            <button onclick="toggleProductPauseState('${prd.id}', ${prd.paused})" class="py-1.5 px-3 text-[11px] rounded-lg transition-all font-bold cursor-pointer ${prd.paused ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${prd.paused ? 'Retomar' : 'Pausar'}</button>
+            <button onclick="toggleProductPauseState('${prd.id}', ${!!prd.paused})" class="py-1.5 px-3 text-[11px] rounded-lg transition-all font-bold cursor-pointer ${prd.paused ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${prd.paused ? 'Retomar' : 'Pausar'}</button>
             <button onclick="triggerProductEditionTrigger('${prd.id}')" class="bg-blue-50 text-blue-700 hover:bg-blue-100 py-1.5 px-3 text-[11px] font-bold rounded-lg cursor-pointer transition-colors">Editar</button>
             <button onclick="duplicateProductAction('${prd.id}')" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 py-1.5 px-3 text-[11px] font-bold rounded-lg cursor-pointer transition-colors" title="Duplicar Produto">Duplicar</button>
             <button onclick="deleteProductAction('${prd.id}')" class="bg-red-50 text-red-600 hover:bg-red-100 py-1.5 px-3 text-[11px] font-bold rounded-lg cursor-pointer transition-colors">Deletar</button>
@@ -2175,6 +2906,110 @@ storeId: window.currentStoreId
       }
     }
 
+    window.massActionOpenMoveCategory = function() {
+      const selected = Array.from(document.querySelectorAll('.product-selection-checkbox:checked')).map(cb => cb.value);
+      if (selected.length === 0) return;
+      fillProductFormCategorySelect();
+      const sub = document.getElementById('mass-move-subtitle');
+      if (sub) sub.textContent = `Mover ${selected.length} ${selected.length === 1 ? 'produto selecionado' : 'produtos selecionados'} para uma nova categoria.`;
+      document.getElementById('mass-move-category-modal')?.classList.remove('hidden');
+    };
+
+    window.executeMassMoveCategory = async function() {
+      const selected = Array.from(document.querySelectorAll('.product-selection-checkbox:checked')).map(cb => cb.value);
+      const targetCatId = (document.getElementById('mass-move-cat-select') || {}).value || '';
+      if (!selected.length || !targetCatId) {
+        alert("Selecione a categoria de destino.");
+        return;
+      }
+      try {
+        for (const prdId of selected) {
+          const prd = activeProducts.find(p => p.id === prdId);
+          if (prd) prd.categoryId = targetCatId;
+          await updateDoc(doc(db, COLLECTIONS.products, prdId), { categoryId: targetCatId });
+        }
+        document.getElementById('mass-move-category-modal')?.classList.add('hidden');
+        document.querySelectorAll('.product-selection-checkbox').forEach(cb => cb.checked = false);
+        updateSelectedProductsCount();
+        bumpMenuVersion();
+        redrawCatalogPreservingScroll();
+      } catch (e) {
+        console.error("Erro ao mover categoria em massa:", e);
+        alert("Ocorreu um erro ao mover alguns produtos.");
+      }
+    };
+
+    function computeAdjustedMassPrice(oldPrice, type, val) {
+      let next = Number(oldPrice || 0);
+      if (type === 'pct_inc') next = next * (1 + val / 100);
+      else if (type === 'pct_dec') next = next * (1 - val / 100);
+      else if (type === 'fix_inc') next = next + val;
+      else if (type === 'fix_dec') next = next - val;
+      return Math.max(0, Math.round(next * 100) / 100);
+    }
+
+    window.massActionOpenPriceAdjust = function() {
+      const selected = Array.from(document.querySelectorAll('.product-selection-checkbox:checked')).map(cb => cb.value);
+      if (selected.length === 0) return;
+      const sub = document.getElementById('mass-price-subtitle');
+      if (sub) sub.textContent = `Será aplicado em ${selected.length} ${selected.length === 1 ? 'item selecionado' : 'itens selecionados'}.`;
+      const valInput = document.getElementById('mass-price-value');
+      if (valInput) valInput.value = '';
+      window.updateMassPricePreview();
+      document.getElementById('mass-price-modal')?.classList.remove('hidden');
+    };
+
+    window.updateMassPricePreview = function() {
+      const selected = Array.from(document.querySelectorAll('.product-selection-checkbox:checked')).map(cb => cb.value);
+      const previewEl = document.getElementById('mass-price-preview-text');
+      if (!previewEl) return;
+
+      const type = (document.getElementById('mass-price-type') || {}).value || 'pct_inc';
+      const val = parseFloat((document.getElementById('mass-price-value') || {}).value || '0');
+      if (!val || val <= 0 || selected.length === 0) {
+        previewEl.textContent = "Digite um valor acima para ver o exemplo.";
+        return;
+      }
+
+      const samples = selected.slice(0, 2).map(id => activeProducts.find(p => p.id === id)).filter(Boolean);
+      previewEl.innerHTML = samples.map(p => {
+        const oldP = Number(p.price || 0);
+        const newP = computeAdjustedMassPrice(oldP, type, val);
+        return `<div><b>${escapeHtml(p.name)}</b>: R$ ${oldP.toFixed(2).replace('.', ',')} → <span class="text-[#b43d00] font-bold">R$ ${newP.toFixed(2).replace('.', ',')}</span></div>`;
+      }).join('') + (selected.length > 2 ? `<div class="text-[11px] text-slate-500 mt-1">...e mais ${selected.length - 2} item(ns).</div>` : '');
+    };
+
+    window.executeMassPriceAdjust = async function() {
+      const selected = Array.from(document.querySelectorAll('.product-selection-checkbox:checked')).map(cb => cb.value);
+      const type = (document.getElementById('mass-price-type') || {}).value || 'pct_inc';
+      const val = parseFloat((document.getElementById('mass-price-value') || {}).value || '0');
+      if (selected.length === 0 || isNaN(val) || val <= 0) {
+        alert("Informe um valor válido maior que zero.");
+        return;
+      }
+      const ok = await window.customConfirm(`Confirmar o reajuste de preço em ${selected.length} produto(s)?`);
+      if (!ok) return;
+
+      try {
+        for (const prdId of selected) {
+          const prd = activeProducts.find(p => p.id === prdId);
+          if (prd) {
+            const newPrice = computeAdjustedMassPrice(prd.price, type, val);
+            prd.price = newPrice;
+            await updateDoc(doc(db, COLLECTIONS.products, prdId), { price: newPrice });
+          }
+        }
+        document.getElementById('mass-price-modal')?.classList.add('hidden');
+        document.querySelectorAll('.product-selection-checkbox').forEach(cb => cb.checked = false);
+        updateSelectedProductsCount();
+        bumpMenuVersion();
+        redrawCatalogPreservingScroll();
+      } catch (e) {
+        console.error("Erro ao reajustar preços em massa:", e);
+        alert("Ocorreu um erro ao reajustar alguns preços.");
+      }
+    };
+
     window.massActionPause = async function() {
       const selected = Array.from(document.querySelectorAll('.product-selection-checkbox:checked')).map(cb => cb.value);
       if (selected.length === 0) return;
@@ -2196,7 +3031,7 @@ storeId: window.currentStoreId
          document.querySelectorAll('.product-selection-checkbox').forEach(cb => cb.checked = false);
          updateSelectedProductsCount();
          bumpMenuVersion();
-         drawProductsCatalogViewer(document.getElementById('product-search-bar').value);
+         redrawCatalogPreservingScroll();
       } catch (e) {
          console.error("Erro na ação em massa:", e);
          alert("Ocorreu um erro ao atualizar alguns produtos.");
@@ -2219,8 +3054,6 @@ storeId: window.currentStoreId
          document.querySelectorAll('.product-selection-checkbox').forEach(cb => cb.checked = false);
          updateSelectedProductsCount();
          bumpMenuVersion();
-         // The snapshot listener will trigger and redraw automatically, but we can redraw manually too
-         // drawProductsCatalogViewer(document.getElementById('product-search-bar').value);
       } catch (e) {
          console.error("Erro ao deletar em massa:", e);
          alert("Ocorreu um erro ao deletar alguns produtos.");
@@ -2257,6 +3090,7 @@ storeId: window.currentStoreId
         await updateDoc(doc(db, COLLECTIONS.products, prd.id), { order: prd.order });
         await updateDoc(doc(db, COLLECTIONS.products, other.id), { order: other.order });
         bumpMenuVersion();
+        redrawCatalogPreservingScroll();
       } catch (err) {
         console.error("Erro ao reordenar produtos: ", err);
       }
@@ -2278,6 +3112,74 @@ storeId: window.currentStoreId
       }
     }
 
+    function populateCopyComplementsSourceSelect(excludePrdId) {
+      const sel = document.getElementById('comp-copy-source-select');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">Selecione um produto de origem...</option>`;
+      const productsWithComps = activeProducts.filter(p => {
+        if (p.id === excludePrdId) return false;
+        const cData = activeComplementsMap[p.id];
+        return cData && Array.isArray(cData.groups) && cData.groups.length > 0;
+      });
+      if (productsWithComps.length === 0) {
+        sel.innerHTML = `<option value="">Nenhum outro produto possui complementos</option>`;
+        return;
+      }
+      productsWithComps.forEach(p => {
+        const count = activeComplementsMap[p.id].groups.length;
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${count} ${count === 1 ? 'grupo' : 'grupos'})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    window.copyComplementsFromSelectedProduct = async function() {
+      if (!activeComplementProduct) return;
+      const sourceId = (document.getElementById('comp-copy-source-select') || {}).value;
+      const copyMode = (document.getElementById('comp-copy-mode-select') || {}).value || 'append';
+      if (!sourceId) {
+        alert("Selecione um produto de origem para copiar os complementos.");
+        return;
+      }
+
+      try {
+        const srcRef = doc(db, COLLECTIONS.complements, sourceId);
+        const srcSnap = await getComplementDoc(srcRef, sourceId);
+        if (!srcSnap.exists() || !srcSnap.data().groups || srcSnap.data().groups.length === 0) {
+          alert("O produto selecionado não possui grupos de complementos.");
+          return;
+        }
+
+        const clonedGroups = JSON.parse(JSON.stringify(srcSnap.data().groups));
+        const destRef = doc(db, COLLECTIONS.complements, activeComplementProduct.id);
+        const destSnap = await getComplementDoc(destRef, activeComplementProduct.id);
+
+        let destData = { id: activeComplementProduct.id, groups: [], storeId: window.currentStoreId };
+        if (destSnap.exists()) {
+          destData = destSnap.data();
+          destData.storeId = window.currentStoreId;
+          if (!Array.isArray(destData.groups)) destData.groups = [];
+        }
+
+        if (copyMode === 'replace' && destData.groups.length > 0) {
+          const ok = await window.customConfirm(`Isso substituirá os ${destData.groups.length} grupo(s) atuais de "${activeComplementProduct.name}" pelos ${clonedGroups.length} grupo(s) copiados. Continuar?`);
+          if (!ok) return;
+          destData.groups = clonedGroups;
+        } else {
+          destData.groups = destData.groups.concat(clonedGroups);
+        }
+
+        await setDoc(destRef, destData);
+        activeComplementsMap[activeComplementProduct.id] = destData;
+        bumpMenuVersion();
+        drawProductComplementsStructure();
+      } catch (err) {
+        console.error("Erro ao copiar complementos:", err);
+        alert("Erro ao copiar complementos: " + err.message);
+      }
+    };
+
     window.openComplementsModal = async function(prdId) {
       const prd = activeProducts.find(p => p.id === prdId);
       if (!prd) return;
@@ -2291,6 +3193,7 @@ storeId: window.currentStoreId
       (document.getElementById('comp-new-group-min') || {}).value = '';
       (document.getElementById('comp-new-group-max') || {}).value = '';
 
+      populateCopyComplementsSourceSelect(prdId);
       drawProductComplementsStructure();
       toggleComplementsModal(true);
     }
@@ -2425,12 +3328,18 @@ storeId: window.currentStoreId
                 ? `<img src="${opt.image}" class="w-10 h-10 object-cover rounded-lg border border-gray-200 mr-2 flex-shrink-0">`
                 : `<div class="w-10 h-10 rounded-lg bg-gray-150 flex items-center justify-center text-[10px] text-gray-400 mr-2 flex-shrink-0 select-none">📷</div>`;
 
+              optDiv.id = `comp-opt-row-${idx}-${optIdx}`;
               optDiv.innerHTML = `
                 <div class="flex items-center gap-2 max-w-[65%] min-w-0">
                   ${optImgHtml}
                   <div class="flex flex-col min-w-0">
-                    <span class="font-medium capitalize ${decorationClass} truncate">${opt.name} (${formattedPrice})</span>
-                    ${opt.description ? `<span class="text-[9px] text-gray-400 italic truncate">${opt.description}</span>` : ""}
+                    <div class="flex items-center gap-1 min-w-0">
+                      <span onclick="triggerEditComplementOption(${idx}, ${optIdx})" title="Clique para editar nome/preço rápido" class="font-medium capitalize ${decorationClass} truncate cursor-pointer hover:text-[#b43d00]">${escapeHtml(opt.name)} (${formattedPrice})</span>
+                      <button type="button" onclick="triggerEditComplementOption(${idx}, ${optIdx})" title="Editar rápido" class="text-slate-400 hover:text-[#b43d00] p-0.5 rounded cursor-pointer shrink-0">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                      </button>
+                    </div>
+                    ${opt.description ? `<span class="text-[9px] text-gray-400 italic truncate">${escapeHtml(opt.description)}</span>` : ""}
                     <div>${pdvLabel}${stockLabel}</div>
                     <label class="text-[8px] text-brand-primary hover:underline cursor-pointer select-none mt-0.5 inline-block">
                       Alterar Foto
@@ -2743,33 +3652,74 @@ storeId: window.currentStoreId
 
         const data = compSnap.data();
         const opt = data.groups[groupIdx].options[optIdx];
+        const rowEl = document.getElementById(`comp-opt-row-${groupIdx}-${optIdx}`);
 
-        const newName = prompt("Nome do Complemento:", opt.name);
-        if (newName === null) return;
+        if (rowEl) {
+          if (rowEl.querySelector('.inline-comp-opt-name')) return;
+          const origStock = (opt.stock !== null && opt.stock !== undefined) ? opt.stock : '';
+          rowEl.className = "bg-white p-2.5 rounded-xl border border-[#b43d00]/40 space-y-2 shadow-xs";
+          rowEl.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
+              <input type="text" value="${escapeHtml(opt.name || '')}" placeholder="Nome" class="inline-comp-opt-name sm:col-span-5 text-xs font-semibold px-2 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:border-[#b43d00]">
+              <input type="number" step="0.01" min="0" value="${Number(opt.price || 0).toFixed(2)}" placeholder="Preço" class="inline-comp-opt-price sm:col-span-3 text-xs font-bold font-mono text-[#b43d00] px-2 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:border-[#b43d00]">
+              <input type="number" min="0" step="1" value="${origStock}" placeholder="Estq (∞)" class="inline-comp-opt-stock sm:col-span-2 text-xs font-mono px-2 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:border-[#b43d00]">
+              <input type="text" value="${escapeHtml(opt.pdvCode || '')}" placeholder="PDV" class="inline-comp-opt-pdv sm:col-span-2 text-xs font-mono px-2 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:border-[#b43d00]">
+            </div>
+            <div class="flex flex-col sm:flex-row gap-1.5 items-stretch sm:items-center">
+              <input type="text" value="${escapeHtml(opt.description || '')}" placeholder="Descrição opcional..." class="inline-comp-opt-desc flex-grow text-[11px] px-2 py-1 border border-slate-200 rounded-lg focus:outline-none focus:border-[#b43d00]">
+              <div class="flex gap-1.5 justify-end shrink-0">
+                <button type="button" onclick="drawProductComplementsStructure()" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">Cancelar</button>
+                <button type="button" class="inline-comp-opt-save px-3 py-1 text-[11px] font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Salvar ✓</button>
+              </div>
+            </div>
+          `;
 
-        const newPDV = prompt("Código PDV:", opt.pdvCode || "");
-        if (newPDV === null) return;
+          const nameIn = rowEl.querySelector('.inline-comp-opt-name');
+          const priceIn = rowEl.querySelector('.inline-comp-opt-price');
+          const stockIn = rowEl.querySelector('.inline-comp-opt-stock');
+          const pdvIn = rowEl.querySelector('.inline-comp-opt-pdv');
+          const descIn = rowEl.querySelector('.inline-comp-opt-desc');
+          const saveBtn = rowEl.querySelector('.inline-comp-opt-save');
+          nameIn.focus();
+          nameIn.select();
 
-        const newPriceStr = prompt("Preço (R$):", opt.price || "0");
-        if (newPriceStr === null) return;
-        const newPrice = parseFloat(newPriceStr.replace(',', '.') || 0);
+          const commitOpt = async () => {
+            const nextName = nameIn.value.trim();
+            if (!nextName) {
+              alert("Informe o nome do complemento.");
+              nameIn.focus();
+              return;
+            }
+            const nextPrice = parseFloat(String(priceIn.value).replace(',', '.'));
+            if (isNaN(nextPrice) || nextPrice < 0) {
+              alert("Preço inválido.");
+              priceIn.focus();
+              return;
+            }
+            const stockTxt = stockIn.value.trim();
+            const nextStock = stockTxt !== '' ? parseInt(stockTxt, 10) : null;
 
-        const newStockStr = prompt("Estoque (vazio para ilimitado):", opt.stock !== null && opt.stock !== undefined ? opt.stock : "");
-        if (newStockStr === null) return;
-        const newStock = newStockStr.trim() !== '' ? parseInt(newStockStr, 10) : null;
+            opt.name = nextName;
+            opt.price = nextPrice;
+            opt.stock = nextStock;
+            opt.pdvCode = pdvIn.value.trim();
+            opt.description = descIn.value.trim();
 
-        const newDesc = prompt("Descrição:", opt.description || "");
-        if (newDesc === null) return;
+            await setDoc(docRef, data);
+            activeComplementsMap[activeComplementProduct.id] = data;
+            bumpMenuVersion();
+            drawProductComplementsStructure();
+          };
 
-        opt.name = newName;
-        opt.pdvCode = newPDV;
-        opt.price = newPrice;
-        opt.stock = newStock;
-        opt.description = newDesc;
-
-        await setDoc(docRef, data);
-        bumpMenuVersion();
-        drawProductComplementsStructure();
+          saveBtn.onclick = commitOpt;
+          [nameIn, priceIn, stockIn, pdvIn, descIn].forEach(el => {
+            el.onkeydown = (ev) => {
+              if (ev.key === 'Enter') { ev.preventDefault(); commitOpt(); }
+              if (ev.key === 'Escape') { ev.preventDefault(); drawProductComplementsStructure(); }
+            };
+          });
+          return;
+        }
       } catch (err) {
         console.error("Edit complement option fail: ", err);
       }
