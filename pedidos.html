@@ -2960,7 +2960,7 @@ window.openMesaQrCodeModal = function() {
           id,
           ...data,
           customer: normalizedCustomer,
-          date: data.date || (data.createdAt ? (typeof data.createdAt === 'string' ? data.createdAt : new Date(data.createdAt.seconds ? data.createdAt.seconds * 1000 : data.createdAt).toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})) : 'Hoje')
+          date: data.date || (data.createdAt ? (typeof data.createdAt === 'string' ? (isNaN(new Date(data.createdAt).getTime()) ? data.createdAt : new Date(data.createdAt).toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})) : new Date(data.createdAt.seconds ? data.createdAt.seconds * 1000 : data.createdAt).toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})) : 'Hoje')
         };
       }
 
@@ -3767,16 +3767,17 @@ window.openMesaQrCodeModal = function() {
         timers.forEach((el) => {
           const createdAt = parseInt(el.getAttribute("data-created"));
           const sla = parseInt(el.getAttribute("data-sla"));
+          const isMesa = el.getAttribute("data-is-mesa") === "true";
 
           if (!createdAt || isNaN(createdAt)) return;
 
           const elapsedMins = Math.floor((now - createdAt) / 60000);
 
-          if (elapsedMins >= sla) {
+          if (!isMesa && elapsedMins >= sla) {
             el.textContent = `Atrasado (${elapsedMins} min)`;
             el.className = "order-live-timer px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200/70 tabular-nums";
           } else {
-            el.textContent = `Há ${elapsedMins} min`;
+            el.textContent = isMesa ? `Mesa aberta há ${elapsedMins} min` : `Há ${elapsedMins} min`;
             el.className = "order-live-timer px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums";
           }
         });
@@ -3852,7 +3853,7 @@ window.openMesaQrCodeModal = function() {
               }
             }
             const sla = getOrderSLA(order);
-            return `<span class="order-live-timer px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums" data-created="${orderTime}" data-sla="${sla}" data-status="${order.status}">--</span>`;
+            return `<span class="order-live-timer px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums" data-created="${orderTime}" data-sla="${sla}" data-status="${order.status}" data-is-mesa="${isMesa}">--</span>`;
           }
           return "";
         })();
