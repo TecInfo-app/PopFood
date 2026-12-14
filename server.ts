@@ -5,8 +5,6 @@ import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import Stripe from 'stripe';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
-import { initializeApp } from 'firebase/app';
-import { getFirestore, doc, getDoc, updateDoc } from 'firebase/firestore';
 import admin from 'firebase-admin';
 import { initWhatsappBot, getWhatsappQr, getWhatsappStatus, stopWhatsappSession } from './whatsapp-bot.js';
 
@@ -43,8 +41,7 @@ const firebaseConfig = {
   appId: "1:49269002867:web:1ea3437d3e74e0671c1006"
 };
 
-const firebaseApp = initializeApp(firebaseConfig);
-const db = getFirestore(firebaseApp);
+const db = admin.apps.length > 0 ? admin.firestore() : null;
 const resolvedDirname = typeof __dirname !== 'undefined'
   ? __dirname
   : (typeof import.meta !== 'undefined' && import.meta.url
@@ -879,13 +876,14 @@ async function startServer() {
       // If paid, update the order in Firestore directly
       if (isPaid && orderId) {
         try {
-          const orderDocRef = doc(db, "orders", orderId as string);
-          const orderSnap = await getDoc(orderDocRef);
-          if (orderSnap.exists()) {
-            const orderData = orderSnap.data();
+          const dbAdmin = admin.firestore();
+          const orderDocRef = dbAdmin.collection("orders").doc(orderId as string);
+          const orderSnap = await orderDocRef.get();
+          if (orderSnap.exists) {
+            const orderData = orderSnap.data() || {};
             // Somente altera status para Pendente e envia push se estiver em AguardandoPagamento
             if (orderData.status === "AguardandoPagamento") {
-              await updateDoc(orderDocRef, {
+              await orderDocRef.update({
                 status: "Pendente",
                 paymentApproved: true,
                 isPaid: true,
@@ -895,7 +893,6 @@ async function startServer() {
 
               // Enviar Push Notification de Novo Pedido para os tokens do lojista
               try {
-                const dbAdmin = admin.firestore();
                 const profileDoc = await dbAdmin.collection("restaurantProfile").doc(safeStoreId).get();
                 if (profileDoc.exists) {
                   const profileData = profileDoc.data();
@@ -932,7 +929,7 @@ async function startServer() {
               }
             } else {
               // Se já estiver em outro status (ex: Pendente, Preparando), apenas atualiza os flags de pagamento
-              await updateDoc(orderDocRef, {
+              await orderDocRef.update({
                 paymentApproved: true,
                 isPaid: true,
                 paymentStatus: "Aprovado"

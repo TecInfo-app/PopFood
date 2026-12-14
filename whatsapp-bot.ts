@@ -1,6 +1,6 @@
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers } from '@whiskeysockets/baileys';
 import QRCode from 'qrcode';
-import { getFirestore, doc, getDoc, collection, query, where, getDocs, setDoc, updateDoc, onSnapshot } from 'firebase/firestore';
+import type { Firestore } from 'firebase-admin/firestore';
 import pino from 'pino';
 import fs from 'fs';
 import path from 'path';
@@ -9,7 +9,7 @@ const sessions = new Map();
 const startingLocks = new Map<string, Promise<any>>();
 const reconnectTimers = new Map();
 const conflictAttempts = new Map<string, number>();
-let db;
+let db: Firestore | null = null;
 
 interface CachedProfile {
   profile: any;
@@ -40,10 +40,10 @@ async function getRestaurantProfileWithCache(storeId: string): Promise<any | nul
     return cached.profile;
   }
 
+  if (!db) return null;
   console.log(`[Cache Miss] Fetching profile from Firestore for store ${storeId}`);
-  const profileRef = doc(db, "restaurantProfile", storeId);
-  const profileSnap = await getDoc(profileRef);
-  if (!profileSnap.exists()) {
+  const profileSnap = await db.collection("restaurantProfile").doc(storeId).get();
+  if (!profileSnap.exists) {
     return null;
   }
   const profile = profileSnap.data();
@@ -62,10 +62,9 @@ async function getStoreCouponsWithCache(storeId: string): Promise<any[]> {
     return cached.coupons;
   }
 
+  if (!db) return [];
   console.log(`[Cache Miss] Fetching coupons from Firestore for store ${storeId}`);
-  const couponsRef = collection(db, "coupons");
-  const q = query(couponsRef, where("storeId", "==", storeId));
-  const qSnap = await getDocs(q);
+  const qSnap = await db.collection("coupons").where("storeId", "==", storeId).get();
 
   const coupons: any[] = [];
   qSnap.forEach(docSnap => {
@@ -89,10 +88,9 @@ async function getStoreOrdersWithCache(storeId: string): Promise<any[]> {
     return cached.orders;
   }
 
+  if (!db) return [];
   console.log(`[Cache Miss] Fetching orders from Firestore for store ${storeId}`);
-  const ordersRef = collection(db, "orders");
-  const q = query(ordersRef, where("storeId", "==", storeId));
-  const qSnap = await getDocs(q);
+  const qSnap = await db.collection("orders").where("storeId", "==", storeId).get();
 
   const orders: any[] = [];
   qSnap.forEach(d => {
@@ -119,11 +117,10 @@ function clearAuthDirectory(storeId) {
   }
 }
 
-async function updateWhatsappDocInFirestore(storeId, data) {
+async function updateWhatsappDocInFirestore(storeId: string, data: any) {
   if (!db) return;
   try {
-    const docRef = doc(db, "whatsapp_sessions", storeId);
-    await setDoc(docRef, {
+    await db.collection("whatsapp_sessions").doc(storeId).set({
       ...data,
       updatedAt: new Date().toISOString()
     }, { merge: true });
@@ -132,38 +129,56 @@ async function updateWhatsappDocInFirestore(storeId, data) {
   }
 }
 
-let actionsListenerUnsubscribe = null;
+let actionsListenerUnsubscribe: (() => void) | null = null;
+let actionsRetryTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function listenToWhatsappActions() {
   if (!db) return;
   if (actionsListenerUnsubscribe) {
-    actionsListenerUnsubscribe();
+    try { actionsListenerUnsubscribe(); } catch (e) {}
+    actionsListenerUnsubscribe = null;
   }
-  
-  const colRef = collection(db, "whatsapp_sessions");
-  actionsListenerUnsubscribe = onSnapshot(colRef, (snapshot) => {
-    snapshot.docChanges().forEach(async (change) => {
-      if (change.type === "added" || change.type === "modified") {
-        const storeId = change.doc.id;
-        const data = change.doc.data();
-        
-        if (data.action === "generate" || data.action === "force_reset") {
-          console.log(`[Firestore Action] Generating / resetting QR code for store ${storeId}`);
-          // Clear action and reset document state immediately
-          await updateWhatsappDocInFirestore(storeId, { action: null, status: 'connecting', qr: null, connected: false });
-          // Stop and clean any old session, then start fresh
-          try {
-            await stopWhatsappSession(storeId);
-          } catch (e) {}
-          getWhatsappQr(storeId).catch(console.error);
-        } else if (data.action === "logout") {
-          console.log(`[Firestore Action] Logging out store ${storeId}`);
-          await updateWhatsappDocInFirestore(storeId, { action: null, connected: false, qr: null, status: 'disconnected' });
-          stopWhatsappSession(storeId).catch(console.error);
+  if (actionsRetryTimer) {
+    clearTimeout(actionsRetryTimer);
+    actionsRetryTimer = null;
+  }
+
+  const colRef = db.collection("whatsapp_sessions");
+  actionsListenerUnsubscribe = colRef.onSnapshot(
+    (snapshot) => {
+      snapshot.docChanges().forEach(async (change) => {
+        if (change.type === "added" || change.type === "modified") {
+          const storeId = change.doc.id;
+          const data = change.doc.data();
+
+          if (data.action === "generate" || data.action === "force_reset") {
+            console.log(`[Firestore Action] Generating / resetting QR code for store ${storeId}`);
+            // Clear action and reset document state immediately
+            await updateWhatsappDocInFirestore(storeId, { action: null, status: 'connecting', qr: null, connected: false });
+            // Stop and clean any old session, then start fresh
+            try {
+              await stopWhatsappSession(storeId);
+            } catch (e) {}
+            getWhatsappQr(storeId).catch(console.error);
+          } else if (data.action === "logout") {
+            console.log(`[Firestore Action] Logging out store ${storeId}`);
+            await updateWhatsappDocInFirestore(storeId, { action: null, connected: false, qr: null, status: 'disconnected' });
+            stopWhatsappSession(storeId).catch(console.error);
+          }
         }
+      });
+    },
+    (err) => {
+      console.warn("[WhatsApp Bot] Listener de ações do Firestore interrompido, reconectando em 5s...", err?.message || err);
+      if (actionsListenerUnsubscribe) {
+        try { actionsListenerUnsubscribe(); } catch (e) {}
+        actionsListenerUnsubscribe = null;
       }
-    });
-  });
+      actionsRetryTimer = setTimeout(() => {
+        listenToWhatsappActions();
+      }, 5000);
+    }
+  );
   console.log("Listening to real-time WhatsApp actions on Firestore.");
 }
 
@@ -721,16 +736,18 @@ async function findOrderByIdOrNumber(storeId: string, text: string): Promise<any
   const uniqueCandidates = Array.from(new Set(candidates.filter(c => c && c.length >= 3)));
 
   // 1. Direct lookup by document ID
-  for (const cand of uniqueCandidates) {
-    try {
-      const snap = await getDoc(doc(db, "orders", cand));
-      if (snap.exists()) {
-        const data = snap.data();
-        if (!data.storeId || data.storeId === storeId || String(data.storeId).toLowerCase() === String(storeId).toLowerCase()) {
-          return { id: snap.id, ...data };
+  if (db) {
+    for (const cand of uniqueCandidates) {
+      try {
+        const snap = await db.collection("orders").doc(cand).get();
+        if (snap.exists) {
+          const data = snap.data() || {};
+          if (!data.storeId || data.storeId === storeId || String(data.storeId).toLowerCase() === String(storeId).toLowerCase()) {
+            return { id: snap.id, ...data };
+          }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
   }
 
   // 2. Query orders for the store using the cached store orders
