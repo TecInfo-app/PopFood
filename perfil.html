@@ -2378,8 +2378,8 @@ window.copyStoreLink = function() {
         const data = await res.json();
         const errMsg = String(data.error || '').toLowerCase();
 
-        // When the API key authenticates with Asaas, checking a non-existent paymentId returns "Cobrança não encontrada" (404 from Asaas).
-        const authenticatedAsaas = res.ok || data.success || data.connected || data.status || errMsg.includes('não encontrad') || errMsg.includes('not found') || errMsg.includes('cobrança');
+        // When the API key authenticates with Asaas, checking a non-existent paymentId returns 404 (empty body -> Worker JSON parse error, or "Cobrança não encontrada").
+        const authenticatedAsaas = res.ok || data.success || data.connected || data.status || errMsg.includes('não encontrad') || errMsg.includes('not found') || errMsg.includes('cobrança') || errMsg.includes('unexpected end of json');
         if (authenticatedAsaas) {
           alert("✅ Sucesso! O Cloudflare Worker conectou e autenticou corretamente com a conta Asaas da loja (" + storeId + ").");
         } else {
@@ -2387,7 +2387,7 @@ window.copyStoreLink = function() {
         }
       } catch (err) {
         console.error("Erro no teste Asaas:", err);
-        alert("❌ Falha na conexão com o Asaas: " + err.message + "\n\nVerifique se a Chave de API ($aact_...) e o Ambiente (Produção/Sandbox) estão corretos, e se não há uma variável global ASAAS_API_KEY antiga sobrescrevendo no Cloudflare Workers.");
+        alert("❌ Falha na conexão com o Asaas: " + err.message + "\n\nVerifique se a Chave de API ($aact_...) e o Ambiente (Produção/Sandbox) estão corretos, e se não há uma variável ASAAS_KEYS_JSON ou ASAAS_API_KEY antiga sobrescrevendo no Cloudflare Workers.");
       } finally {
         if (btn) {
           btn.disabled = false;
