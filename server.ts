@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
@@ -1156,17 +1157,66 @@ async function startServer() {
     }
   });
 
+  const isCleanStoreSlug = (reqPath: string) => {
+    const clean = reqPath.replace(/\/+$/, "");
+    const parts = clean.split("/").filter(Boolean);
+    if (parts.length !== 1) return false;
+    const seg = parts[0].toLowerCase();
+    const reserved = new Set([
+      "api", "assets", "src", "public", "@vite", "@fs", "node_modules",
+      "admin", "painel", "login", "superadmin", "pedidos", "perfil"
+    ]);
+    return !reserved.has(seg) && !seg.includes(".");
+  };
+
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
+
+    app.get(["/admin", "/painel", "/login"], async (req, res, next) => {
+      try {
+        const html = fs.readFileSync(path.join(process.cwd(), "index.html"), "utf-8");
+        const transformed = await vite.transformIndexHtml(req.originalUrl, html);
+        res.status(200).set({ "Content-Type": "text/html" }).end(transformed);
+      } catch (e) { next(e); }
+    });
+
+    app.get("/superadmin", async (req, res, next) => {
+      try {
+        const html = fs.readFileSync(path.join(process.cwd(), "superadmin.html"), "utf-8");
+        const transformed = await vite.transformIndexHtml(req.originalUrl, html);
+        res.status(200).set({ "Content-Type": "text/html" }).end(transformed);
+      } catch (e) { next(e); }
+    });
+
+    app.get("*", async (req, res, next) => {
+      if (isCleanStoreSlug(req.path)) {
+        try {
+          const html = fs.readFileSync(path.join(process.cwd(), "cliente.html"), "utf-8");
+          const transformed = await vite.transformIndexHtml(req.originalUrl, html);
+          return res.status(200).set({ "Content-Type": "text/html" }).end(transformed);
+        } catch (e) { return next(e); }
+      }
+      return next();
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
+    app.get(["/admin", "/painel", "/login"], (req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+    app.get("/superadmin", (req, res) => {
+      res.sendFile(path.join(distPath, 'superadmin.html'));
+    });
     app.get('*', (req, res) => {
+      if (isCleanStoreSlug(req.path)) {
+        return res.sendFile(path.join(distPath, 'cliente.html'));
+      }
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

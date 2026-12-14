@@ -15,10 +15,33 @@
       }
 </script>
     <script>
+      window.getPopFoodStoreIdFromUrl = function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryStore = urlParams.get("store");
+        if (queryStore) return queryStore.trim();
+
+        if (!window.location.hostname.includes("github.io")) {
+          const cleanPath = window.location.pathname.replace(/\/+$/, "");
+          const parts = cleanPath.split("/").filter(Boolean);
+          if (parts.length === 1) {
+            const seg = parts[0];
+            const reserved = [
+              "index.html", "cliente.html", "pedidos.html", "perfil.html",
+              "clientes.html", "relatorios.html", "motoboy.html",
+              "acompanhamento.html", "rapido.html", "superadmin.html",
+              "admin", "superadmin", "painel", "login", "pedidos", "perfil"
+            ];
+            if (!reserved.includes(seg.toLowerCase()) && !seg.includes(".")) {
+              return decodeURIComponent(seg);
+            }
+          }
+        }
+        return null;
+      };
+
       // Generate dynamic manifest based on URL parameters
       (function() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const storeId = urlParams.get("store");
+        const storeId = window.getPopFoodStoreIdFromUrl();
         const link = document.createElement("link");
         link.rel = "manifest";
         if (storeId) {
@@ -92,9 +115,8 @@
       };
 
       (function () {
-        const params = new URLSearchParams(window.location.search);
         const storeKey =
-          params.get("store") ||
+          (typeof window.getPopFoodStoreIdFromUrl === "function" ? window.getPopFoodStoreIdFromUrl() : null) ||
           localStorage.getItem("popfood_custom_store_id") ||
           "cia-do-chopp";
         let cachedColor = null;
@@ -2023,6 +2045,9 @@
         "https://ais-dev-huiqzqgxqhno7p52tquz6q-756386363755.us-east1.run.app";
       if (
         window.location.hostname.includes("github.io") ||
+        window.location.hostname.includes("web.app") ||
+        window.location.hostname.includes("firebaseapp.com") ||
+        window.location.hostname.includes("popfood.site") ||
         window.location.hostname.includes("127.0.0.1") ||
         window.location.hostname.includes("localhost")
       ) {
@@ -2048,9 +2073,9 @@
           });
       }
 
-      const urlStoreId = new URLSearchParams(window.location.search).get(
-        "store",
-      );
+      const urlStoreId = typeof window.getPopFoodStoreIdFromUrl === "function"
+        ? window.getPopFoodStoreIdFromUrl()
+        : new URLSearchParams(window.location.search).get("store");
       window.currentStoreId = urlStoreId;
       if (!window.currentStoreId) {
         alert(
@@ -2708,7 +2733,7 @@
         const params = new URLSearchParams(window.location.search);
         if (params.get("abacateReturn") === "1") {
           const orderId = params.get("orderId");
-          const storeId = params.get("store");
+          const storeId = params.get("store") || (typeof window.getPopFoodStoreIdFromUrl === "function" ? window.getPopFoodStoreIdFromUrl() : null);
 
           if (orderId && storeId) {
             showToast("⏳ Verificando confirmação do pagamento...", false);
@@ -2767,11 +2792,10 @@
                       document.getElementById("success-modal");
                     if (successModal) successModal.classList.remove("hidden");
 
-                    const newUrl =
-                      window.location.origin +
-                      window.location.pathname +
-                      "?store=" +
-                      storeId;
+                    const isFriendlyPath = !window.location.pathname.endsWith(".html") && window.location.pathname !== "/";
+                    const newUrl = isFriendlyPath
+                      ? (window.location.origin + window.location.pathname)
+                      : (window.location.origin + window.location.pathname + "?store=" + storeId);
                     window.history.replaceState({}, document.title, newUrl);
                   } else {
                     showToast(
@@ -3584,7 +3608,11 @@
         // Start background real-time listener for live status updates & menuVersion check
         loadProfileAndBanners();
 
-        const isExternalStaticHost = window.location.hostname.includes("github.io");
+        const isExternalStaticHost =
+          window.location.hostname.includes("github.io") ||
+          window.location.hostname.includes("web.app") ||
+          window.location.hostname.includes("firebaseapp.com") ||
+          window.location.hostname.includes("popfood.site");
         const apiBase = backendHost || "";
 
         // Only call server bootstrap if on the same origin or not on an external static host with preview URLs

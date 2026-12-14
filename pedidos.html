@@ -18,7 +18,10 @@
 window.copyStoreLink = function() {
       const storeId = window.currentStoreId || new URLSearchParams(window.location.search).get("store") || localStorage.getItem('popfood_custom_store_id') || 'cia-do-chopp';
       const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
-      const link = `${window.location.origin}${basePath}/cliente.html?store=${encodeURIComponent(storeId)}`;
+      const supportsFriendlyUrl = /(^|\.)(popfood\.site|web\.app|firebaseapp\.com)$/i.test(window.location.hostname);
+      const link = supportsFriendlyUrl
+        ? `${window.location.origin}/${encodeURIComponent(storeId)}`
+        : `${window.location.origin}${basePath}/cliente.html?store=${encodeURIComponent(storeId)}`;
       navigator.clipboard.writeText(link).then(() => {
         window.customAlert ? window.customAlert("Link do seu cardápio copiado!") : alert("Link copiado!");
       }).catch(err => {

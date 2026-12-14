@@ -18,7 +18,10 @@
 window.copyStoreLink = function() {
       if (!window.currentStoreId) return;
       const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
-      const link = `${window.location.origin}${basePath}/cliente.html?store=${window.currentStoreId}`;
+      const supportsFriendlyUrl = /(^|\.)(popfood\.site|web\.app|firebaseapp\.com)$/i.test(window.location.hostname);
+      const link = supportsFriendlyUrl
+        ? `${window.location.origin}/${encodeURIComponent(window.currentStoreId)}`
+        : `${window.location.origin}${basePath}/cliente.html?store=${window.currentStoreId}`;
       navigator.clipboard.writeText(link).then(() => {
         window.customAlert ? window.customAlert("Link do seu cardápio copiado!") : alert("Link copiado!");
       }).catch(err => {

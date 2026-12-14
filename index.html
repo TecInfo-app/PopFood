@@ -1106,7 +1106,11 @@ storeId: window.currentStoreId
           authView.classList.add('hidden');
           dashView.classList.remove('hidden');
           (document.getElementById('lbl-admin-email') || {}).textContent = customStoreEmail || (user ? user.email : 'admin');
-          document.getElementById('btn-view-cardapio').href = `cliente.html?store=${window.currentStoreId}`;
+          const supportsFriendlyCardapio = /(^|\.)(popfood\.site|web\.app|firebaseapp\.com)$/i.test(window.location.hostname);
+          const cardapioHref = supportsFriendlyCardapio ? `/${encodeURIComponent(window.currentStoreId)}` : `cliente.html?store=${window.currentStoreId}`;
+          document.getElementById('btn-view-cardapio').href = cardapioHref;
+          const sidebarCardapio = document.getElementById('btn-view-cardapio-sidebar');
+          if (sidebarCardapio) sidebarCardapio.href = cardapioHref;
           if (document.getElementById('btn-view-touch')) {
             document.getElementById('btn-view-touch').href = `rapido.html?store=${window.currentStoreId}`;
           }
@@ -1406,7 +1410,10 @@ storeId: window.currentStoreId
     window.copyStoreLink = function() {
       if (!window.currentStoreId) return;
       const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
-      const link = `${window.location.origin}${basePath}/cliente.html?store=${window.currentStoreId}`;
+      const supportsFriendlyUrl = /(^|\.)(popfood\.site|web\.app|firebaseapp\.com)$/i.test(window.location.hostname);
+      const link = supportsFriendlyUrl
+        ? `${window.location.origin}/${encodeURIComponent(window.currentStoreId)}`
+        : `${window.location.origin}${basePath}/cliente.html?store=${window.currentStoreId}`;
       navigator.clipboard.writeText(link).then(() => {
         alert("Link do seu cardápio copiado!");
       }).catch(err => {

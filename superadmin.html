@@ -670,7 +670,10 @@
         const isPaidThisMonth = store.lastPaidMonthYear === currentMonthYear;
 
         const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
-        const clientUrl = `${window.location.origin}${basePath}/cliente.html?store=${store.id}`;
+        const supportsFriendlyUrl = /(^|\.)(popfood\.site|web\.app|firebaseapp\.com)$/i.test(window.location.hostname);
+        const clientUrl = supportsFriendlyUrl
+          ? `${window.location.origin}/${encodeURIComponent(store.id)}`
+          : `${window.location.origin}${basePath}/cliente.html?store=${store.id}`;
         const motoboyUrl = `${window.location.origin}${basePath}/motoboy.html?store=${store.id}`;
 
         storeCard.innerHTML = `
