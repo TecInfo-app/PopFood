@@ -5980,6 +5980,13 @@
         }
 
         if (selectedOption === "delivery") {
+          if (typeof calculatedDistance !== "undefined" && calculatedDistance !== null) {
+            const tierCheck = resolveActiveDeliveryTier(calculatedDistance);
+            if (!tierCheck.allowed) {
+              window.customAlert(tierCheck.reason || "Área de entrega não disponível para o seu endereço atual.");
+              return;
+            }
+          }
           const btn = document.getElementById("btn-submit-checkout");
           if (btn && btn.disabled && btn.textContent.includes("indisponível")) {
              window.customAlert("Área de entrega não disponível para o seu endereço atual.");
@@ -6064,10 +6071,13 @@
           }
 
           if (name && phone && hasValidAddress) {
-            // Check if address exceeds delivery area limit (10km) before transitioning directly to payment
-            if (selectedDeliveryOption === "delivery" && typeof calculatedDistance !== "undefined" && calculatedDistance !== null && calculatedDistance > 10.0) {
+            // Check if address falls outside active delivery radii before transitioning directly to payment
+            const tierCheck = (selectedDeliveryOption === "delivery" && typeof calculatedDistance !== "undefined" && calculatedDistance !== null)
+              ? resolveActiveDeliveryTier(calculatedDistance)
+              : { allowed: true };
+            if (!tierCheck.allowed) {
               window.currentCartStep = 2; // Go to step 2 so user can modify the address
-              showToast("Endereço está fora da área de entrega. Por favor, forneça um endereço válido.", true);
+              showToast(tierCheck.reason || "Endereço está fora da área de entrega. Por favor, forneça um endereço válido.", true);
             } else {
               // Not first order / already filled: Go straight to Step 3 (Payment)
               window.currentCartStep = 3;
@@ -6101,9 +6111,12 @@
               );
               return;
             }
-            if (typeof calculatedDistance !== "undefined" && calculatedDistance !== null && calculatedDistance > 10.0) {
-              window.customAlert("Não atendemos esta região! Limite máximo: 10km.");
-              return;
+            if (typeof calculatedDistance !== "undefined" && calculatedDistance !== null) {
+              const tierCheck = resolveActiveDeliveryTier(calculatedDistance);
+              if (!tierCheck.allowed) {
+                window.customAlert(tierCheck.reason || "Não atendemos esta região no momento.");
+                return;
+              }
             }
           }
 
@@ -6194,15 +6207,11 @@
           0,
         );
 
-        const ceilings = Object.keys(restaurantProfile?.deliveryRates || {})
-          .map(Number)
-          .sort((a, b) => a - b);
-        const maxRadius = ceilings.length > 0 ? ceilings[ceilings.length - 1] : 10.0;
         const isOutOfDeliveryArea =
           selectedDeliveryOption === "delivery" &&
           typeof calculatedDistance !== "undefined" &&
           calculatedDistance !== null &&
-          calculatedDistance > maxRadius;
+          !resolveActiveDeliveryTier(calculatedDistance).allowed;
 
         if (window.currentCartStep === 2 && isOutOfDeliveryArea) {
           submitBtn.disabled = true;
@@ -6301,20 +6310,12 @@
           // Format estimated delivery duration from restaurant profile or fallback
           let timingStr = "Hoje, 40 - 50min";
           if (restaurantProfile) {
-            let matchedKM = null;
-            // Get ceiling values (the KM distance thresholds configured by user)
-            const ceilings = Object.keys(restaurantProfile.deliveryRates || {}).map(Number).sort((a,b) => a-b);
             const dist = (typeof calculatedDistance !== 'undefined' && calculatedDistance > 0) ? calculatedDistance : 2.0;
-            if (ceilings.length > 0) {
-              for (let c of ceilings) {
-                if (dist <= c) {
-                  matchedKM = c;
-                  break;
-                }
-              }
-              if (matchedKM === null) {
-                matchedKM = ceilings[ceilings.length - 1];
-              }
+            const activeCeilings = getActiveDeliveryCeilings();
+            const tierCheck = resolveActiveDeliveryTier(dist);
+            let matchedKM = tierCheck.matchedKM;
+            if (matchedKM === null && activeCeilings.length > 0) {
+              matchedKM = activeCeilings.find((c) => dist <= c) ?? activeCeilings[activeCeilings.length - 1];
             }
             if (matchedKM !== null && restaurantProfile.deliveryTimes && restaurantProfile.deliveryTimes[matchedKM] !== undefined) {
               const mins = restaurantProfile.deliveryTimes[matchedKM];
@@ -6870,9 +6871,8 @@
           return;
         }
 
-        const ceilings = Object.keys(restaurantProfile?.deliveryRates || {})
-          .map(Number)
-          .sort((a, b) => a - b);
+        const activeCeilings = getActiveDeliveryCeilings();
+        const allCeilings = getAllDeliveryCeilings();
 
         if (
           !restaurantProfile ||
@@ -6883,10 +6883,26 @@
             "Aviso: Restaurante não possui coordenadas registradas nas configurações. Usando taxa de entrega fixa padrão.",
           );
 
+          if (allCeilings.length > 0 && activeCeilings.length === 0) {
+            calculatedDistance = 2.0;
+            calculatedDeliveryFee = 0;
+            (document.getElementById("delivery-calc-km") || {}).textContent = `Aprox. 2.0 km`;
+            (document.getElementById("delivery-calc-fee") || {}).textContent = `R$ 0,00`;
+            if (alertDiv) {
+              alertDiv.classList.remove("hidden");
+              alertDiv.innerHTML = "❌ Entregas temporariamente indisponíveis (nenhum raio de entrega ativo no momento).";
+            }
+            setDeliveryCheckoutAvailability(false);
+            localStorage.setItem("popfood_cust_distance", calculatedDistance);
+            localStorage.setItem("popfood_cust_delivery_fee", calculatedDeliveryFee);
+            calculateReceiptTotals();
+            return;
+          }
+
           let fallbackFee = 5.0;
-          if (ceilings.length > 0) {
+          if (activeCeilings.length > 0) {
             fallbackFee = parseFloat(
-              restaurantProfile.deliveryRates[ceilings[0]] || 5.0,
+              restaurantProfile.deliveryRates[activeCeilings[0]] || 5.0,
             );
           }
           calculatedDistance = 2.0;
@@ -6902,24 +6918,7 @@
             alertDiv.innerHTML = `⚠️ Utilizando taxa de entrega padrão fixa (R$ ${calculatedDeliveryFee.toFixed(2).replace(".", ",")}) devido à indisponibilidade de GPS da loja.`;
           }
 
-          btn.disabled = false;
-          btn.classList.remove(
-            "bg-gray-300",
-            "cursor-not-allowed",
-            "hover:bg-gray-300",
-          );
-          btn.classList.add("bg-rose-600", "hover:bg-rose-700");
-          
-          const bannerBtn = document.getElementById("btn-saved-banner-checkout");
-          if (bannerBtn) {
-            bannerBtn.disabled = false;
-            bannerBtn.classList.remove("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
-            bannerBtn.classList.add("bg-stone-900", "hover:bg-black");
-            bannerBtn.innerHTML = `<span>Confirmar Dados e Ir Para Pagamento</span>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-              </svg>`;
-          }
+          setDeliveryCheckoutAvailability(true);
 
           localStorage.setItem("popfood_cust_distance", calculatedDistance);
           localStorage.setItem(
@@ -6999,70 +6998,28 @@
             (document.getElementById("delivery-calc-km") || {}).textContent =
               `${calculatedDistance.toFixed(1)} km`;
 
-            // Get maximum configured delivery distance
-            const maxRadius = ceilings.length > 0 ? ceilings[ceilings.length - 1] : 10.0;
+            const tierCheck = resolveActiveDeliveryTier(calculatedDistance);
 
-            // Exceed limitation bounds
-            if (calculatedDistance > maxRadius) {
-              alertDiv.innerHTML = `❌ Não atendemos esta região! Limite máximo: ${maxRadius.toFixed(1)}km. Distância aproximada: ${calculatedDistance.toFixed(1)}km.`;
-              alertDiv.classList.remove("hidden");
+            // Exceed limitation bounds or disabled radius
+            if (!tierCheck.allowed) {
+              if (alertDiv) {
+                alertDiv.innerHTML = tierCheck.reason || `❌ Não atendemos esta região! Distância aproximada: ${calculatedDistance.toFixed(1)}km.`;
+                alertDiv.classList.remove("hidden");
+              }
 
               calculatedDeliveryFee = 0;
               (document.getElementById("delivery-calc-fee") || {}).textContent =
                 `R$ 0,00`;
-              btn.disabled = true;
-              btn.classList.add(
-                "bg-gray-300",
-                "cursor-not-allowed",
-                "hover:bg-gray-300",
-              );
-              btn.classList.remove("bg-rose-600", "hover:bg-rose-700");
-              
-              const bannerBtn = document.getElementById("btn-saved-banner-checkout");
-              if (bannerBtn) {
-                bannerBtn.disabled = true;
-                bannerBtn.classList.add("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
-                bannerBtn.classList.remove("bg-stone-900", "hover:bg-black");
-                bannerBtn.textContent = "Área de entrega indisponível";
-              }
+              setDeliveryCheckoutAvailability(false);
             } else {
-              alertDiv.classList.add("hidden");
-              btn.disabled = false;
-              btn.classList.remove(
-                "bg-gray-300",
-                "cursor-not-allowed",
-                "hover:bg-gray-300",
-              );
-              btn.classList.add("bg-rose-600", "hover:bg-rose-700");
-              
-              const bannerBtn = document.getElementById("btn-saved-banner-checkout");
-              if (bannerBtn) {
-                bannerBtn.disabled = false;
-                bannerBtn.classList.remove("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
-                bannerBtn.classList.add("bg-stone-900", "hover:bg-black");
-                bannerBtn.innerHTML = `<span>Confirmar Dados e Ir Para Pagamento</span>
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                  </svg>`;
-              }
+              if (alertDiv) alertDiv.classList.add("hidden");
+              setDeliveryCheckoutAvailability(true);
 
-              let matchedKM = null;
-              // Lookup first ceiling representing distance
-              for (let c of ceilings) {
-                if (calculatedDistance <= c) {
-                  matchedKM = c;
-                  break;
-                }
-              }
-
-              if (matchedKM === null && ceilings.length > 0) {
-                // Get absolute max KM defined
-                matchedKM = ceilings[ceilings.length - 1];
-              }
-
-              calculatedDeliveryFee = parseFloat(
-                restaurantProfile.deliveryRates[matchedKM] || 0,
-              );
+              const matchedKM = tierCheck.matchedKM;
+              calculatedDeliveryFee =
+                matchedKM !== null
+                  ? parseFloat(restaurantProfile.deliveryRates[matchedKM] || 0)
+                  : 5.0;
               (document.getElementById("delivery-calc-fee") || {}).textContent =
                 `R$ ${calculatedDeliveryFee.toFixed(2).replace(".", ",")}`;
             }
@@ -7078,40 +7035,34 @@
             console.warn(
               "Could not find coords via Nominatim. Fallback configuration.",
             );
-            alertDiv.classList.remove("hidden");
-            alertDiv.innerHTML = `⚠️ Não conseguimos calcular a distância exata. Aplicando taxa padrão da região. Confira seu endereço!`;
-
             calculatedDistance = 2.0; // Fallback estimate
+            const tierCheck = resolveActiveDeliveryTier(calculatedDistance);
 
-            let matchedKM = null;
-            if (ceilings.length > 0) {
-              for (let c of ceilings) {
-                if (2.0 <= c) {
-                  matchedKM = c;
-                  break;
-                }
+            if (!tierCheck.allowed) {
+              if (alertDiv) {
+                alertDiv.classList.remove("hidden");
+                alertDiv.innerHTML = tierCheck.reason || "❌ Área de entrega indisponível no momento.";
               }
-              if (matchedKM === null) {
-                matchedKM = ceilings[ceilings.length - 1];
+              calculatedDeliveryFee = 0;
+              (document.getElementById("delivery-calc-km") || {}).textContent = `Aprox. 2.0 km`;
+              (document.getElementById("delivery-calc-fee") || {}).textContent = `R$ 0,00`;
+              setDeliveryCheckoutAvailability(false);
+            } else {
+              if (alertDiv) {
+                alertDiv.classList.remove("hidden");
+                alertDiv.innerHTML = `⚠️ Não conseguimos calcular a distância exata. Aplicando taxa padrão da região. Confira seu endereço!`;
               }
+              const matchedKM = tierCheck.matchedKM;
+              calculatedDeliveryFee =
+                matchedKM !== null
+                  ? parseFloat(restaurantProfile.deliveryRates[matchedKM] || 5.0)
+                  : 5.0;
+              (document.getElementById("delivery-calc-km") || {}).textContent =
+                `Aprox. 2.0 km`;
+              (document.getElementById("delivery-calc-fee") || {}).textContent =
+                `R$ ${calculatedDeliveryFee.toFixed(2).replace(".", ",")}`;
+              setDeliveryCheckoutAvailability(true);
             }
-
-            calculatedDeliveryFee =
-              matchedKM !== null
-                ? parseFloat(restaurantProfile.deliveryRates[matchedKM] || 5.0)
-                : 5.0;
-            (document.getElementById("delivery-calc-km") || {}).textContent =
-              `Aprox. 2.0 km`;
-            (document.getElementById("delivery-calc-fee") || {}).textContent =
-              `R$ ${calculatedDeliveryFee.toFixed(2).replace(".", ",")}`;
-
-            btn.disabled = false;
-            btn.classList.remove(
-              "bg-gray-300",
-              "cursor-not-allowed",
-              "hover:bg-gray-300",
-            );
-            btn.classList.add("bg-rose-600", "hover:bg-rose-700");
 
             localStorage.setItem("popfood_cust_distance", calculatedDistance);
             localStorage.setItem(
@@ -7124,6 +7075,118 @@
           console.error("Nominatim Routing Error: ", err);
         }
       };
+
+      function getAllDeliveryCeilings() {
+        return Object.keys(restaurantProfile?.deliveryRates || {})
+          .map(Number)
+          .filter((n) => Number.isFinite(n) && n > 0)
+          .sort((a, b) => a - b);
+      }
+
+      function getActiveDeliveryCeilings() {
+        const enabledMap = restaurantProfile?.deliveryEnabledRadii || {};
+        return getAllDeliveryCeilings().filter(
+          (km) => enabledMap[km] !== false && enabledMap[String(km)] !== false,
+        );
+      }
+
+      function resolveActiveDeliveryTier(distKm) {
+        const allCeilings = getAllDeliveryCeilings();
+        const activeCeilings = getActiveDeliveryCeilings();
+        const enabledMap = restaurantProfile?.deliveryEnabledRadii || {};
+
+        if (allCeilings.length === 0) {
+          return {
+            allowed: distKm <= 10.0,
+            matchedKM: null,
+            maxRadius: 10.0,
+            reason:
+              distKm <= 10.0
+                ? null
+                : `❌ Não atendemos esta região! Limite máximo: 10.0km. Distância aproximada: ${distKm.toFixed(1)}km.`,
+          };
+        }
+
+        if (activeCeilings.length === 0) {
+          return {
+            allowed: false,
+            matchedKM: null,
+            maxRadius: 0,
+            reason: "❌ Entregas temporariamente indisponíveis (nenhum raio de entrega ativo no momento).",
+          };
+        }
+
+        const maxActiveRadius = activeCeilings[activeCeilings.length - 1];
+        if (distKm > maxActiveRadius) {
+          return {
+            allowed: false,
+            matchedKM: null,
+            maxRadius: maxActiveRadius,
+            reason: `❌ Não atendemos esta região! Limite máximo ativo: ${maxActiveRadius.toFixed(1)}km. Distância aproximada: ${distKm.toFixed(1)}km.`,
+          };
+        }
+
+        const exactTier = allCeilings.find((c) => distKm <= c);
+        if (
+          exactTier !== undefined &&
+          (enabledMap[exactTier] === false || enabledMap[String(exactTier)] === false)
+        ) {
+          return {
+            allowed: false,
+            matchedKM: null,
+            maxRadius: maxActiveRadius,
+            reason: `❌ Entregas para o raio de até ${exactTier}km estão desativadas no momento (sua distância: ${distKm.toFixed(1)}km).`,
+          };
+        }
+
+        const matchedKM =
+          exactTier !== undefined
+            ? exactTier
+            : activeCeilings.find((c) => distKm <= c) ?? maxActiveRadius;
+
+        return {
+          allowed: true,
+          matchedKM,
+          maxRadius: maxActiveRadius,
+          reason: null,
+        };
+      }
+
+      function setDeliveryCheckoutAvailability(allowed) {
+        const btn = document.getElementById("btn-submit-checkout");
+        const bannerBtn = document.getElementById("btn-saved-banner-checkout");
+        if (allowed) {
+          if (btn) {
+            btn.disabled = false;
+            btn.classList.remove("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
+            btn.classList.add("bg-rose-600", "hover:bg-rose-700");
+          }
+          if (bannerBtn) {
+            bannerBtn.disabled = false;
+            bannerBtn.classList.remove("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
+            bannerBtn.classList.add("bg-stone-900", "hover:bg-black");
+            bannerBtn.innerHTML = `<span>Confirmar Dados e Ir Para Pagamento</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+              </svg>`;
+          }
+        } else {
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.add("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
+            btn.classList.remove("bg-rose-600", "hover:bg-rose-700");
+          }
+          if (bannerBtn) {
+            bannerBtn.disabled = true;
+            bannerBtn.classList.add("bg-gray-300", "cursor-not-allowed", "hover:bg-gray-300");
+            bannerBtn.classList.remove("bg-stone-900", "hover:bg-black");
+            bannerBtn.textContent = "Área de entrega indisponível";
+          }
+        }
+        if (typeof refreshSubmitBtnWidget === "function") {
+          refreshSubmitBtnWidget();
+        }
+      }
 
       // Formula Haversine
       function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
@@ -8777,6 +8840,16 @@
           }
           togglePaymentModal(false);
           return;
+        }
+
+        if (selectedDeliveryOption === "delivery" && typeof calculatedDistance !== "undefined" && calculatedDistance !== null) {
+          const tierCheck = resolveActiveDeliveryTier(calculatedDistance);
+          if (!tierCheck.allowed) {
+            showToast(tierCheck.reason || "Área de entrega indisponível para o seu endereço.", true);
+            window.currentCartStep = 2;
+            window.updateCartStepUI();
+            return;
+          }
         }
 
         const btn = document.getElementById("btn-confirm-and-save");

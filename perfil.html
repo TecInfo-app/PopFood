@@ -650,9 +650,19 @@ window.copyStoreLink = function() {
 
         <!-- TAX RATE MATRIX PER KM LIMITS -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
-          <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Taxas e Tempos por KM</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Configure o valor do frete e prazo estimado por raio de distância</p>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Taxas e Tempos por KM</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Configure o valor, prazo estimado e ative ou desative cada raio de entrega</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <button type="button" onclick="window.setMaxActiveDeliveryRadius(5)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg text-[11px] transition-colors cursor-pointer">
+                Ativar até 5 km
+              </button>
+              <button type="button" onclick="window.setAllDeliveryRadii(true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 font-semibold px-3 py-1.5 rounded-lg text-[11px] transition-colors cursor-pointer">
+                Ativar todos (10 km)
+              </button>
+            </div>
           </div>
 
           <div id="km-pricing-grid" class="grid grid-cols-1 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
@@ -2846,10 +2856,10 @@ window.copyStoreLink = function() {
           (document.getElementById('loyalty-min-orders') || {}).value = profileData.loyaltyMinOrders !== undefined ? profileData.loyaltyMinOrders : 3;
 
           // Build dynamic deliveryRates indices
-          buildKmRatesInputsGrid(profileData.deliveryRates || {}, profileData.deliveryTimes || {});
+          buildKmRatesInputsGrid(profileData.deliveryRates || {}, profileData.deliveryTimes || {}, profileData.deliveryEnabledRadii || {});
         } else {
           // Initialize empty defaults
-          buildKmRatesInputsGrid({}, {});
+          buildKmRatesInputsGrid({}, {}, {});
         }
 
         // Fetch logo separately
@@ -3706,21 +3716,35 @@ window.copyStoreLink = function() {
     }
 
     // Populate rates input grids
-    function buildKmRatesInputsGrid(existingRates, existingTimes) {
+    function buildKmRatesInputsGrid(existingRates, existingTimes, existingEnabled = {}) {
       const container = document.getElementById('km-pricing-grid');
       if (!container) return;
       container.innerHTML = '';
 
       // Standard ranges 1km to 10km
       for (let km = 1; km <= 10; km++) {
-        const val = existingRates[km] !== undefined ? existingRates[km] : 5.00; // default to 5.00 BRL
+        const val = existingRates[km] !== undefined ? Number(existingRates[km]) : 5.00; // default to 5.00 BRL
         const timeVal = existingTimes && existingTimes[km] !== undefined ? existingTimes[km] : (15 + km * 5); // default estimate: 15 + km * 5 mins
+        const isEnabled = existingEnabled?.[km] !== false && existingEnabled?.[String(km)] !== false;
+
         const inputDiv = document.createElement('div');
-        inputDiv.className = "px-4 py-3 bg-slate-50/70 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        inputDiv.id = `km-row-${km}`;
+        inputDiv.className = isEnabled
+          ? "px-4 py-3 bg-slate-50/70 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all"
+          : "px-4 py-3 bg-slate-100/80 border border-slate-200/70 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 opacity-60 transition-all";
 
         inputDiv.innerHTML = `
-          <div class="min-w-[110px]">
-            <span class="text-xs font-bold text-slate-800">Raio até ${km} km</span>
+          <div class="flex items-center gap-3 min-w-[165px]">
+            <label class="relative inline-flex items-center cursor-pointer shrink-0" title="Ativar ou desativar entregas neste raio">
+              <input type="checkbox" id="rate-enabled-${km}" ${isEnabled ? 'checked' : ''} onchange="window.toggleKmRowVisual(${km})" class="sr-only peer">
+              <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#15803d]"></div>
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-800">Raio até ${km} km</span>
+              <span id="rate-status-badge-${km}" class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                ${isEnabled ? 'Ativo' : 'Desativado'}
+              </span>
+            </div>
           </div>
           <div class="flex items-center gap-4 flex-grow sm:justify-end">
             <!-- Rate row -->
@@ -3745,6 +3769,43 @@ window.copyStoreLink = function() {
       }
     }
 
+    window.toggleKmRowVisual = function(km) {
+      const cb = document.getElementById(`rate-enabled-${km}`);
+      const row = document.getElementById(`km-row-${km}`);
+      const badge = document.getElementById(`rate-status-badge-${km}`);
+      if (!cb || !row || !badge) return;
+      const isEnabled = cb.checked;
+      if (isEnabled) {
+        row.className = "px-4 py-3 bg-slate-50/70 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+        badge.textContent = "Ativo";
+      } else {
+        row.className = "px-4 py-3 bg-slate-100/80 border border-slate-200/70 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 opacity-60 transition-all";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600";
+        badge.textContent = "Desativado";
+      }
+    };
+
+    window.setAllDeliveryRadii = function(enabled) {
+      for (let km = 1; km <= 10; km++) {
+        const cb = document.getElementById(`rate-enabled-${km}`);
+        if (cb) {
+          cb.checked = !!enabled;
+          window.toggleKmRowVisual(km);
+        }
+      }
+    };
+
+    window.setMaxActiveDeliveryRadius = function(maxKm) {
+      for (let km = 1; km <= 10; km++) {
+        const cb = document.getElementById(`rate-enabled-${km}`);
+        if (cb) {
+          cb.checked = km <= maxKm;
+          window.toggleKmRowVisual(km);
+        }
+      }
+    };
+
     function injectOverrideBannerUI() {
       const overrideStoreName = localStorage.getItem('popfood_admin_store_name_override') || 'Parceiro';
       let ribbon = document.getElementById('superuser-override-ribbon');
@@ -3768,15 +3829,19 @@ window.copyStoreLink = function() {
     window.saveDeliveryRatesGrid = async function() {
       const rates = {};
       const times = {};
+      const enabledRadii = {};
       for (let km = 1; km <= 10; km++) {
         rates[km] = parseFloat(document.getElementById(`rate-km-${km}`).value || 0);
         times[km] = parseInt(document.getElementById(`time-km-${km}`).value || 0);
+        const toggleEl = document.getElementById(`rate-enabled-${km}`);
+        enabledRadii[km] = toggleEl ? !!toggleEl.checked : true;
       }
       try {
         // Pushes index updates to document restaurant meta
         await setDoc(doc(db, COLLECTIONS.restaurantProfile, window.currentStoreId), {
           deliveryRates: rates,
           deliveryTimes: times,
+          deliveryEnabledRadii: enabledRadii,
           latitude: currentStoreLatitude,
           longitude: currentStoreLongitude,
           storeId: window.currentStoreId
