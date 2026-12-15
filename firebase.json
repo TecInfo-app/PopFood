@@ -4,7 +4,7 @@
   },
   "hosting": {
     "public": "dist",
-    "cleanUrls": true,
+    "cleanUrls": false,
     "trailingSlash": false,
     "ignore": [
       "firebase.json",
@@ -37,6 +37,26 @@
       {
         "source": "/perfil",
         "destination": "/perfil.html"
+      },
+      {
+        "source": "/clientes",
+        "destination": "/clientes.html"
+      },
+      {
+        "source": "/relatorios",
+        "destination": "/relatorios.html"
+      },
+      {
+        "source": "/motoboy",
+        "destination": "/motoboy.html"
+      },
+      {
+        "source": "/rapido",
+        "destination": "/rapido.html"
+      },
+      {
+        "source": "/acompanhamento",
+        "destination": "/acompanhamento.html"
       },
       {
         "source": "**",
