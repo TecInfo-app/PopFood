@@ -454,6 +454,64 @@ async function startServer() {
     }
   });
 
+  // API route for Checking Uber Direct Delivery Status
+  app.post("/api/uber-direct/status-entrega", async (req, res) => {
+    const { deliveryId, storeId } = req.body;
+
+    try {
+      if (!storeId || !deliveryId) {
+        return res.status(400).json({ error: "Store ID e Delivery ID são necessários." });
+      }
+
+      const dbAdmin = admin.firestore();
+      const storeDoc = await dbAdmin.collection('restaurantProfile').doc(storeId).get();
+
+      if (!storeDoc.exists) {
+        return res.status(404).json({ error: "Perfil da loja não encontrado." });
+      }
+
+      const storeData = storeDoc.data();
+      const uberDirectConfig = storeData?.uberDirect;
+
+      const clientId = uberDirectConfig?.clientId;
+      const clientSecret = uberDirectConfig?.clientSecret;
+      const customerId = uberDirectConfig?.customerId;
+
+      if (!clientId || !clientSecret || !customerId) {
+        return res.status(400).json({ error: "As credenciais da Uber Direct não foram configuradas." });
+      }
+
+      const authResponse = await fetch('https://auth.uber.com/oauth/v2/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          grant_type: 'client_credentials',
+          scope: 'eats.deliveries'
+        })
+      });
+      const authData = await authResponse.json();
+      if (!authResponse.ok) throw new Error(`Erro autenticação Uber: ${authData.error_description || JSON.stringify(authData)}`);
+      const accessToken = authData.access_token;
+
+      const uberStatusRes = await fetch(`https://api.uber.com/v1/customers/${customerId}/deliveries/${deliveryId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      const uberStatusData = await uberStatusRes.json();
+      if (!uberStatusRes.ok) throw new Error(`Erro na API Uber ao consultar status: ${JSON.stringify(uberStatusData)}`);
+
+      res.json({ success: true, delivery: uberStatusData });
+    } catch (error: any) {
+      console.error("Erro na integração Uber Direct (Status):", error);
+      res.status(500).json({ error: error.message || "Falha ao consultar entrega na Uber." });
+    }
+  });
+
   // API route for payments
   app.post("/api/create-payment", async (req, res) => {
     const { amount, paymentMethodType, cardToken, email, description, storeId, orderId, phone, customerName, customerEmail, cpfCnpj, asaasCardData } = req.body;

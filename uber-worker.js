@@ -82,6 +82,42 @@ export default {
         });
       }
 
+      if (request.method === "POST" && url.pathname === "/status-entrega") {
+        const body = await request.json();
+        const { clientId, clientSecret, customerId, deliveryId } = body;
+
+        if (!clientId || !clientSecret || !customerId || !deliveryId) {
+          return new Response(JSON.stringify({ error: "Parâmetros ausentes." }), { status: 400, headers: corsHeaders });
+        }
+
+        const authReq = await fetch('https://auth.uber.com/oauth/v2/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: clientId,
+            client_secret: clientSecret,
+            grant_type: 'client_credentials',
+            scope: 'eats.deliveries'
+          })
+        });
+        const authData = await authReq.json();
+        if (!authReq.ok) throw new Error("Erro auth Uber: " + JSON.stringify(authData));
+
+        const statusReq = await fetch(`https://api.uber.com/v1/customers/${customerId}/deliveries/${deliveryId}`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${authData.access_token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        const statusData = await statusReq.json();
+        if (!statusReq.ok) throw new Error("Erro consultar entrega: " + JSON.stringify(statusData));
+
+        return new Response(JSON.stringify({ success: true, delivery: statusData }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
       return new Response("Not found", { status: 404, headers: corsHeaders });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), {

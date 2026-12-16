@@ -7151,6 +7151,102 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
         }
       }
 
+      // Sincronizacao automatica em segundo plano para entregas Uber Direct ("Saiu para entrega" -> "Entregue")
+      window._uberAutoCompletedIds = window._uberAutoCompletedIds || new Set();
+      window._uberAlertedTerminalIds = window._uberAlertedTerminalIds || new Set();
+      window._uberStatusSyncRunning = false;
+
+      async function syncUberDirectDeliveryStatuses() {
+        if (window._uberStatusSyncRunning) return;
+        if (!Array.isArray(globalOrdersList) || globalOrdersList.length === 0) return;
+
+        const clientId = loadedRestaurantProfile?.uberDirect?.clientId || "";
+        const clientSecret = loadedRestaurantProfile?.uberDirect?.clientSecret || "";
+        const customerId = loadedRestaurantProfile?.uberDirect?.customerId || "";
+        if (!clientId || !clientSecret || !customerId) return;
+
+        const activeUberOrders = globalOrdersList.filter((o) =>
+          o &&
+          o.status === "Saiu para entrega" &&
+          !!o.uberDeliveryId &&
+          !o.isMesa &&
+          !o.tableNumber &&
+          !window._uberAutoCompletedIds.has(o.id)
+        );
+        if (activeUberOrders.length === 0) return;
+
+        window._uberStatusSyncRunning = true;
+        const UBER_WORKER_URL = "https://worker-uber.iranildo-jobs.workers.dev";
+
+        try {
+          for (const order of activeUberOrders) {
+            try {
+              const res = await fetch(`${UBER_WORKER_URL}/status-entrega`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  deliveryId: order.uberDeliveryId,
+                  storeId: window.currentStoreId,
+                  clientId,
+                  clientSecret,
+                  customerId
+                })
+              });
+
+              if (!res.ok) {
+                // Se o Worker ainda nao tiver a rota /status-entrega (404), apenas ignora em silencio
+                continue;
+              }
+
+              const data = await res.json().catch(() => ({}));
+              const uberStatus = String(data?.delivery?.status || "").toLowerCase();
+              if (!data?.success || !uberStatus) continue;
+
+              if (uberStatus === "delivered") {
+                window._uberAutoCompletedIds.add(order.id);
+                try {
+                  await updateDoc(doc(db, COLLECTIONS.orders, order.id), {
+                    uberDeliveryStatus: "delivered",
+                    uberDeliveredAt: new Date().toISOString()
+                  });
+                } catch (metaErr) {
+                  console.warn("Aviso ao salvar metadados Uber delivered:", metaErr);
+                }
+                if (typeof window.changeOrderStatus === "function") {
+                  await window.changeOrderStatus(order.id, "Entregue");
+                }
+                if (typeof window.showToast === "function") {
+                  const shortCode = order.shortId || String(order.id).substring(0, 5).toUpperCase();
+                  window.showToast(`✅ Pedido #${shortCode} finalizado automaticamente pela entrega Uber!`, false);
+                }
+              } else if ((uberStatus === "canceled" || uberStatus === "returned") && !window._uberAlertedTerminalIds.has(order.id)) {
+                window._uberAlertedTerminalIds.add(order.id);
+                try {
+                  await updateDoc(doc(db, COLLECTIONS.orders, order.id), {
+                    uberDeliveryStatus: uberStatus
+                  });
+                } catch (metaErr) {
+                  console.warn("Aviso ao salvar status terminal Uber:", metaErr);
+                }
+                if (typeof window.showToast === "function") {
+                  const shortCode = order.shortId || String(order.id).substring(0, 5).toUpperCase();
+                  const label = uberStatus === "returned" ? "devolvida" : "cancelada";
+                  window.showToast(`⚠️ A entrega Uber do pedido #${shortCode} foi ${label} pela Uber.`, true);
+                }
+              }
+            } catch (orderErr) {
+              // Falha isolada nao interrompe os demais pedidos
+              console.warn("Erro silencioso ao consultar status Uber:", orderErr);
+            }
+          }
+        } finally {
+          window._uberStatusSyncRunning = false;
+        }
+      }
+
+      setTimeout(syncUberDirectDeliveryStatuses, 6000);
+      setInterval(syncUberDirectDeliveryStatuses, 30000);
+
       window.sendStoreChatMessage = async function(e) {
         e.preventDefault();
         if (!currentOrderViewedId) return;
