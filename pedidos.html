@@ -3552,7 +3552,11 @@ window.openMesaQrCodeModal = function() {
           <div class="text-[11px] text-slate-600 bg-slate-50/80 border border-slate-200/60 rounded-xl px-3.5 py-2.5 space-y-1">
             <p class="font-semibold text-slate-800 truncate">${isMesa ? "🍽️" : "📍"} ${locationText}</p>
             ${!isMesa && customerObj.phone ? `<p class="text-slate-500">WhatsApp: <span class="font-mono">${customerObj.phone}</span></p>` : ""}
-            ${order.uberTrackingUrl ? `<p><a href="${order.uberTrackingUrl}" target="_blank" class="text-blue-600 font-bold underline">Acompanhar Uber Direct ↗</a> ${order.deliveryPin ? `• PIN: <span class="font-mono font-bold text-red-600">${order.deliveryPin}</span>` : ""}</p>` : ""}
+            ${order.uberDeliveryStatus === "canceled" || order.uberDeliveryStatus === "returned"
+              ? `<p class="text-rose-600 font-bold">⚠️ Corrida Uber anterior foi ${order.uberDeliveryStatus === "returned" ? "devolvida" : "cancelada"}. Você pode chamar outro Uber abaixo.</p>`
+              : order.uberTrackingUrl
+                ? `<p><a href="${order.uberTrackingUrl}" target="_blank" class="text-blue-600 font-bold underline">Acompanhar Uber Direct ↗</a> ${order.deliveryPin ? `• PIN: <span class="font-mono font-bold text-red-600">${order.deliveryPin}</span>` : ""}</p>`
+                : ""}
           </div>
 
           <div>
@@ -3646,9 +3650,9 @@ window.openMesaQrCodeModal = function() {
                   ✅ Entregue
                 </button>
               ` : ""}
-              ${!isMesa && order.status !== "Entregue" && order.status !== "Cancelado" && !order.uberTrackingUrl ? `
-                <button type="button" onclick="solicitarUberDirect('${order.id}')" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl cursor-pointer transition-all" title="Solicitar entrega Uber Direct">
-                  🚗 Uber
+              ${!isMesa && order.status !== "Entregue" && order.status !== "Cancelado" && (!order.uberTrackingUrl || order.uberDeliveryStatus === "canceled" || order.uberDeliveryStatus === "returned") ? `
+                <button type="button" onclick="solicitarUberDirect('${order.id}')" class="py-2 px-3 ${order.uberDeliveryStatus === "canceled" || order.uberDeliveryStatus === "returned" ? "bg-amber-500 hover:bg-amber-600 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-800"} font-bold text-xs rounded-xl cursor-pointer transition-all" title="Solicitar entrega Uber Direct">
+                  ${order.uberDeliveryStatus === "canceled" || order.uberDeliveryStatus === "returned" ? "🚗 Chamar Outro Uber" : "🚗 Uber"}
                 </button>
               ` : ""}
               ${canEditMesaItem ? `
@@ -3898,9 +3902,9 @@ window.openMesaQrCodeModal = function() {
 
             ${
               !isMesa && order.status !== "Entregue" && order.status !== "Cancelado"
-                ? order.uberTrackingUrl
+                ? order.uberTrackingUrl && order.uberDeliveryStatus !== "canceled" && order.uberDeliveryStatus !== "returned"
                   ? `<a href="${order.uberTrackingUrl}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors" title="Acompanhar Entrega Uber">📍</a>`
-                  : `<button onclick="solicitarUberDirect('${order.id}')" class="bg-slate-900 hover:bg-black text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-colors" title="Chamar Uber Direct">🚗</button>`
+                  : `<button onclick="solicitarUberDirect('${order.id}')" class="${order.uberDeliveryStatus === "canceled" || order.uberDeliveryStatus === "returned" ? "bg-amber-500 hover:bg-amber-600 text-white" : "bg-slate-900 hover:bg-black text-white"} px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-colors" title="${order.uberDeliveryStatus === "canceled" || order.uberDeliveryStatus === "returned" ? "Corrida anterior cancelada — Chamar outro Uber Direct" : "Chamar Uber Direct"}">${order.uberDeliveryStatus === "canceled" || order.uberDeliveryStatus === "returned" ? "🚗 Novo" : "🚗"}</button>`
                 : ""
             }
 
@@ -7113,6 +7117,7 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
               const updateData = {
                 uberDeliveryId: delivery.id || "",
                 uberTrackingUrl: delivery.tracking_url || "",
+                uberDeliveryStatus: String(delivery.status || "pending").toLowerCase(),
                 status: "Saiu para entrega"
               };
 
@@ -7122,10 +7127,17 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
                 updateData.deliveryPin = customPin;
               }
 
+              if (window._uberAutoCompletedIds) window._uberAutoCompletedIds.delete(orderId);
+              if (window._uberAlertedTerminalIds) window._uberAlertedTerminalIds.delete(orderId);
+
               Object.assign(order, updateData);
               await updateDoc(doc(db, COLLECTIONS.orders, orderId), updateData);
               if (typeof renderVisualOrdersGrid === "function") {
                 renderVisualOrdersGrid();
+              }
+              const detailsModal = document.getElementById("details-modal");
+              if (detailsModal && !detailsModal.classList.contains("hidden") && currentOrderViewedId === orderId) {
+                showOrderDetailsDrawer(orderId);
               }
               await window.customAlert('Entrega solicitada com sucesso! O status do pedido foi atualizado para "Saiu para entrega".', 'Uber Direct');
             } catch (err) {
@@ -7169,6 +7181,8 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
           o &&
           o.status === "Saiu para entrega" &&
           !!o.uberDeliveryId &&
+          o.uberDeliveryStatus !== "canceled" &&
+          o.uberDeliveryStatus !== "returned" &&
           !o.isMesa &&
           !o.tableNumber &&
           !window._uberAutoCompletedIds.has(o.id)
@@ -7204,6 +7218,7 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
 
               if (uberStatus === "delivered") {
                 window._uberAutoCompletedIds.add(order.id);
+                order.uberDeliveryStatus = "delivered";
                 try {
                   await updateDoc(doc(db, COLLECTIONS.orders, order.id), {
                     uberDeliveryStatus: "delivered",
@@ -7221,6 +7236,7 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
                 }
               } else if ((uberStatus === "canceled" || uberStatus === "returned") && !window._uberAlertedTerminalIds.has(order.id)) {
                 window._uberAlertedTerminalIds.add(order.id);
+                order.uberDeliveryStatus = uberStatus;
                 try {
                   await updateDoc(doc(db, COLLECTIONS.orders, order.id), {
                     uberDeliveryStatus: uberStatus
@@ -7228,10 +7244,13 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
                 } catch (metaErr) {
                   console.warn("Aviso ao salvar status terminal Uber:", metaErr);
                 }
+                if (typeof renderVisualOrdersGrid === "function") {
+                  renderVisualOrdersGrid();
+                }
                 if (typeof window.showToast === "function") {
                   const shortCode = order.shortId || String(order.id).substring(0, 5).toUpperCase();
                   const label = uberStatus === "returned" ? "devolvida" : "cancelada";
-                  window.showToast(`⚠️ A entrega Uber do pedido #${shortCode} foi ${label} pela Uber.`, true);
+                  window.showToast(`⚠️ A entrega Uber do pedido #${shortCode} foi ${label} pela Uber. Você já pode chamar outro Uber.`, true);
                 }
               }
             } catch (orderErr) {
