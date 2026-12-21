@@ -7129,6 +7129,7 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
 
               if (window._uberAutoCompletedIds) window._uberAutoCompletedIds.delete(orderId);
               if (window._uberAlertedTerminalIds) window._uberAlertedTerminalIds.delete(orderId);
+              if (window._uberSyncState) delete window._uberSyncState[orderId];
 
               Object.assign(order, updateData);
               await updateDoc(doc(db, COLLECTIONS.orders, orderId), updateData);
@@ -7166,10 +7167,15 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
       // Sincronizacao automatica em segundo plano para entregas Uber Direct ("Saiu para entrega" -> "Entregue")
       window._uberAutoCompletedIds = window._uberAutoCompletedIds || new Set();
       window._uberAlertedTerminalIds = window._uberAlertedTerminalIds || new Set();
+      window._uberSyncState = window._uberSyncState || {};
+      window._uberGlobalBackoffUntil = window._uberGlobalBackoffUntil || 0;
       window._uberStatusSyncRunning = false;
 
       async function syncUberDirectDeliveryStatuses() {
         if (window._uberStatusSyncRunning) return;
+        if (document.visibilityState === "hidden") return;
+        const now = Date.now();
+        if (now < window._uberGlobalBackoffUntil) return;
         if (!Array.isArray(globalOrdersList) || globalOrdersList.length === 0) return;
 
         const clientId = loadedRestaurantProfile?.uberDirect?.clientId || "";
@@ -7177,16 +7183,26 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
         const customerId = loadedRestaurantProfile?.uberDirect?.customerId || "";
         if (!clientId || !clientSecret || !customerId) return;
 
-        const activeUberOrders = globalOrdersList.filter((o) =>
-          o &&
-          o.status === "Saiu para entrega" &&
-          !!o.uberDeliveryId &&
-          o.uberDeliveryStatus !== "canceled" &&
-          o.uberDeliveryStatus !== "returned" &&
-          !o.isMesa &&
-          !o.tableNumber &&
-          !window._uberAutoCompletedIds.has(o.id)
-        );
+        const activeUberOrders = globalOrdersList.filter((o) => {
+          if (
+            !o ||
+            o.status !== "Saiu para entrega" ||
+            !o.uberDeliveryId ||
+            o.uberDeliveryStatus === "canceled" ||
+            o.uberDeliveryStatus === "returned" ||
+            o.isMesa ||
+            o.tableNumber ||
+            window._uberAutoCompletedIds.has(o.id)
+          ) {
+            return false;
+          }
+          const st = window._uberSyncState[o.id];
+          if (st && st.deliveryId === o.uberDeliveryId) {
+            if (st.stopped) return false;
+            if (st.nextRetryAt && now < st.nextRetryAt) return false;
+          }
+          return true;
+        });
         if (activeUberOrders.length === 0) return;
 
         window._uberStatusSyncRunning = true;
@@ -7207,12 +7223,53 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
                 })
               });
 
+              const data = await res.json().catch(() => ({}));
+
               if (!res.ok) {
-                // Se o Worker ainda nao tiver a rota /status-entrega (404), apenas ignora em silencio
+                const errText = String(data?.error || `HTTP ${res.status}`);
+                const prev = window._uberSyncState[order.id]?.deliveryId === order.uberDeliveryId
+                  ? window._uberSyncState[order.id]
+                  : { deliveryId: order.uberDeliveryId, failures: 0, nextRetryAt: 0, stopped: false };
+                prev.failures += 1;
+
+                if (res.status === 404) {
+                  // Corrida nao encontrada/expirada ou Worker sem rota: para de insistir neste ID
+                  prev.stopped = true;
+                  window._uberSyncState[order.id] = prev;
+                  console.warn(`[Uber Sync] Pausado para pedido #${order.shortId || order.id}: ${errText}`);
+                  continue;
+                }
+
+                if (res.status === 429 || errText.includes("rate_limit") || errText.includes("too_many_requests")) {
+                  // Limite de requisicoes/tokens atingido: pausa global por 5 minutos
+                  window._uberGlobalBackoffUntil = Date.now() + 5 * 60 * 1000;
+                  window._uberSyncState[order.id] = prev;
+                  console.warn(`[Uber Sync] Limite Uber atingido (pausa de 5 min): ${errText}`);
+                  break;
+                }
+
+                if (res.status === 401 || res.status === 403 || errText.includes("Erro auth Uber")) {
+                  // Falha de autenticacao: pausa global por 10 minutos
+                  window._uberGlobalBackoffUntil = Date.now() + 10 * 60 * 1000;
+                  window._uberSyncState[order.id] = prev;
+                  console.warn(`[Uber Sync] Falha auth Uber (pausa de 10 min): ${errText}`);
+                  break;
+                }
+
+                // Backoff progressivo (2, 4, 8, 15 min) e para apos 5 falhas seguidas
+                const delayMs = Math.min(15 * 60 * 1000, Math.pow(2, prev.failures) * 60 * 1000);
+                prev.nextRetryAt = Date.now() + delayMs;
+                if (prev.failures >= 5) {
+                  prev.stopped = true;
+                }
+                window._uberSyncState[order.id] = prev;
+                console.warn(`[Uber Sync] Erro ${res.status} no pedido #${order.shortId || order.id} (tentativa ${prev.failures}): ${errText}`);
                 continue;
               }
 
-              const data = await res.json().catch(() => ({}));
+              // Sucesso: limpa contador de falhas desse pedido
+              delete window._uberSyncState[order.id];
+
               const uberStatus = String(data?.delivery?.status || "").toLowerCase();
               if (!data?.success || !uberStatus) continue;
 
@@ -7254,7 +7311,14 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
                 }
               }
             } catch (orderErr) {
-              // Falha isolada nao interrompe os demais pedidos
+              // Falha isolada de rede nao interrompe os demais pedidos
+              const prev = window._uberSyncState[order.id]?.deliveryId === order.uberDeliveryId
+                ? window._uberSyncState[order.id]
+                : { deliveryId: order.uberDeliveryId, failures: 0, nextRetryAt: 0, stopped: false };
+              prev.failures += 1;
+              prev.nextRetryAt = Date.now() + Math.min(15 * 60 * 1000, Math.pow(2, prev.failures) * 60 * 1000);
+              if (prev.failures >= 5) prev.stopped = true;
+              window._uberSyncState[order.id] = prev;
               console.warn("Erro silencioso ao consultar status Uber:", orderErr);
             }
           }
@@ -7263,8 +7327,8 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
         }
       }
 
-      setTimeout(syncUberDirectDeliveryStatuses, 6000);
-      setInterval(syncUberDirectDeliveryStatuses, 30000);
+      setTimeout(syncUberDirectDeliveryStatuses, 8000);
+      setInterval(syncUberDirectDeliveryStatuses, 60000);
 
       window.sendStoreChatMessage = async function(e) {
         e.preventDefault();

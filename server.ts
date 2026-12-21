@@ -327,6 +327,61 @@ async function startServer() {
   });
 
   // API route for Uber Direct Delivery
+  const uberTokenCache = new Map<string, { token: string; expiresAt: number }>();
+
+  async function getUberAccessTokenCached(clientId: string, clientSecret: string, forceRefresh = false): Promise<string> {
+    const cacheKey = `${clientId}:${clientSecret}`;
+    const now = Date.now();
+    const cached = uberTokenCache.get(cacheKey);
+    if (!forceRefresh && cached && cached.token && cached.expiresAt > now) {
+      return cached.token;
+    }
+
+    const authResponse = await fetch('https://auth.uber.com/oauth/v2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        grant_type: 'client_credentials',
+        scope: 'eats.deliveries'
+      })
+    });
+    const authData: any = await authResponse.json().catch(() => ({}));
+    if (!authResponse.ok || !authData.access_token) {
+      const err: any = new Error(`Erro autenticação Uber: ${authData.error_description || JSON.stringify(authData)}`);
+      err.status = authResponse.status >= 400 && authResponse.status < 600 ? authResponse.status : 502;
+      throw err;
+    }
+
+    const expiresInSec = Number(authData.expires_in) || 3600;
+    const ttlMs = Math.max(60 * 1000, (expiresInSec - 300) * 1000);
+    uberTokenCache.set(cacheKey, { token: authData.access_token, expiresAt: now + ttlMs });
+    return authData.access_token;
+  }
+
+  async function fetchUberWithTokenRetry(
+    url: string,
+    initBuilder: (token: string) => RequestInit,
+    clientId: string,
+    clientSecret: string
+  ) {
+    let token = await getUberAccessTokenCached(clientId, clientSecret, false);
+    let response = await fetch(url, initBuilder(token));
+    if (response.status === 401) {
+      token = await getUberAccessTokenCached(clientId, clientSecret, true);
+      response = await fetch(url, initBuilder(token));
+    }
+    const text = await response.text();
+    let data: any = {};
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      data = { raw: text };
+    }
+    return { response, data };
+  }
+
   app.post("/api/uber-direct/criar-entrega", async (req, res) => {
     const { orderDetails, storeId } = req.body;
     
@@ -354,39 +409,31 @@ async function startServer() {
         return res.status(400).json({ error: "As credenciais da Uber Direct não foram configuradas no Painel." });
       }
 
-      // 1. Obter Access Token da Uber
-      const authResponse = await fetch('https://auth.uber.com/oauth/v2/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          client_id: clientId,
-          client_secret: clientSecret,
-          grant_type: 'client_credentials',
-          scope: 'eats.deliveries'
-        })
-      });
-      const authData = await authResponse.json();
-      if (!authResponse.ok) throw new Error(`Erro autenticação Uber: ${authData.error_description || JSON.stringify(authData)}`);
-      const accessToken = authData.access_token;
-
-      // 2. Criar entrega na Uber
-      const uberDeliveryRes = await fetch(`https://api.uber.com/v1/customers/${customerId}/deliveries`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(orderDetails)
-      });
-      const uberDeliveryData = await uberDeliveryRes.json();
+      const { response: uberDeliveryRes, data: uberDeliveryData } = await fetchUberWithTokenRetry(
+        `https://api.uber.com/v1/customers/${customerId}/deliveries`,
+        (accessToken) => ({
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(orderDetails)
+        }),
+        clientId,
+        clientSecret
+      );
       
-      if (!uberDeliveryRes.ok) throw new Error(`Erro na API Uber: ${JSON.stringify(uberDeliveryData)}`);
+      if (!uberDeliveryRes.ok) {
+        const status = uberDeliveryRes.status >= 400 && uberDeliveryRes.status < 600 ? uberDeliveryRes.status : 502;
+        return res.status(status).json({ error: `Erro na API Uber: ${JSON.stringify(uberDeliveryData)}`, details: uberDeliveryData });
+      }
 
       res.json({ success: true, delivery: uberDeliveryData });
 
     } catch (error: any) {
       console.error("Erro na integração Uber Direct:", error);
-      res.status(500).json({ error: error.message || "Falha ao solicitar entrega na Uber." });
+      const status = error?.status >= 400 && error?.status < 600 ? error.status : 500;
+      res.status(status).json({ error: error.message || "Falha ao solicitar entrega na Uber." });
     }
   });
 
@@ -418,39 +465,30 @@ async function startServer() {
         return res.status(400).json({ error: "As credenciais da Uber Direct não foram configuradas." });
       }
 
-      // 1. Obter Access Token da Uber
-      const authResponse = await fetch('https://auth.uber.com/oauth/v2/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          client_id: clientId,
-          client_secret: clientSecret,
-          grant_type: 'client_credentials',
-          scope: 'eats.deliveries'
-        })
-      });
-      const authData = await authResponse.json();
-      if (!authResponse.ok) throw new Error(`Erro autenticação Uber: ${authData.error_description || JSON.stringify(authData)}`);
-      const accessToken = authData.access_token;
-
-      // 2. Cancelar entrega na Uber
-      const uberDeliveryRes = await fetch(`https://api.uber.com/v1/customers/${customerId}/deliveries/${deliveryId}/cancel`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
+      const { response: uberDeliveryRes, data: uberDeliveryData } = await fetchUberWithTokenRetry(
+        `https://api.uber.com/v1/customers/${customerId}/deliveries/${deliveryId}/cancel`,
+        (accessToken) => ({
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json'
+          }
+        }),
+        clientId,
+        clientSecret
+      );
       
-      const uberDeliveryData = await uberDeliveryRes.json();
-      
-      if (!uberDeliveryRes.ok) throw new Error(`Erro na API Uber ao cancelar: ${JSON.stringify(uberDeliveryData)}`);
+      if (!uberDeliveryRes.ok) {
+        const status = uberDeliveryRes.status >= 400 && uberDeliveryRes.status < 600 ? uberDeliveryRes.status : 502;
+        return res.status(status).json({ error: `Erro na API Uber ao cancelar: ${JSON.stringify(uberDeliveryData)}`, details: uberDeliveryData });
+      }
 
       res.json({ success: true, delivery: uberDeliveryData });
 
     } catch (error: any) {
       console.error("Erro na integração Uber Direct (Cancelamento):", error);
-      res.status(500).json({ error: error.message || "Falha ao cancelar entrega na Uber." });
+      const status = error?.status >= 400 && error?.status < 600 ? error.status : 500;
+      res.status(status).json({ error: error.message || "Falha ao cancelar entrega na Uber." });
     }
   });
 
@@ -481,34 +519,27 @@ async function startServer() {
         return res.status(400).json({ error: "As credenciais da Uber Direct não foram configuradas." });
       }
 
-      const authResponse = await fetch('https://auth.uber.com/oauth/v2/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          client_id: clientId,
-          client_secret: clientSecret,
-          grant_type: 'client_credentials',
-          scope: 'eats.deliveries'
-        })
-      });
-      const authData = await authResponse.json();
-      if (!authResponse.ok) throw new Error(`Erro autenticação Uber: ${authData.error_description || JSON.stringify(authData)}`);
-      const accessToken = authData.access_token;
-
-      const uberStatusRes = await fetch(`https://api.uber.com/v1/customers/${customerId}/deliveries/${deliveryId}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      const uberStatusData = await uberStatusRes.json();
-      if (!uberStatusRes.ok) throw new Error(`Erro na API Uber ao consultar status: ${JSON.stringify(uberStatusData)}`);
+      const { response: uberStatusRes, data: uberStatusData } = await fetchUberWithTokenRetry(
+        `https://api.uber.com/v1/customers/${customerId}/deliveries/${deliveryId}`,
+        (accessToken) => ({
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${accessToken}`
+          }
+        }),
+        clientId,
+        clientSecret
+      );
+      if (!uberStatusRes.ok) {
+        const status = uberStatusRes.status >= 400 && uberStatusRes.status < 600 ? uberStatusRes.status : 502;
+        return res.status(status).json({ error: `Erro na API Uber ao consultar status: ${JSON.stringify(uberStatusData)}`, details: uberStatusData });
+      }
 
       res.json({ success: true, delivery: uberStatusData });
     } catch (error: any) {
       console.error("Erro na integração Uber Direct (Status):", error);
-      res.status(500).json({ error: error.message || "Falha ao consultar entrega na Uber." });
+      const status = error?.status >= 400 && error?.status < 600 ? error.status : 500;
+      res.status(status).json({ error: error.message || "Falha ao consultar entrega na Uber." });
     }
   });
 
