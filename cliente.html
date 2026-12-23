@@ -2521,15 +2521,26 @@
 
           if (isPaid && orderId) {
             try {
-              await setDoc(
-                doc(db, "orders", orderId),
-                {
-                  paymentApproved: true,
-                  isPaid: true,
-                  paymentStatus: "Aprovado",
-                },
-                { merge: true },
-              );
+              if (typeof window.confirmOrderPaidIfPending === "function") {
+                await window.confirmOrderPaidIfPending(orderId);
+              } else {
+                const snap = await getDoc(doc(db, "orders", orderId));
+                const curData = snap.exists() ? snap.data() : {};
+                const canPromote =
+                  !snap.exists() ||
+                  curData.status === "AguardandoPagamento" ||
+                  (curData.status === "Cancelado" && String(curData.cancelReason || "").toLowerCase().includes("pix"));
+                await setDoc(
+                  doc(db, "orders", orderId),
+                  {
+                    ...(canPromote ? { status: "Pendente", paidConfirmedAt: new Date().toISOString() } : {}),
+                    paymentApproved: true,
+                    isPaid: true,
+                    paymentStatus: "Aprovado",
+                  },
+                  { merge: true },
+                );
+              }
               console.log(
                 `[Payment Bridge] Pedido ${orderId} aprovado e sincronizado no Firestore diretamente do navegador.`,
               );
@@ -2763,18 +2774,9 @@
                 if (res.ok) {
                   const data = await res.json();
                   if (data.isPaid) {
-                    // Atualiza status do pedido no Firestore para Pendente se ainda não estiver
+                    // Atualiza status do pedido no Firestore para Pendente apenas se ainda estiver aguardando pagamento
                     try {
-                      await setDoc(
-                        doc(db, COLLECTIONS.orders, orderId),
-                        {
-                          status: "Pendente",
-                          paymentApproved: true,
-                          isPaid: true,
-                          paymentStatus: "Aprovado",
-                        },
-                        { merge: true },
-                      );
+                      await window.confirmOrderPaidIfPending(orderId);
                     } catch (e) {
                       console.warn("Erro ao atualizar status do pedido na página de retorno:", e);
                     }
@@ -8726,6 +8728,36 @@
         togglePaymentModal(true);
       };
 
+      window.confirmOrderPaidIfPending = async function (orderId) {
+        if (!orderId) return false;
+        const orderRef = doc(db, COLLECTIONS.orders, orderId);
+        let canPromote = true;
+        try {
+          const snap = await getDoc(orderRef);
+          if (snap.exists()) {
+            const cur = snap.data() || {};
+            const isTimeoutCanceled =
+              cur.status === "Cancelado" &&
+              String(cur.cancelReason || "").toLowerCase().includes("pix");
+            canPromote = cur.status === "AguardandoPagamento" || isTimeoutCanceled;
+          }
+        } catch (readErr) {
+          console.warn("Aviso ao ler status atual do pedido antes de aprovar:", readErr);
+        }
+
+        const payload = {
+          paymentApproved: true,
+          isPaid: true,
+          paymentStatus: "Aprovado",
+          paidConfirmedAt: new Date().toISOString(),
+        };
+        if (canPromote) {
+          payload.status = "Pendente";
+        }
+        await setDoc(orderRef, payload, { merge: true });
+        return canPromote;
+      };
+
       let pixCheckInterval = null;
       window.startPixPaymentChecking = function (
         paymentId,
@@ -8734,6 +8766,7 @@
       ) {
         if (pixCheckInterval) clearInterval(pixCheckInterval);
         if (window.pixCancelTimeout) clearTimeout(window.pixCancelTimeout);
+        if (window.pixTimerInterval) clearInterval(window.pixTimerInterval);
 
         // Atualiza o temporizador no modal
         let secondsLeft = initialSeconds || 600; // 10 minutos ou restante
@@ -8749,78 +8782,85 @@
           window.pixTimerInterval = setInterval(updateTimer, 1000);
         }
 
+        const handlePaidSuccess = async () => {
+          clearInterval(pixCheckInterval);
+          clearTimeout(window.pixCancelTimeout);
+          clearInterval(window.pixTimerInterval);
+          pixCheckInterval = null;
+
+          try {
+            await window.confirmOrderPaidIfPending(orderId);
+          } catch (e) {
+            console.warn("Erro ao atualizar status do pedido:", e);
+          }
+
+          localStorage.removeItem("popfood_pix_pending");
+          showToast("✅ Pagamento Pix confirmado com sucesso!");
+          const modal = document.getElementById("modal-pix-online");
+          if (modal) modal.classList.add("hidden");
+          const floatBtn = document.getElementById("pix-floating-btn");
+          if (floatBtn) floatBtn.classList.add("hidden");
+
+          const succOrderIdEl = document.getElementById("succ-order-id");
+          if (succOrderIdEl) succOrderIdEl.textContent = orderId;
+          const succModal = document.getElementById("success-modal");
+          if (succModal) succModal.classList.remove("hidden");
+        };
+
         const checkStatus = async () => {
           try {
             const res = await window.resilientFetch(
               `/api/check-payment?paymentId=${paymentId}&storeId=${window.currentStoreId}&orderId=${orderId}`,
             );
-            if (!res.ok) return;
+            if (!res.ok) return false;
             const data = await res.json();
             if (data.isPaid || data.status === "PAID") {
-              clearInterval(pixCheckInterval);
-              clearTimeout(window.pixCancelTimeout);
-              clearInterval(window.pixTimerInterval);
-              pixCheckInterval = null;
-
-              // Atualiza status do pedido no Firestore para Pendente
-              try {
-                await setDoc(
-                  doc(db, COLLECTIONS.orders, orderId),
-                  {
-                    status: "Pendente",
-                    paymentApproved: true,
-                    isPaid: true,
-                    paymentStatus: "Aprovado",
-                  },
-                  { merge: true },
-                );
-              } catch (e) {
-                console.warn("Erro ao atualizar status do pedido:", e);
-              }
-
-              localStorage.removeItem("popfood_pix_pending");
-              showToast("✅ Pagamento Pix confirmado com sucesso!");
-              const modal = document.getElementById("modal-pix-online");
-              if (modal) modal.classList.add("hidden");
-              const floatBtn = document.getElementById("pix-floating-btn");
-              if (floatBtn) floatBtn.classList.add("hidden");
-
-              const succOrderIdEl = document.getElementById("succ-order-id");
-              if (succOrderIdEl) succOrderIdEl.textContent = orderId;
-              const succModal = document.getElementById("success-modal");
-              if (succModal) succModal.classList.remove("hidden");
+              await handlePaidSuccess();
+              return true;
             }
           } catch (e) {
             console.warn("Erro ao checar status de pagamento Pix:", e);
           }
+          return false;
         };
 
-        // Cancela pedido após 10 minutos sem pagamento
+        // Cancela pedido após tempo limite APENAS se a última consulta confirmar que não foi pago
+        const timeoutMs = Math.max(5000, secondsLeft * 1000);
         window.pixCancelTimeout = setTimeout(async () => {
+          const paidOnLastCheck = await checkStatus();
+          if (paidOnLastCheck) return;
+
           clearInterval(pixCheckInterval);
           clearInterval(window.pixTimerInterval);
           pixCheckInterval = null;
           const modal = document.getElementById("modal-pix-online");
           if (modal) modal.classList.add("hidden");
-          // Marca pedido como cancelado no Firestore
+          const floatBtn = document.getElementById("pix-floating-btn");
+          if (floatBtn) floatBtn.classList.add("hidden");
+
           try {
-            await setDoc(
-              doc(db, COLLECTIONS.orders, orderId),
-              {
-                status: "Cancelado",
-                cancelReason: "Pagamento Pix não realizado no prazo",
-              },
-              { merge: true },
-            );
+            const orderRef = doc(db, COLLECTIONS.orders, orderId);
+            const snap = await getDoc(orderRef);
+            const cur = snap.exists() ? snap.data() || {} : {};
+            if (!snap.exists() || (cur.status === "AguardandoPagamento" && !cur.isPaid)) {
+              await setDoc(
+                orderRef,
+                {
+                  status: "Cancelado",
+                  cancelReason: "Pagamento Pix não realizado no prazo",
+                },
+                { merge: true },
+              );
+            }
           } catch (e) {
             console.warn("Erro ao cancelar pedido:", e);
           }
           localStorage.removeItem("popfood_pix_pending");
           showToast(
-            "⏱️ Tempo esgotado. O pedido foi cancelado por falta de pagamento.",
+            "⏱️ Tempo esgotado. Se você já realizou o Pix, ele será confirmado automaticamente pela loja.",
             true,
           );
-        }, 600000); // 10 minutos
+        }, timeoutMs);
 
         pixCheckInterval = setInterval(checkStatus, 4000);
         checkStatus();
@@ -8931,15 +8971,84 @@
             subtotal - discount - loyaltyDisc + feeToUse,
           );
 
-          // Compile order ID
+          // Compile order ID & reset pending checkout flags
           const orderId =
             "PF" + Math.floor(100000 + Math.random() * 900000).toString();
+          window.pendingCheckoutUrl = null;
+          window.pendingPaymentId = null;
+          const isOnlinePayment = rawMethod === "Online" || rawMethod === "PixOnline";
+          const orderRef = doc(db, COLLECTIONS.orders, orderId);
+
+          let trocoValue = "Não precisa de troco";
+          if (method === "Dinheiro") {
+            if (needsChange) {
+              const valNum = parseFloat(
+                document.getElementById("change-for-value").value,
+              );
+              if (!isNaN(valNum) && valNum > 0) {
+                trocoValue = `Troco para R$ ${valNum.toFixed(2).replace(".", ",")}`;
+              }
+            }
+          }
+
+          const baseOrderDocument = {
+            id: orderId,
+            date: new Date().toLocaleString("pt-BR"),
+            createdAt: new Date().toISOString(),
+            customer: {
+              name: name,
+              phone: phone,
+              email: email,
+              address: finalAddress,
+              complement: comp,
+              reference: ref,
+              cep: finalCep,
+              type: selectedDeliveryOption,
+              latitude: clientLatitude || null,
+              longitude: clientLongitude || null,
+            },
+            paymentMethod: method,
+            paymentProvider: null,
+            paymentId: null,
+            paymentMethodType: null,
+            isPaid: false,
+            paymentApproved: false,
+            paymentStatus: "Pendente",
+            troco: trocoValue,
+            items: shoppingCart.map((i) => ({
+              productId: i.productId,
+              name: i.name,
+              quantity: i.quantity,
+              price: i.price,
+              complements: i.complements,
+              notes: i.notes,
+              totalItemPrice: i.totalItemPrice,
+            })),
+            subtotal: subtotal,
+            deliveryFee: feeToUse,
+            desconto: discount + loyaltyDisc,
+            descontoCupom: discount,
+            descontoFidelidade: loyaltyDisc,
+            cupomId: appliedDiscountCoupon ? appliedDiscountCoupon.id : null,
+            cupomCode: appliedDiscountCoupon
+              ? appliedDiscountCoupon.code
+              : null,
+            fidelidadeAtivo: hasLoyaltyDiscount,
+            distance: isPickup ? 0 : calculatedDistance || 0,
+            total: total,
+            deliveryPin: String(Math.floor(1000 + Math.random() * 9000)),
+            deliveryProgress: 0,
+            status: isOnlinePayment ? "AguardandoPagamento" : "Pendente",
+            storeId: window.currentStoreId,
+            aiChatEnabled: true,
+            ...(window.currentFcmToken ? { fcmToken: window.currentFcmToken } : {}),
+          };
 
           // ONLINE PAYMENT LOGIC
-          if (rawMethod === "Online" || rawMethod === "PixOnline") {
-            let paymentResponse = null;
-
-            // Collect custom inputs for Asaas transparent flow
+          let orderPreSaved = false;
+          let paymentResponse = null;
+          if (isOnlinePayment) {
+            // Collect custom inputs for Asaas transparent flow (validate BEFORE saving order)
             const activeGw =
               restaurantProfile &&
               (restaurantProfile.onlineGateway ||
@@ -8991,6 +9100,11 @@
               }
             }
 
+            // 1. GRAVA O PEDIDO ANTES DE COBRAR (fica oculto na loja como AguardandoPagamento)
+            baseOrderDocument.paymentProvider = activeGw || null;
+            await setDoc(orderRef, baseOrderDocument);
+            orderPreSaved = true;
+
             try {
               const piResponse = await window.resilientFetch(
                 "/api/create-payment",
@@ -9033,14 +9147,42 @@
               paymentResponse = await piResponse.json();
             } catch (err) {
               console.error("Backend fetch failed:", err);
+              // Se falhou ao criar/cobrar o pagamento, marca o rascunho como cancelado para não ficar preso
+              try {
+                await setDoc(
+                  orderRef,
+                  {
+                    status: "Cancelado",
+                    paymentStatus: "Recusado",
+                    cancelReason: "Falha ao iniciar pagamento: " + (err?.message || "Erro desconhecido"),
+                  },
+                  { merge: true },
+                );
+              } catch (cancelErr) {
+                console.warn("Aviso ao marcar rascunho cancelado:", cancelErr);
+              }
               throw new Error(
                 "Falha ao contatar o servidor de pagamentos: " + err.message,
               );
             }
 
+            // 2. Vincula imediatamente o paymentId/provider ao pedido salvo no Firestore
+            try {
+              await setDoc(
+                orderRef,
+                {
+                  paymentProvider: paymentResponse.provider || activeGw || null,
+                  paymentId: paymentResponse.paymentId || null,
+                  paymentMethodType: paymentResponse.method || null,
+                },
+                { merge: true },
+              );
+            } catch (linkErr) {
+              console.warn("Aviso ao vincular paymentId ao pedido:", linkErr);
+            }
+
             if (paymentResponse.provider === "abacatepay" || paymentResponse.provider === "asaas") {
               if (paymentResponse.method === "pix") {
-                // Show QR Code modal for AbacatePay Pix
                 const qrContainer = document.getElementById("pix-qr-container");
                 if (paymentResponse.qrCodeBase64) {
                   let src = paymentResponse.qrCodeBase64;
@@ -9053,7 +9195,6 @@
                   navigator.clipboard.writeText(paymentResponse.qrCode);
                   showToast("Código Pix copiado!");
                 };
-                // Salvar estado do Pix pendente no localStorage para restaurar ao recarregar
                 localStorage.setItem(
                   "popfood_pix_pending",
                   JSON.stringify({
@@ -9061,7 +9202,7 @@
                     orderId: orderId,
                     qrCode: paymentResponse.qrCode,
                     qrCodeBase64: paymentResponse.qrCodeBase64 || "",
-                    expiresAt: Date.now() + 600000, // 10 minutos
+                    expiresAt: Date.now() + 600000,
                   }),
                 );
                 document
@@ -9073,17 +9214,26 @@
                 );
               } else if (paymentResponse.method === "card") {
                 if (paymentResponse.status !== "CONFIRMED" && paymentResponse.status !== "RECEIVED") {
+                  try {
+                    await setDoc(
+                      orderRef,
+                      {
+                        status: "Cancelado",
+                        paymentStatus: "Recusado",
+                        cancelReason: "Pagamento em cartão não autorizado: " + paymentResponse.status,
+                      },
+                      { merge: true },
+                    );
+                  } catch (e) {}
                   throw new Error("O pagamento por cartão não foi autorizado pelo gateway. Status: " + paymentResponse.status);
                 }
                 showToast("✅ Pagamento em cartão aprovado com sucesso!");
               } else if (paymentResponse.method === "checkout") {
-                // Flag to redirect after order is saved to firestore
                 window.pendingCheckoutUrl = paymentResponse.url;
                 window.pendingPaymentId = paymentResponse.paymentId;
               }
             } else if (paymentResponse.provider === "mercadopago") {
               if (paymentResponse.method === "pix") {
-                // Show QR Code modal for Mercado Pago
                 const qrContainer = document.getElementById("pix-qr-container");
                 if (paymentResponse.qrCodeBase64) {
                   let src = paymentResponse.qrCodeBase64;
@@ -9108,6 +9258,17 @@
                   paymentResponse.status !== "approved" &&
                   paymentResponse.status !== "in_process"
                 ) {
+                  try {
+                    await setDoc(
+                      orderRef,
+                      {
+                        status: "Cancelado",
+                        paymentStatus: "Recusado",
+                        cancelReason: "Pagamento não aprovado pelo Mercado Pago.",
+                      },
+                      { merge: true },
+                    );
+                  } catch (e) {}
                   throw new Error("Pagamento não aprovado pelo Mercado Pago.");
                 }
               }
@@ -9141,7 +9302,6 @@
 
                 if (result.error) throw new Error(result.error.message);
 
-                // Show QR Code modal for Stripe
                 const nextAction = result.paymentIntent.next_action;
                 if (nextAction && nextAction.pix_display_qr_code) {
                   const qrData = nextAction.pix_display_qr_code;
@@ -9159,98 +9319,50 @@
             }
           }
 
-          // Save/Update Clients details database list first
-          const clientRef = doc(db, COLLECTIONS.clients, phone);
-          await setDoc(
-            clientRef,
-            {
-              id: phone,
-              name: name,
-              phone: phone,
-              email: email,
-              address: finalAddress,
-              cep: finalCep,
-              lastOrder: new Date().toISOString(),
-              storeId: window.currentStoreId,
-              ...(window.currentFcmToken ? { fcmToken: window.currentFcmToken } : {}),
-            },
-            { merge: true },
-          );
-
-          // Compile ordered products
-          // orderId already compiled above
-
-          let trocoValue = "Não precisa de troco";
-          if (method === "Dinheiro") {
-            if (needsChange) {
-              const valNum = parseFloat(
-                document.getElementById("change-for-value").value,
-              );
-              if (!isNaN(valNum) && valNum > 0) {
-                trocoValue = `Troco para R$ ${valNum.toFixed(2).replace(".", ",")}`;
-              }
-            }
+          // Save/Update Clients details database list
+          try {
+            const clientRef = doc(db, COLLECTIONS.clients, phone);
+            await setDoc(
+              clientRef,
+              {
+                id: phone,
+                name: name,
+                phone: phone,
+                email: email,
+                address: finalAddress,
+                cep: finalCep,
+                lastOrder: new Date().toISOString(),
+                storeId: window.currentStoreId,
+                ...(window.currentFcmToken ? { fcmToken: window.currentFcmToken } : {}),
+              },
+              { merge: true },
+            );
+          } catch (clientErr) {
+            console.warn("Aviso ao atualizar cadastro do cliente:", clientErr);
           }
 
           const isPaidImmediately = !!(paymentResponse && paymentResponse.method === "card" && (paymentResponse.status === "CONFIRMED" || paymentResponse.status === "RECEIVED" || paymentResponse.status === "approved" || paymentResponse.status === "succeeded"));
 
-          const orderDocument = {
-            id: orderId,
-            date: new Date().toLocaleString("pt-BR"),
-            createdAt: new Date().toISOString(),
-            customer: {
-              name: name,
-              phone: phone,
-              email: email,
-              address: finalAddress,
-              complement: comp,
-              reference: ref,
-              cep: finalCep,
-              type: selectedDeliveryOption,
-              latitude: clientLatitude || null,
-              longitude: clientLongitude || null,
-            },
-            paymentMethod: method,
-            paymentProvider: paymentResponse ? paymentResponse.provider : null,
-            paymentId: paymentResponse ? paymentResponse.paymentId : null,
-            paymentMethodType: paymentResponse ? paymentResponse.method : null,
-            isPaid: isPaidImmediately,
-            paymentApproved: isPaidImmediately,
-            paymentStatus: isPaidImmediately ? "Aprovado" : "Pendente",
-            troco: trocoValue,
-            items: shoppingCart.map((i) => ({
-              productId: i.productId,
-              name: i.name,
-              quantity: i.quantity,
-              price: i.price,
-              complements: i.complements,
-              notes: i.notes,
-              totalItemPrice: i.totalItemPrice,
-            })),
-            subtotal: subtotal,
-            deliveryFee: feeToUse,
-            desconto: discount + loyaltyDisc,
-            descontoCupom: discount,
-            descontoFidelidade: loyaltyDisc,
-            cupomId: appliedDiscountCoupon ? appliedDiscountCoupon.id : null,
-            cupomCode: appliedDiscountCoupon
-              ? appliedDiscountCoupon.code
-              : null,
-            fidelidadeAtivo: hasLoyaltyDiscount,
-            distance: isPickup ? 0 : calculatedDistance || 0,
-            total: total,
-            deliveryPin: String(Math.floor(1000 + Math.random() * 9000)),
-            deliveryProgress: 0,
-            status:
-              (rawMethod === "PixOnline" || window.pendingCheckoutUrl) ? "AguardandoPagamento" : "Pendente",
-            storeId: window.currentStoreId,
-            aiChatEnabled: true,
-            ...(window.currentFcmToken ? { fcmToken: window.currentFcmToken } : {}),
-          };
-
-          // Write Order directly into Firestore collections
-          const orderRef = doc(db, COLLECTIONS.orders, orderId);
-          await setDoc(orderRef, orderDocument);
+          if (orderPreSaved) {
+            // Atualiza o pedido já criado antes da cobrança
+            const orderUpdatePayload = {
+              paymentProvider: paymentResponse ? paymentResponse.provider : baseOrderDocument.paymentProvider,
+              paymentId: paymentResponse ? paymentResponse.paymentId : null,
+              paymentMethodType: paymentResponse ? paymentResponse.method : null,
+            };
+            if (isPaidImmediately) {
+              orderUpdatePayload.isPaid = true;
+              orderUpdatePayload.paymentApproved = true;
+              orderUpdatePayload.paymentStatus = "Aprovado";
+              orderUpdatePayload.paidConfirmedAt = new Date().toISOString();
+              orderUpdatePayload.status = "Pendente";
+            } else if (rawMethod !== "PixOnline" && !window.pendingCheckoutUrl) {
+              orderUpdatePayload.status = "Pendente";
+            }
+            await setDoc(orderRef, orderUpdatePayload, { merge: true });
+          } else {
+            await setDoc(orderRef, baseOrderDocument);
+          }
 
           // Increment orderCount for products to power "Os Mais Pedidos" feature and deduct stock
           try {
@@ -9277,7 +9389,6 @@
                   let hasChanges = false;
 
                   item.complements.forEach(cartComp => {
-                    // cartComp: { groupName, optionName }
                     if (cData.groups) {
                       cData.groups.forEach(g => {
                         if (g.name === cartComp.groupName && g.options) {
@@ -9300,7 +9411,7 @@
             }
           } catch(e) { console.error("Error updating orderCount and stock", e); }
 
-          // Trigger push notification to the merchant (APENAS para pagamentos que não necessitam de aprovação online futura)
+          // Trigger push notification to the merchant (APENAS para pagamentos já confirmados/na entrega)
           if (rawMethod !== "PixOnline" && !window.pendingCheckoutUrl) {
             try {
               const profileSnap = await getDoc(doc(db, COLLECTIONS.restaurantProfile, window.currentStoreId));
@@ -9335,16 +9446,12 @@
           localStorage.setItem("popfood_last_phone", phone);
 
           // --- FLUXO PIX ONLINE ---
-          // Para Pix, NÃO mostra sucesso agora. Aguarda confirmação do pagamento.
           if (rawMethod === "PixOnline") {
             togglePaymentModal(false);
             toggleCartModal(false);
-            // Limpa carrinho mas mantém o modal do Pix aberto
             shoppingCart = [];
             localStorage.removeItem("popfood_cart");
             appliedDiscountCoupon = null;
-            // O modal do Pix e o polling já foram iniciados antes do setDoc
-            // O sucesso será mostrado pelo startPixPaymentChecking quando PAID
             return;
           }
 

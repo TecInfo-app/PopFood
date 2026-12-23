@@ -971,15 +971,19 @@ async function startServer() {
           const orderSnap = await orderDocRef.get();
           if (orderSnap.exists) {
             const orderData = orderSnap.data() || {};
-            // Somente altera status para Pendente e envia push se estiver em AguardandoPagamento
-            if (orderData.status === "AguardandoPagamento") {
+            // Somente altera status para Pendente e envia push se estiver em AguardandoPagamento ou cancelado por timeout de Pix
+            const isTimeoutCanceled =
+              orderData.status === "Cancelado" &&
+              String(orderData.cancelReason || "").toLowerCase().includes("pix");
+            if (orderData.status === "AguardandoPagamento" || isTimeoutCanceled) {
               await orderDocRef.update({
                 status: "Pendente",
                 paymentApproved: true,
                 isPaid: true,
-                paymentStatus: "Aprovado"
+                paymentStatus: "Aprovado",
+                paidConfirmedAt: new Date().toISOString()
               });
-              console.log(`Pedido ${orderId} atualizado de AguardandoPagamento para Pendente.`);
+              console.log(`Pedido ${orderId} atualizado de ${orderData.status} para Pendente.`);
 
               // Enviar Push Notification de Novo Pedido para os tokens do lojista
               try {

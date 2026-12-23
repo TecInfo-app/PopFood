@@ -689,6 +689,15 @@ window.openMesaQrCodeModal = function() {
               >
                 Mesas <span class="filter-count tabular-nums">(0)</span>
               </button>
+              <button
+                id="btn-awaiting-payment-badge"
+                type="button"
+                onclick="window.openAwaitingPaymentModal()"
+                class="hidden text-xs font-bold py-2 px-3.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-all cursor-pointer items-center gap-1.5"
+                title="Pedidos online aguardando confirmação de pagamento (ocultos da cozinha até pagar)"
+              >
+                ⏳ Aguardando Pix <span id="awaiting-payment-count" class="tabular-nums">(0)</span>
+              </button>
             </div>
 
             <!-- Layout Toggle -->
@@ -3142,7 +3151,12 @@ window.openMesaQrCodeModal = function() {
               order.lastAddedItems &&
               order.lastAddedItems.length > 0;
 
-            return (isPendente && isFreshPendente && !oldOrderInfo) || hasNewAdditions;
+            const cameFromAwaitingPayment =
+              oldOrderInfo &&
+              (oldOrderInfo.status === "AguardandoPagamento" ||
+                (oldOrderInfo.status === "Cancelado" && order.paymentApproved === true));
+
+            return (isPendente && isFreshPendente && (!oldOrderInfo || cameFromAwaitingPayment)) || hasNewAdditions;
           });
 
           if (newlyPendenteOrders.length > 0) {
@@ -3330,6 +3344,31 @@ window.openMesaQrCodeModal = function() {
           );
           activeOrderListeners.push(unsub);
         });
+
+        // Listener separado e silencioso para pedidos em AguardandoPagamento (ocultos da tela/campainha/impressao ate confirmar)
+        const awaitingQ = query(
+          collection(db, COLLECTIONS.orders),
+          where("storeId", "==", window.currentStoreId),
+          where("status", "==", "AguardandoPagamento"),
+        );
+        const awaitingUnsub = onSnapshot(
+          awaitingQ,
+          (snapshot) => {
+            const nextAwaiting = new Map();
+            snapshot.forEach((docSnap) => {
+              const normalized = normalizeOrderSnapshot(docSnap);
+              nextAwaiting.set(normalized.id, normalized);
+            });
+            window.awaitingPaymentOrdersMap = nextAwaiting;
+            if (typeof window.updateAwaitingPaymentBadgeUI === "function") {
+              window.updateAwaitingPaymentBadgeUI();
+            }
+          },
+          (err) => {
+            console.warn("Aviso ao monitorar AguardandoPagamento:", err);
+          },
+        );
+        activeOrderListeners.push(awaitingUnsub);
       }
 
       // State filter switches
@@ -7329,6 +7368,222 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
 
       setTimeout(syncUberDirectDeliveryStatuses, 8000);
       setInterval(syncUberDirectDeliveryStatuses, 60000);
+
+      // Resgate automatico de pagamentos online (Asaas/AbacatePay) em AguardandoPagamento ou Cancelado por tempo
+      window.awaitingPaymentOrdersMap = window.awaitingPaymentOrdersMap || new Map();
+      window._awaitingPaymentSyncRunning = false;
+      window._awaitingPaymentBackoff = window._awaitingPaymentBackoff || {};
+
+      window.updateAwaitingPaymentBadgeUI = function () {
+        const badge = document.getElementById("btn-awaiting-payment-badge");
+        const countEl = document.getElementById("awaiting-payment-count");
+        if (!badge || !countEl) return;
+        const threeHoursAgo = Date.now() - 3 * 60 * 60 * 1000;
+        let visibleCount = 0;
+        window.awaitingPaymentOrdersMap.forEach((o) => {
+          if (getOrderTimestampMs(o) >= threeHoursAgo) visibleCount += 1;
+        });
+        countEl.textContent = `(${visibleCount})`;
+        if (visibleCount > 0) {
+          badge.classList.remove("hidden");
+          badge.classList.add("inline-flex");
+        } else {
+          badge.classList.add("hidden");
+          badge.classList.remove("inline-flex");
+        }
+      };
+
+      async function checkSingleOnlineOrderPayment(order, forceManual = false) {
+        if (!order || !order.paymentId) return { paid: false, status: "NO_PAYMENT_ID" };
+        const storeId = window.currentStoreId;
+        const paymentId = order.paymentId;
+        const isAsaas =
+          order.paymentProvider === "asaas" ||
+          String(paymentId).startsWith("pay_") ||
+          loadedRestaurantProfile?.onlineGateway === "asaas" ||
+          !!loadedRestaurantProfile?.asaasApiKey ||
+          !!loadedRestaurantProfile?.asaasConfigured;
+
+        const workerUrl = "https://popfood.iranildo-jobs.workers.dev";
+        const queryStr = `?paymentId=${encodeURIComponent(paymentId)}&storeId=${encodeURIComponent(storeId)}&orderId=${encodeURIComponent(order.id)}`;
+
+        let res = null;
+        if (isAsaas) {
+          res = await fetch(`${workerUrl}/api/check-payment${queryStr}`);
+        } else {
+          res = await fetch(`/api/check-payment${queryStr}`);
+        }
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          const err = new Error(`HTTP ${res.status}${errText ? ": " + errText : ""}`);
+          err.status = res.status;
+          throw err;
+        }
+
+        const data = await res.json().catch(() => ({}));
+        const isPaid = !!(data.isPaid || data.status === "PAID");
+        if (isPaid) {
+          const orderRef = doc(db, COLLECTIONS.orders, order.id);
+          const snap = await getDoc(orderRef);
+          if (snap.exists()) {
+            const cur = snap.data() || {};
+            const isTimeoutCanceled =
+              cur.status === "Cancelado" &&
+              String(cur.cancelReason || "").toLowerCase().includes("pix");
+            if (cur.status === "AguardandoPagamento" || isTimeoutCanceled) {
+              await updateDoc(orderRef, {
+                status: "Pendente",
+                isPaid: true,
+                paymentApproved: true,
+                paymentStatus: "Aprovado",
+                paidConfirmedAt: new Date().toISOString(),
+                rescuedByPanel: true,
+              });
+              if (typeof window.showToast === "function") {
+                const code = order.shortId || String(order.id).substring(0, 5).toUpperCase();
+                window.showToast(`✅ Pagamento confirmado! Pedido #${code} liberado para a cozinha.`, false);
+              }
+            }
+          }
+          delete window._awaitingPaymentBackoff[order.id];
+          return { paid: true, status: "PAID" };
+        }
+        return { paid: false, status: data.status || "PENDING", forceManual };
+      }
+
+      async function syncAwaitingPaymentOrders() {
+        if (window._awaitingPaymentSyncRunning) return;
+        if (document.visibilityState === "hidden") return;
+        if (!window.currentStoreId) return;
+
+        const now = Date.now();
+        const threeHoursAgo = now - 3 * 60 * 60 * 1000;
+        const candidates = [];
+
+        window.awaitingPaymentOrdersMap.forEach((o) => {
+          if (o && o.paymentId && getOrderTimestampMs(o) >= threeHoursAgo) {
+            candidates.push(o);
+          }
+        });
+
+        // Tambem verifica pedidos Pix cancelados por timeout nas ultimas 3h (caso cliente tenha pago apos 10 min)
+        recentFinishedOrdersMap.forEach((o) => {
+          if (
+            o &&
+            o.status === "Cancelado" &&
+            o.paymentId &&
+            !o.isPaid &&
+            String(o.cancelReason || "").toLowerCase().includes("pix") &&
+            getOrderTimestampMs(o) >= threeHoursAgo
+          ) {
+            candidates.push(o);
+          }
+        });
+
+        if (candidates.length === 0) return;
+
+        window._awaitingPaymentSyncRunning = true;
+        try {
+          for (const order of candidates) {
+            const st = window._awaitingPaymentBackoff[order.id];
+            if (st && (st.stopped || (st.nextRetryAt && now < st.nextRetryAt))) {
+              continue;
+            }
+            try {
+              await checkSingleOnlineOrderPayment(order, false);
+              delete window._awaitingPaymentBackoff[order.id];
+            } catch (err) {
+              const prev = window._awaitingPaymentBackoff[order.id] || { failures: 0, nextRetryAt: 0, stopped: false };
+              prev.failures += 1;
+              if (err?.status === 404 || prev.failures >= 8) {
+                prev.stopped = true;
+              } else {
+                prev.nextRetryAt = Date.now() + Math.min(10 * 60 * 1000, prev.failures * 60 * 1000);
+              }
+              window._awaitingPaymentBackoff[order.id] = prev;
+              console.warn(`[Payment Rescue] Aviso ao checar pedido #${order.id}:`, err?.message || err);
+            }
+          }
+        } finally {
+          window._awaitingPaymentSyncRunning = false;
+        }
+      }
+
+      window.manualVerifyAwaitingOrder = async function (orderId) {
+        const order = window.awaitingPaymentOrdersMap.get(orderId);
+        if (!order) return;
+        const btn = document.getElementById(`btn-check-pay-${orderId}`);
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Verificando...";
+        }
+        try {
+          const result = await checkSingleOnlineOrderPayment(order, true);
+          if (result.paid) {
+            window.openAwaitingPaymentModal();
+          } else {
+            alert(`Pagamento ainda não confirmado no gateway (status atual: ${result.status}).`);
+          }
+        } catch (err) {
+          alert("Não foi possível verificar agora: " + (err?.message || err));
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Verificar pagamento";
+          }
+        }
+      };
+
+      window.openAwaitingPaymentModal = function () {
+        let modal = document.getElementById("awaiting-payment-modal");
+        if (!modal) {
+          modal = document.createElement("div");
+          modal.id = "awaiting-payment-modal";
+          modal.className = "fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-[9990] flex items-center justify-center p-4";
+          modal.innerHTML = `
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full max-h-[80vh] flex flex-col overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h3 class="font-display font-bold text-slate-900 text-base">⏳ Aguardando Confirmação de Pagamento</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Estes pedidos ficam ocultos da cozinha e só tocam/imprimem após o pagamento confirmar.</p>
+                </div>
+                <button type="button" onclick="document.getElementById('awaiting-payment-modal').classList.add('hidden')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">✕</button>
+              </div>
+              <div id="awaiting-payment-modal-list" class="p-4 space-y-2.5 overflow-y-auto"></div>
+            </div>
+          `;
+          document.body.appendChild(modal);
+        }
+        const listEl = document.getElementById("awaiting-payment-modal-list");
+        const threeHoursAgo = Date.now() - 3 * 60 * 60 * 1000;
+        const orders = Array.from(window.awaitingPaymentOrdersMap.values())
+          .filter((o) => getOrderTimestampMs(o) >= threeHoursAgo)
+          .sort((a, b) => getOrderTimestampMs(b) - getOrderTimestampMs(a));
+
+        if (orders.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhum pedido aguardando pagamento nas últimas 3 horas.</p>`;
+        } else {
+          listEl.innerHTML = orders.map((o) => {
+            const c = o.customer || {};
+            const totalFmt = Number(o.total || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+            return `
+              <div class="border border-amber-200 bg-amber-50/50 rounded-xl p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 truncate">#${o.id} • ${c.name || "Cliente"}</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">${o.date || ""} • <span class="font-bold text-slate-800">${totalFmt}</span></div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">${o.paymentMethod || "Online"}${o.paymentId ? ` • ID: ${o.paymentId}` : " • Gerando cobrança..."}</div>
+                </div>
+                ${o.paymentId ? `<button id="btn-check-pay-${o.id}" type="button" onclick="window.manualVerifyAwaitingOrder('${o.id}')" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-3 py-2 rounded-lg cursor-pointer transition-colors">Verificar pagamento</button>` : ""}
+              </div>
+            `;
+          }).join("");
+        }
+        modal.classList.remove("hidden");
+      };
+
+      setTimeout(syncAwaitingPaymentOrders, 12000);
+      setInterval(syncAwaitingPaymentOrders, 45000);
 
       window.sendStoreChatMessage = async function(e) {
         e.preventDefault();
