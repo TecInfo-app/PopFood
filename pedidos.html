@@ -2950,6 +2950,20 @@ window.openMesaQrCodeModal = function() {
         return isNaN(parsed) ? 0 : parsed;
       }
 
+      function getFinishedOrderTimestampMs(order) {
+        if (!order) return 0;
+        const candidate = order.finishedAt || order.closedAt || order.updatedAt || order.createdAt;
+        if (!candidate) return 0;
+        if (typeof candidate === "object" && typeof candidate.seconds === "number") {
+          return candidate.seconds * 1000;
+        }
+        if (typeof candidate === "object" && typeof candidate.toDate === "function") {
+          return candidate.toDate().getTime();
+        }
+        const parsed = new Date(candidate).getTime();
+        return isNaN(parsed) ? getOrderTimestampMs(order) : parsed;
+      }
+
       function normalizeOrderSnapshot(docSnap) {
         const data = typeof docSnap.data === "function" ? docSnap.data() : docSnap;
         const id = docSnap.id;
@@ -2985,7 +2999,7 @@ window.openMesaQrCodeModal = function() {
           const sixHoursAgo = Date.now() - (6 * 60 * 60 * 1000);
           const listToSave = [];
           recentFinishedOrdersMap.forEach((order, id) => {
-            if (getOrderTimestampMs(order) >= sixHoursAgo) {
+            if (getFinishedOrderTimestampMs(order) >= sixHoursAgo) {
               listToSave.push(order);
             } else {
               recentFinishedOrdersMap.delete(id);
@@ -3006,7 +3020,7 @@ window.openMesaQrCodeModal = function() {
           if (!Array.isArray(parsed)) return;
           const sixHoursAgo = Date.now() - (6 * 60 * 60 * 1000);
           parsed.forEach((order) => {
-            if (order && order.id && getOrderTimestampMs(order) >= sixHoursAgo) {
+            if (order && order.id && getFinishedOrderTimestampMs(order) >= sixHoursAgo) {
               recentFinishedOrdersMap.set(order.id, order);
             }
           });
@@ -3017,8 +3031,12 @@ window.openMesaQrCodeModal = function() {
 
       function rememberFinishedOrder(order) {
         if (!order || !order.id) return;
+        if (pendingLeftOrderTimers.has(order.id)) {
+          clearTimeout(pendingLeftOrderTimers.get(order.id));
+          pendingLeftOrderTimers.delete(order.id);
+        }
         const sixHoursAgo = Date.now() - (6 * 60 * 60 * 1000);
-        if (getOrderTimestampMs(order) >= sixHoursAgo) {
+        if (getFinishedOrderTimestampMs(order) >= sixHoursAgo) {
           recentFinishedOrdersMap.set(order.id, order);
           saveRecentFinishedCache();
         }
@@ -3064,7 +3082,11 @@ window.openMesaQrCodeModal = function() {
               const timerId = setTimeout(async () => {
                 pendingLeftOrderTimers.delete(leftId);
                 const stillActive = ACTIVE_ORDER_STATUSES.some((st) => statusBuckets[st].has(leftId));
-                if (stillActive || recentFinishedOrdersMap.has(leftId)) return;
+                if (stillActive) return;
+                if (recentFinishedOrdersMap.has(leftId)) {
+                  processCombinedOrdersState();
+                  return;
+                }
                 try {
                   const snap = await getDoc(doc(db, COLLECTIONS.orders, leftId));
                   if (snap.exists()) {
@@ -3086,7 +3108,7 @@ window.openMesaQrCodeModal = function() {
         // 3. Merge recently finished orders (last 6h)
         const sixHoursAgo = Date.now() - (6 * 60 * 60 * 1000);
         recentFinishedOrdersMap.forEach((order, id) => {
-          if (getOrderTimestampMs(order) < sixHoursAgo) {
+          if (getFinishedOrderTimestampMs(order) < sixHoursAgo) {
             recentFinishedOrdersMap.delete(id);
           } else if (!combinedMap.has(id)) {
             combinedMap.set(id, order);
@@ -3283,7 +3305,7 @@ window.openMesaQrCodeModal = function() {
           snaps.forEach((snap) => {
             snap.forEach((docSnap) => {
               const normalized = normalizeOrderSnapshot(docSnap);
-              if (getOrderTimestampMs(normalized) >= sixHoursAgo) {
+              if (getFinishedOrderTimestampMs(normalized) >= sixHoursAgo) {
                 recentFinishedOrdersMap.set(normalized.id, normalized);
               }
             });
@@ -3465,7 +3487,7 @@ window.openMesaQrCodeModal = function() {
         const sixHoursAgo = Date.now() - 6 * 60 * 60 * 1000;
         const visibleUniverse = globalOrdersList.filter((o) => {
           if (o.status !== "Entregue" && o.status !== "Cancelado") return true;
-          return getOrderTimestampMs(o) >= sixHoursAgo;
+          return getFinishedOrderTimestampMs(o) >= sixHoursAgo;
         });
 
         const counts = {
@@ -3750,17 +3772,7 @@ window.openMesaQrCodeModal = function() {
         const sixHoursAgo = Date.now() - 6 * 60 * 60 * 1000;
         const finalizadosList = drawingList.filter((o) => {
           if (o.status !== "Entregue" && o.status !== "Cancelado") return false;
-          let orderTime = 0;
-          if (o.createdAt) {
-            if (typeof o.createdAt === "object" && typeof o.createdAt.seconds === "number") {
-              orderTime = o.createdAt.seconds * 1000;
-            } else if (typeof o.createdAt === "object" && typeof o.createdAt.toDate === "function") {
-              orderTime = o.createdAt.toDate().getTime();
-            } else {
-              orderTime = new Date(o.createdAt).getTime();
-            }
-          }
-          return orderTime >= sixHoursAgo;
+          return getFinishedOrderTimestampMs(o) >= sixHoursAgo;
         });
 
         const apc = document.getElementById("active-pipes-count");
@@ -4133,10 +4145,12 @@ window.openMesaQrCodeModal = function() {
           const orderRef = doc(db, COLLECTIONS.orders, orderId);
           await updateDoc(orderRef, updatePayload);
 
+          ACTIVE_ORDER_STATUSES.forEach((st) => statusBuckets[st]?.delete(orderId));
           rememberFinishedOrder({
             ...order,
             ...updatePayload,
           });
+          processCombinedOrdersState();
 
           window.closeReceberMesaModal();
           toggleDetailsModal(false);
@@ -4252,12 +4266,17 @@ window.openMesaQrCodeModal = function() {
             );
             if (cancelOrderOk) {
               const orderRef = doc(db, COLLECTIONS.orders, orderId);
-              await updateDoc(orderRef, {
+              const emptyCancelPayload = {
                 status: "Cancelado",
                 cancelReason: "Todos os itens foram excluídos pelo lojista",
                 lastAddedItems: [],
-                updatedAt: new Date().toISOString()
-              });
+                updatedAt: new Date().toISOString(),
+                finishedAt: new Date().toISOString(),
+              };
+              await updateDoc(orderRef, emptyCancelPayload);
+              ACTIVE_ORDER_STATUSES.forEach((st) => statusBuckets[st]?.delete(orderId));
+              rememberFinishedOrder({ ...order, ...emptyCancelPayload });
+              processCombinedOrdersState();
               toggleDetailsModal(false);
               return;
             }
@@ -5159,13 +5178,19 @@ window.openMesaQrCodeModal = function() {
             updatePayload.prepStartedAt = new Date().toISOString();
           }
 
+          if (nextState === "Entregue" || nextState === "Cancelado") {
+            updatePayload.finishedAt = new Date().toISOString();
+          }
+
           await updateDoc(orderRef, updatePayload);
 
           if (nextState === "Entregue" || nextState === "Cancelado") {
             const existingOrder = globalOrdersList.find((o) => o.id === orderId);
+            ACTIVE_ORDER_STATUSES.forEach((st) => statusBuckets[st]?.delete(orderId));
             if (existingOrder) {
               rememberFinishedOrder({ ...existingOrder, ...updatePayload });
             }
+            processCombinedOrdersState();
           }
           
           // Send Push Notification if FCM token exists
@@ -5776,13 +5801,18 @@ window.openMesaQrCodeModal = function() {
 
                   if (refundData.success || refundRes.ok) {
                     // Reembolso aprovado — cancelar pedido e registrar estorno
-                    await updateDoc(doc(db, COLLECTIONS.orders, order.id), {
+                    const refundCancelPayload = {
                       status: "Cancelado",
                       cancelReason: "Cancelado pelo restaurante",
                       refunded: true,
                       refundedAt: new Date().toISOString(),
                       refundId: refundData.data?.id || "",
-                    });
+                      finishedAt: new Date().toISOString(),
+                    };
+                    await updateDoc(doc(db, COLLECTIONS.orders, order.id), refundCancelPayload);
+                    ACTIVE_ORDER_STATUSES.forEach((st) => statusBuckets[st]?.delete(order.id));
+                    rememberFinishedOrder({ ...order, ...refundCancelPayload });
+                    processCombinedOrdersState();
                     if (window.notifyOrderUpdate) await window.notifyOrderUpdate(order.id, "Cancelado", order.fcmToken, order.shortId, order.isPickup || (order.customer && order.customer.type === "pickup") || false);
                     alert(
                       "✅ Pedido cancelado e reembolso enviado ao cliente com sucesso!",
@@ -5793,12 +5823,17 @@ window.openMesaQrCodeModal = function() {
                       `⚠️ Não foi possível processar o reembolso automático: ${errMsg}.\n\nDeseja cancelar o pedido mesmo assim e fazer o reembolso manualmente pelo painel do AbacatePay?`,
                     );
                     if (forceCancel) {
-                      await updateDoc(doc(db, COLLECTIONS.orders, order.id), {
+                      const manualCancelPayload = {
                         status: "Cancelado",
                         cancelReason:
                           "Cancelado pelo restaurante — reembolso manual pendente",
                         refunded: false,
-                      });
+                        finishedAt: new Date().toISOString(),
+                      };
+                      await updateDoc(doc(db, COLLECTIONS.orders, order.id), manualCancelPayload);
+                      ACTIVE_ORDER_STATUSES.forEach((st) => statusBuckets[st]?.delete(order.id));
+                      rememberFinishedOrder({ ...order, ...manualCancelPayload });
+                      processCombinedOrdersState();
                       if (window.notifyOrderUpdate) {
                        const isOrderPickup = order.isPickup || (order.customer && order.customer.type === "pickup") || false;
                        await window.notifyOrderUpdate(order.id, "Cancelado", order.fcmToken, order.shortId, isOrderPickup);
