@@ -7080,9 +7080,49 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
           dropPhone = '+5511999999999'; // Fallback
         }
 
+        const formatCep = (raw) => {
+          const digits = String(raw || "").replace(/\D/g, "");
+          return digits.length === 8 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+        };
+
+        const formatAddressForUber = (rawAddr, rawCep) => {
+          let addr = String(rawAddr || "")
+            .replace(/\bN[º°]\s*/gi, "")
+            .replace(/\(([^)]+)\)/g, ", $1")
+            .replace(/\s*,\s*/g, ", ")
+            .replace(/,+/g, ",")
+            .replace(/^[,\s]+|[,\s]+$/g, "");
+          const cepFormatted = formatCep(rawCep);
+          const cepDigits = cepFormatted.replace(/\D/g, "");
+          if (cepDigits.length === 8 && !addr.replace(/\D/g, "").includes(cepDigits)) {
+            addr = addr ? `${addr}, CEP ${cepFormatted}` : `CEP ${cepFormatted}`;
+          }
+          if (addr && !/\bbrasil\b|\bbrazil\b/i.test(addr)) {
+            addr = `${addr}, Brasil`;
+          }
+          return addr;
+        };
+
+        const haversineKm = (lat1, lon1, lat2, lon2) => {
+          const toRad = (v) => (v * Math.PI) / 180;
+          const R = 6371;
+          const dLatR = toRad(lat2 - lat1);
+          const dLonR = toRad(lon2 - lon1);
+          const a =
+            Math.sin(dLatR / 2) * Math.sin(dLatR / 2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+            Math.sin(dLonR / 2) * Math.sin(dLonR / 2);
+          return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        };
+
         // Mapear dados para a Uber
         const pickupName = loadedRestaurantProfile?.name || "Restaurante";
-        const pickupAddress = loadedRestaurantProfile?.address || "Endereço do Restaurante";
+        const pickupAddress = formatAddressForUber(
+          loadedRestaurantProfile?.address || "Endereço do Restaurante",
+          loadedRestaurantProfile?.cep || ""
+        );
+        const dropoffAddress = formatAddressForUber(cust.address, cust.cep || "");
+
         let pickupPhone = loadedRestaurantProfile?.phone ? String(loadedRestaurantProfile.phone).replace(/\D/g, '') : '';
         if (pickupPhone.length === 10 || pickupPhone.length === 11) {
           pickupPhone = '+55' + pickupPhone;
@@ -7105,7 +7145,7 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
           pickup_address: pickupAddress,
           pickup_phone_number: pickupPhone,
           dropoff_name: cust.name || "Cliente",
-          dropoff_address: cust.address,
+          dropoff_address: dropoffAddress,
           dropoff_phone_number: dropPhone,
           dropoff_notes: `Cliente: ${cust.name || "Cliente"} - Pedido #${order.shortId || order.id.substring(0,5).toUpperCase()}`,
           manifest_reference: order.shortId || order.id.substring(0,5).toUpperCase(),
@@ -7125,16 +7165,28 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
           }
         };
 
-        // Add precise coordinates if available to prevent Uber geocoding mismatch
+        // Envia coordenadas somente quando válidas; ignora coordenadas do cliente absurdas (> 25 km da loja)
         const pLat = loadedRestaurantProfile?.latitude ? parseFloat(loadedRestaurantProfile.latitude) : null;
         const pLng = loadedRestaurantProfile?.longitude ? parseFloat(loadedRestaurantProfile.longitude) : null;
         const dLat = cust.latitude ? parseFloat(cust.latitude) : null;
         const dLng = cust.longitude ? parseFloat(cust.longitude) : null;
 
-        if (pLat && !isNaN(pLat)) orderDetails.pickup_latitude = pLat;
-        if (pLng && !isNaN(pLng)) orderDetails.pickup_longitude = pLng;
-        if (dLat && !isNaN(dLat)) orderDetails.dropoff_latitude = dLat;
-        if (dLng && !isNaN(dLng)) orderDetails.dropoff_longitude = dLng;
+        const hasValidPickupCoords = pLat !== null && pLng !== null && !isNaN(pLat) && !isNaN(pLng) && pLat !== 0 && pLng !== 0;
+        const hasValidDropoffCoords = dLat !== null && dLng !== null && !isNaN(dLat) && !isNaN(dLng) && dLat !== 0 && dLng !== 0;
+
+        if (hasValidPickupCoords) {
+          orderDetails.pickup_latitude = pLat;
+          orderDetails.pickup_longitude = pLng;
+        }
+        if (hasValidDropoffCoords) {
+          const coordDistKm = hasValidPickupCoords ? haversineKm(pLat, pLng, dLat, dLng) : 0;
+          if (!hasValidPickupCoords || coordDistKm <= 25) {
+            orderDetails.dropoff_latitude = dLat;
+            orderDetails.dropoff_longitude = dLng;
+          } else {
+            console.warn(`[Uber Direct] Coordenadas do cliente ignoradas por distância irreal (${coordDistKm.toFixed(1)} km). Usando endereço formatado + CEP.`);
+          }
+        }
 
         window._uberRequestInFlight[orderId] = true;
         const uberBtns = Array.from(document.querySelectorAll(`button[onclick*="solicitarUberDirect('${orderId}')"]`));
@@ -7220,8 +7272,19 @@ Deseja cancelar o pedido e fazer o reembolso manualmente?`,
               await window.customAlert("Entrega solicitada na Uber, mas falhou ao salvar o rastreio no pedido.", "Atenção");
             }
           } else {
-            const errMsg = data?.error || data?.message || `HTTP ${response.status}`;
-            await window.customAlert('Erro ao solicitar entrega: ' + errMsg, 'Uber Direct');
+            const detailsObj = data?.details || {};
+            let errMsg = data?.error || data?.message || `HTTP ${response.status}`;
+            if (detailsObj?.code === "address_undeliverable") {
+              const rawDetails = String(detailsObj?.metadata?.details || "");
+              const maxMatch = rawDetails.match(/Max Radius:\s*([\d.]+)\s*miles/i);
+              const distMatch = rawDetails.match(/Calculated Distance:\s*([\d.]+)\s*miles/i);
+              const maxKm = maxMatch ? (parseFloat(maxMatch[1]) * 1.60934).toFixed(1).replace(".", ",") : "5,0";
+              const distKm = distMatch ? (parseFloat(distMatch[1]) * 1.60934).toFixed(1).replace(".", ",") : null;
+              errMsg = distKm
+                ? `Endereço fora da área de entrega da Uber.\n\n• Raio máximo da Uber: ${maxKm} km\n• Distância calculada: ${distKm} km\n\nVerifique se a rua, bairro, cidade e CEP do cliente estão corretos:\n${dropoffAddress}`
+                : `Endereço fora da área de entrega da Uber (raio máximo: ${maxKm} km).\n\nEndereço enviado:\n${dropoffAddress}`;
+            }
+            await window.customAlert(errMsg, 'Uber Direct');
           }
         } catch (error) {
           console.error("Erro:", error);

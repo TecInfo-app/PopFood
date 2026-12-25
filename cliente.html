@@ -6713,6 +6713,12 @@
           (document.getElementById("cust-street") || {}).value =
             `${block.logradouro}, ${block.bairro} - ${block.localidade}/${block.uf}`;
 
+          // Limpa coordenadas antigas para forçar recálculo exato com o novo CEP
+          clientLatitude = null;
+          clientLongitude = null;
+          localStorage.removeItem("popfood_cust_lat");
+          localStorage.removeItem("popfood_cust_lon");
+
           // Automatic distance and fee calculation
           calculateDistanceAndFee();
         } catch (err) {
@@ -6960,12 +6966,24 @@
               const numberValue = document.getElementById("cust-number")?.value || "";
               if (streetValue) {
                 try {
-                  const cleanStreet = streetValue.split("-")[0].trim();
-                  let addressQuery = cleanStreet;
+                  // Preserva bairro, cidade e estado (antes o split("-") descartava cidade/UF e causava erro de 200+ km)
+                  const normalizedFull = streetValue
+                    .replace(/\bN[º°]\s*/gi, "")
+                    .replace(/[()]/g, ", ")
+                    .replace(/\s*[-/]\s*/g, ", ")
+                    .replace(/\s*,\s*/g, ", ")
+                    .replace(/,+/g, ",")
+                    .replace(/^[,\s]+|[,\s]+$/g, "");
+                  let addressQuery = normalizedFull;
                   if (numberValue && numberValue.toLowerCase() !== "s/n" && numberValue.toLowerCase() !== "sn") {
-                    addressQuery += ", " + numberValue;
+                    const firstComma = normalizedFull.indexOf(",");
+                    if (firstComma !== -1) {
+                      addressQuery = `${normalizedFull.slice(0, firstComma).trim()}, ${numberValue}, ${normalizedFull.slice(firstComma + 1).trim()}`;
+                    } else {
+                      addressQuery = `${normalizedFull}, ${numberValue}`;
+                    }
                   }
-                  const queryUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addressQuery + ", Brazil")}&limit=1`;
+                  const queryUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addressQuery + ", Brasil")}&countrycodes=br&limit=1`;
                   const response = await fetch(queryUrl, {
                     headers: { "User-Agent": "PopFood-App-Customer" },
                   });
